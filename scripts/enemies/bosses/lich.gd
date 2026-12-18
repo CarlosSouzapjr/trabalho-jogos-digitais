@@ -18,6 +18,8 @@ const TELEPORT_RADIUS := 34.0
 @export var target: Node2D
 ## Bounds of the arena in world coordinates.
 @export var arena_bounds: Rect2
+var summon_chaser_art: Resource
+var summon_shooter_art: Resource
 @export var retreat_distance := 185.0
 @export var approach_distance := 330.0
 @export var attack_recovery := 1.15
@@ -64,7 +66,7 @@ const TELEPORT_RADIUS := 34.0
 @onready var visual: Node2D = $Visual
 @onready var body_visual: Polygon2D = $Visual/Body
 @onready var boss_hud: CanvasLayer = $BossHUD
-@onready var health_bar: ProgressBar = $BossHUD/HealthBar
+@onready var health_bar: TextureProgressBar = $BossHUD/HealthBar
 @onready var conjured: Node2D = $Conjured
 
 var state := State.MOVE
@@ -276,6 +278,9 @@ func _summon_enemies() -> void:
 			blocked.append(point)
 			continue
 		var enemy := (SHOOTER if summon_shooter else CHASER).instantiate() as Enemy
+		var skin := summon_shooter_art if summon_shooter else summon_chaser_art
+		if skin != null:
+			enemy.get_node("DungeonSprite").set("art", skin)
 		enemy.set("target", target)
 		enemy.navigation_region = navigation_region
 		enemy.position = arena.to_local(point)

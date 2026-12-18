@@ -18,6 +18,7 @@ config/icon="res://assets/icon.svg"
 [autoload]
 
 GameSettings="*res://scripts/game_settings.gd"
+MusicDirector="*res://scripts/music_director.gd"
 GameFlow="*res://scripts/game_flow.gd"
 
 [display]

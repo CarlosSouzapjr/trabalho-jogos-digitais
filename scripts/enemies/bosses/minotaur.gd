@@ -53,7 +53,7 @@ const ENRAGED_COLOR := Color(0.68, 0.12, 0.08, 1.0)
 @onready var left_horn: Polygon2D = $Visual/LeftHorn
 @onready var right_horn: Polygon2D = $Visual/RightHorn
 @onready var boss_hud: CanvasLayer = $BossHUD
-@onready var health_bar: ProgressBar = $BossHUD/HealthBar
+@onready var health_bar: TextureProgressBar = $BossHUD/HealthBar
 
 var current_state: State = State.IDLE
 var state_elapsed: float = 0.0

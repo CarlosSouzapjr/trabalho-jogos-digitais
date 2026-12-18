@@ -19,6 +19,10 @@ func _ready() -> void:
 	get_tree().paused = false
 	build_screen()
 	primary_button.grab_focus()
+	if mode == Mode.MAIN:
+		MusicDirector.play_menu()
+	else:
+		MusicDirector.stop_music()
 
 
 func style(color: Color, border: Color) -> StyleBoxFlat:

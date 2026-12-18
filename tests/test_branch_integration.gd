@@ -26,14 +26,16 @@ func run_tests() -> void:
 	floor.queue_free()
 	await process_frame
 	assert(await check_reward_room())
-	print("PASS: recompensa única, porta trancada até limpar a sala, cura e troca de equipamento.")
+	print("PASS: recompensa única sem cura, porta trancada até limpar a sala, troca de equipamento e alcance.")
 	var stage = load("res://scenes/enemies/enemy_test_room.tscn").instantiate()
 	root.add_child(stage)
 	var player = stage.get_node("Player")
+	assert(player.has_node("Shadow"))
 	player.set_physics_process(false)
 	stage.get_node("DamageZone").set_physics_process(false)
 	var enemies = stage.get_node("Enemies").get_children()
 	for enemy in enemies:
+		assert(enemy.has_node("Shadow"))
 		enemy.set_physics_process(false)
 		enemy.position = Vector2(-5000,-5000)
 	await stage.get_node("EnemyNavigationRegion").navigation_baked
@@ -50,6 +52,7 @@ func run_tests() -> void:
 		var shot = get_nodes_in_group("projectiles")[0]
 		await advance_projectile(shot)
 		assert(is_equal_approx(enemy.current_health,7.5), "Tiro deve atingir o inimigo e preservar dano fracionário: " + enemy.name)
+		assert(enemy.find_child("DungeonSprite", true, false).active_clip.ends_with("_hurt"))
 		enemy.position = Vector2(-5000,-5000)
 	# Dash deve atravessar o inimigo real, e aplicar dano uma única vez.
 	var chaser = enemies[0]
@@ -84,10 +87,11 @@ func check_reward_room() -> bool:
 	for floor_seed in range(1, 201):
 		var item: Resource = controller.reward_for_seed(floor_seed)
 		assert(item == controller.reward_for_seed(floor_seed))
+		assert(item.id != &"heal")
 		ids[item.id] = floor_seed
-	assert(ids.size() == 9)
+	assert(ids.size() == 8)
 
-	for reward_id in [&"heal", &"spectral", &"range_up"]:
+	for reward_id in [&"spectral", &"range_up"]:
 		var floor = load("res://scenes/generated_floor.tscn").instantiate()
 		floor.floor_seed = ids[reward_id]
 		root.add_child(floor)
@@ -119,22 +123,17 @@ func check_reward_room() -> bool:
 		await process_frame
 		await physics_frame
 		assert(not gate.visible and not player.test_move(Transform2D(0, approach), walk))
-		var pickup: Node2D = get_nodes_in_group("item_pickups")[0]
+		var pickup: Node2D = floor.room_nodes[reward_room].get_children().filter(
+			func(node: Node) -> bool: return node.is_in_group("item_pickups"))[0]
 		assert(pickup.get("item").id == reward_id)
 		player.global_position = pickup.global_position
-		if reward_id == &"heal":
-			player.collect_pickup(pickup)
-			assert(not pickup.is_queued_for_deletion())
-			player.take_damage(2)
-		else:
-			player.equipped_item = load("res://assets/items/shield.tres")
+		player.equipped_item = load("res://assets/items/shield.tres")
 		assert(player.nearest_pickup() == pickup)
 		player.collect_pickup(pickup)
 		await process_frame
-		var remaining := get_nodes_in_group("item_pickups")
-		if reward_id == &"heal":
-			assert(remaining.is_empty() and player.current_health > player.max_health - 2)
-		elif reward_id == &"spectral":
+		var remaining := get_nodes_in_group("item_pickups").filter(
+			func(node: Node) -> bool: return node.item.id != &"heal")
+		if reward_id == &"spectral":
 			assert(player.equipped_item.id == &"spectral")
 			assert(remaining.size() == 1 and remaining[0].item.id == &"shield")
 		else:
@@ -147,7 +146,8 @@ func check_reward_room() -> bool:
 		await physics_frame
 		await physics_frame
 		assert(floor.active_encounter == -1 and not gate.visible)
-		assert(get_nodes_in_group("item_pickups") == remaining)
+		assert(get_nodes_in_group("item_pickups").filter(
+			func(node: Node) -> bool: return node.item.id != &"heal") == remaining)
 		floor.queue_free()
 		await process_frame
 	return true

@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://bc61l6rxa1gwr"
+path="res://.godot/imported/Crystal Area.wav-0d9625c9e28943b517e7f388d45471d6.sample"
+
+[deps]
+
+source_file="res://assets/sounds/Crystal Area.wav"
+dest_files=["res://.godot/imported/Crystal Area.wav-0d9625c9e28943b517e7f388d45471d6.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

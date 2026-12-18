@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://cd6e0rvox2bdx"
+path="res://.godot/imported/Factory Area.wav-e1bc0cf5f4ca53345313e086863a4fed.sample"
+
+[deps]
+
+source_file="res://assets/sounds/Factory Area.wav"
+dest_files=["res://.godot/imported/Factory Area.wav-e1bc0cf5f4ca53345313e086863a4fed.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

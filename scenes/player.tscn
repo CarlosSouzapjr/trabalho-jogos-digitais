@@ -1,8 +1,9 @@
-[gd_scene load_steps=5 format=3 uid="uid://d0rpa18c4nm4h"]
+[gd_scene load_steps=6 format=3 uid="uid://d0rpa18c4nm4h"]
 
 [ext_resource type="Script" path="res://scripts/dungeon_sprite.gd" id="skin_script"]
-[ext_resource type="Resource" path="res://assets/skins/mage.tres" id="skin_art"]
+[ext_resource type="Resource" path="res://assets/dungeon/skins/mage.tres" id="skin_art"]
 [ext_resource type="Script" path="res://scripts/player.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/player_shield_visual.gd" id="shield_visual"]
 
 [sub_resource type="CircleShape2D" id="CircleShape_player"]
 radius = 18.0
@@ -26,3 +27,9 @@ position = Vector2(0, 13)
 scale = Vector2(1.25, 1.25)
 script = ExtResource("skin_script")
 art = ExtResource("skin_art")
+
+[node name="ShieldVisual" type="AnimatedSprite2D" parent="."]
+visible = false
+position = Vector2(0, -13)
+scale = Vector2(1.75, 1.75)
+script = ExtResource("shield_visual")

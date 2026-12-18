@@ -1,8 +1,13 @@
-[gd_resource type="Resource" load_steps=3 format=3]
+[gd_resource type="Resource" load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://scripts/item_definition.gd" id="1"]
 
-[ext_resource type="Texture2D" path="res://assets/items/sheets/chestplate_icon.png" id="icon"]
+[ext_resource type="Texture2D" path="res://assets/impact-vfx-v2/sheets/shield_bubble_loop_a.png" id="shield_sheet"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_shield"]
+atlas = ExtResource("shield_sheet")
+region = Rect2(0, 0, 48, 48)
+filter_clip = true
 
 [resource]
 script = ExtResource("1")
@@ -11,4 +16,4 @@ title = "Escudo recarregável"
 description = "Bloqueia um hit inteiro e recarrega em 5 s."
 effect = "shield"
 color = Color(0.4, 1, 0.65, 1)
-icon = ExtResource("icon")
+icon = SubResource("AtlasTexture_shield")

@@ -1,0 +1,22 @@
+[gd_resource type="Resource" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/dungeon_sprite_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/forest/creatures/atlas_ivy_sentinel.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+atlas = ExtResource("2")
+clips = {
+"side_idle": {"anchors": [Vector2(50, 62), Vector2(50, 62), Vector2(50, 62), Vector2(50, 62)], "durations": [0.120, 0.120, 0.120, 0.120], "loop": true, "rects": [Rect2(0, 0, 80, 80), Rect2(80, 0, 80, 80), Rect2(160, 0, 80, 80), Rect2(240, 0, 80, 80)]},
+"side_walk": {"anchors": [Vector2(50, 62), Vector2(50, 62), Vector2(50, 62), Vector2(50, 62), Vector2(50, 62), Vector2(50, 62)], "durations": [0.100, 0.100, 0.100, 0.100, 0.100, 0.100], "loop": true, "rects": [Rect2(0, 80, 80, 80), Rect2(80, 80, 80, 80), Rect2(160, 80, 80, 80), Rect2(240, 80, 80, 80), Rect2(320, 80, 80, 80), Rect2(400, 80, 80, 80)]},
+"down_idle": {"anchors": [Vector2(50, 62), Vector2(50, 62), Vector2(50, 62), Vector2(50, 62)], "durations": [0.120, 0.120, 0.120, 0.120], "loop": true, "rects": [Rect2(0, 400, 80, 80), Rect2(80, 400, 80, 80), Rect2(160, 400, 80, 80), Rect2(240, 400, 80, 80)]},
+"down_walk": {"anchors": [Vector2(50, 62), Vector2(50, 62), Vector2(50, 62), Vector2(50, 62), Vector2(50, 62), Vector2(50, 62)], "durations": [0.100, 0.100, 0.100, 0.100, 0.100, 0.100], "loop": true, "rects": [Rect2(0, 480, 80, 80), Rect2(80, 480, 80, 80), Rect2(160, 480, 80, 80), Rect2(240, 480, 80, 80), Rect2(320, 480, 80, 80), Rect2(400, 480, 80, 80)]},
+"up_idle": {"anchors": [Vector2(50, 62), Vector2(50, 62), Vector2(50, 62), Vector2(50, 62)], "durations": [0.120, 0.120, 0.120, 0.120], "loop": true, "rects": [Rect2(0, 800, 80, 80), Rect2(80, 800, 80, 80), Rect2(160, 800, 80, 80), Rect2(240, 800, 80, 80)]},
+"up_walk": {"anchors": [Vector2(50, 62), Vector2(50, 62), Vector2(50, 62), Vector2(50, 62), Vector2(50, 62), Vector2(50, 62)], "durations": [0.100, 0.100, 0.100, 0.100, 0.100, 0.100], "loop": true, "rects": [Rect2(0, 880, 80, 80), Rect2(80, 880, 80, 80), Rect2(160, 880, 80, 80), Rect2(240, 880, 80, 80), Rect2(320, 880, 80, 80), Rect2(400, 880, 80, 80)]},
+"side_hurt": {"anchors": [Vector2(50, 62), Vector2(50, 62), Vector2(50, 62)], "durations": [0.120, 0.120, 0.120], "loop": false, "rects": [Rect2(0, 240, 80, 80), Rect2(80, 240, 80, 80), Rect2(160, 240, 80, 80)]},
+"side_death": {"anchors": [Vector2(50, 62), Vector2(50, 62), Vector2(50, 62), Vector2(50, 62), Vector2(50, 62), Vector2(50, 62)], "durations": [0.120, 0.120, 0.120, 0.120, 0.120, 0.120], "loop": false, "rects": [Rect2(0, 320, 80, 80), Rect2(80, 320, 80, 80), Rect2(160, 320, 80, 80), Rect2(240, 320, 80, 80), Rect2(320, 320, 80, 80), Rect2(400, 320, 80, 80)]},
+"down_hurt": {"anchors": [Vector2(50, 62), Vector2(50, 62), Vector2(50, 62)], "durations": [0.120, 0.120, 0.120], "loop": false, "rects": [Rect2(0, 640, 80, 80), Rect2(80, 640, 80, 80), Rect2(160, 640, 80, 80)]},
+"down_death": {"anchors": [Vector2(50, 62), Vector2(50, 62), Vector2(50, 62), Vector2(50, 62), Vector2(50, 62), Vector2(50, 62)], "durations": [0.120, 0.120, 0.120, 0.120, 0.120, 0.120], "loop": false, "rects": [Rect2(0, 720, 80, 80), Rect2(80, 720, 80, 80), Rect2(160, 720, 80, 80), Rect2(240, 720, 80, 80), Rect2(320, 720, 80, 80), Rect2(400, 720, 80, 80)]},
+"up_hurt": {"anchors": [Vector2(50, 62), Vector2(50, 62), Vector2(50, 62)], "durations": [0.120, 0.120, 0.120], "loop": false, "rects": [Rect2(0, 1040, 80, 80), Rect2(80, 1040, 80, 80), Rect2(160, 1040, 80, 80)]},
+"up_death": {"anchors": [Vector2(50, 62), Vector2(50, 62), Vector2(50, 62), Vector2(50, 62), Vector2(50, 62), Vector2(50, 62)], "durations": [0.120, 0.120, 0.120, 0.120, 0.120, 0.120], "loop": false, "rects": [Rect2(0, 1120, 80, 80), Rect2(80, 1120, 80, 80), Rect2(160, 1120, 80, 80), Rect2(240, 1120, 80, 80), Rect2(320, 1120, 80, 80), Rect2(400, 1120, 80, 80)]}
+}

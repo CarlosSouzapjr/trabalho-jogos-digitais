@@ -1,0 +1,39 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/ui/elements/bar_frame.png" id="1"]
+[ext_resource type="Texture2D" path="res://assets/ui/elements/bar_fill_hp.png" id="2"]
+
+[node name="HealthBar" type="TextureProgressBar"]
+anchors_preset = 10
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -220.0
+offset_top = 53.0
+offset_right = 220.0
+offset_bottom = 65.0
+grow_horizontal = 2
+mouse_filter = 2
+texture_filter = 1
+nine_patch_stretch = true
+stretch_margin_left = 3
+stretch_margin_right = 3
+stretch_margin_top = 2
+stretch_margin_bottom = 2
+texture_progress = ExtResource("2")
+
+[node name="Frame" type="NinePatchRect" parent="."]
+show_behind_parent = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -5.0
+offset_top = -4.0
+offset_right = 5.0
+offset_bottom = 4.0
+mouse_filter = 2
+texture = ExtResource("1")
+patch_margin_left = 6
+patch_margin_right = 6
+patch_margin_top = 4
+patch_margin_bottom = 4

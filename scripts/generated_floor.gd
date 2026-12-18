@@ -4,17 +4,16 @@ const Generator := preload("res://scripts/floor_generator.gd")
 const Encounters := preload("res://scripts/floor_encounters.gd")
 const NavigationRegion := preload("res://scripts/enemies/enemy_navigation_region.gd")
 const ItemPickup := preload("res://scripts/item_pickup.gd")
-const DUNGEON_TILES := preload("res://assets/environment/environment.tres")
+const FloorTheme := preload("res://scripts/floor_theme.gd")
 const StoneWall := preload("res://scripts/dungeon_wall.gd")
-const RUBBLE := preload("res://assets/props/frames/rubble/still_0.png")
-const CRATE := preload("res://assets/props/frames/crate/still_0.png")
-const GATE := preload("res://assets/props/frames/portcullis/raise_0.png")
-const TERRAIN_ATLAS := preload("res://assets/environment/tileset.png")
 const FLOOR_TILE := 64
 const MINOTAUR_SCENE := preload("res://scenes/enemies/bosses/minotaur.tscn")
 const LICH_SCENE := preload("res://scenes/enemies/bosses/lich.tscn")
 const ELDER_TREANT_SCENE := preload("res://scenes/enemies/bosses/elder_treant.tscn")
 const FINAL_FLOOR := 3
+const HEAL_ITEM := preload("res://assets/items/heal.tres")
+const HEAL_DROP_CHANCE := 0.03
+const BOSS_HEAL_DROP_CHANCE := 0.15
 const BOSS_SCENES: Dictionary = {
 	1: MINOTAUR_SCENE,
 	2: LICH_SCENE,
@@ -25,7 +24,6 @@ const REWARD_ITEMS: Array[Resource] = [
 	preload("res://assets/items/charged.tres"),
 	preload("res://assets/items/shield.tres"),
 	preload("res://assets/items/dash.tres"),
-	preload("res://assets/items/heal.tres"),
 	preload("res://assets/items/max_health.tres"),
 	preload("res://assets/items/damage_up.tres"),
 	preload("res://assets/items/fire_rate_up.tres"),
@@ -47,6 +45,7 @@ const TITLES := {
 
 @export var floor_seed: int = 0
 var floor_number := 1
+var floor_theme: Dictionary
 
 var layout: Dictionary
 var room_nodes: Array[Node2D] = []
@@ -66,9 +65,12 @@ var boss_spawned := false
 var active_boss: Enemy
 var changing_floor := false
 var floor_rng := RandomNumberGenerator.new()
+var floor_music_position := 0.0
+var heal_drop_rng := RandomNumberGenerator.new()
 
 
 func _ready() -> void:
+	player.interact_with_environment = try_use_floor_exit
 	if floor_seed == 0:
 		floor_seed = randi()
 	floor_rng.seed = floor_seed ^ 0x4D9217
@@ -76,7 +78,12 @@ func _ready() -> void:
 
 
 func load_floor() -> void:
+	floor_theme = FloorTheme.for_floor(floor_number)
+	floor_music_position = 0.0
+	if get_tree().current_scene == self:
+		MusicDirector.play_floor(floor_number)
 	layout = Generator.generate(floor_seed, 32, floor_number)
+	heal_drop_rng.seed = floor_seed ^ 0x5EA1D09
 	boss_defeated = false
 	boss_spawned = false
 	active_boss = null
@@ -109,41 +116,67 @@ func unlock_floor_exit() -> void:
 	circle.radius = 30.0
 	trigger.shape = circle
 	exit.add_child(trigger)
-	var stairs := art_region(TERRAIN_ATLAS, Rect2(448, 1248, 32, 32))
+	var stairs := art_region(floor_theme.atlas, floor_theme.stairs)
 	add_prop(exit, stairs, Vector2(72, 72))
 	var caption := Label.new()
-	caption.position = Vector2(-110, 33)
-	caption.size.x = 220
+	caption.name = "Caption"
+	caption.position = Vector2(-180, 38)
+	caption.size.x = 360
 	caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	caption.text = "Concluir partida" if floor_number == FINAL_FLOOR else "Próximo andar"
+	caption.add_theme_color_override("font_shadow_color", Color.BLACK)
+	caption.add_theme_constant_override("shadow_offset_y", 2)
 	exit.add_child(caption)
-	exit.body_entered.connect(on_floor_exit_entered)
-	room_nodes[layout.boss].add_child(exit)
 	floor_exit = exit
+	update_exit_prompt(false)
+	exit.body_entered.connect(func(body: Node2D) -> void:
+		if body == player:
+			update_exit_prompt(true))
+	exit.body_exited.connect(func(body: Node2D) -> void:
+		if body == player:
+			update_exit_prompt(false))
+	room_nodes[layout.boss].add_child(exit)
 
 
-func on_floor_exit_entered(body: Node2D) -> void:
-	if body != player or changing_floor or active_encounter != -1 or player.current_health <= 0:
+func update_exit_prompt(nearby: bool) -> void:
+	if not is_instance_valid(floor_exit):
 		return
+	var caption: Label = floor_exit.get_node("Caption")
+	var destination := "Concluir partida" if floor_number == FINAL_FLOOR else "Próximo andar"
+	if not nearby:
+		caption.text = destination
+		return
+	var controls := PackedStringArray()
+	var menu := $PauseMenu
+	for device in ["keyboard", "controller"]:
+		for binding: InputEvent in GameSettings.bindings[&"interact"][device]:
+			if binding != null:
+				controls.append(menu.binding_text(binding))
+				break
+	caption.text = "[%s] %s" % [" · ".join(controls), destination]
+
+
+func try_use_floor_exit() -> bool:
+	if not is_instance_valid(floor_exit) or changing_floor or active_encounter != -1:
+		return false
+	if not boss_defeated or player.current_health <= 0 or not floor_exit.overlaps_body(player):
+		return false
+	changing_floor = true
 	if floor_number == FINAL_FLOOR:
-		if not boss_defeated:
-			return
 		var victory_title := "VITÓRIA · TERCEIRO ANDAR CONCLUÍDO"
 		room_nodes[layout.boss].set_meta("title", victory_title)
 		room_label.text = victory_title
 		floor_exit.queue_free()
-		changing_floor = true
 		if get_tree().current_scene == self:
 			GameFlow.victory(floor_number)
-		return
-	changing_floor = true
-	advance_floor.call_deferred()
+	else:
+		advance_floor.call_deferred()
+	return true
 
 
 func advance_floor() -> void:
 	active_room = null
 	floor_exit = null
-	for group: StringName in [&"projectiles", &"item_pickups", &"projectile_impacts"]:
+	for group: StringName in [&"projectiles", &"item_pickups", &"projectile_impacts", &"player_effects"]:
 		for node in get_tree().get_nodes_in_group(group):
 			if node.get_parent() == self:
 				remove_child(node)
@@ -193,7 +226,7 @@ func build_floor() -> void:
 		room.set_meta("kind", data.kind)
 		var floor_tiles := TileMapLayer.new()
 		floor_tiles.name = "FloorTiles"
-		floor_tiles.tile_set = DUNGEON_TILES
+		floor_tiles.tile_set = floor_theme.tiles
 		floor_tiles.scale = Vector2.ONE * 2.0
 		floor_tiles.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		floor_tiles.collision_enabled = false
@@ -222,7 +255,7 @@ func build_floor() -> void:
 		var size := normal.abs() * (WALL * 2.0) + normal.orthogonal().abs() * OPENING
 		var center := rooms.to_global(edge * UNIT)
 		var door := add_solid(door_container, Rect2(to_local(center) - size / 2.0, size))
-		var panel_art := art_region(GATE, Rect2(16, 0, 32, 64))
+		var panel_art := art_region(floor_theme.gate, floor_theme.gate_region)
 		for side in [-1, 1]:
 			var skin := add_prop(door, panel_art, Vector2(OPENING / 2.0, 48.0))
 			skin.position = normal.orthogonal() * side * OPENING / 4.0
@@ -309,6 +342,8 @@ func try_start_encounter() -> void:
 	var room := room_nodes[id]
 	for spawn: Dictionary in spawns:
 		var enemy := Encounters.ENEMIES[spawn.kind].instantiate() as Enemy
+		if not floor_theme.enemy_art.is_empty():
+			enemy.find_child("DungeonSprite", true, false).set("art", floor_theme.enemy_art[spawn.kind])
 		enemy.position = spawn.position - room.position
 		enemy.set("target", player)
 		enemy.navigation_region = room_navigation.get(id)
@@ -332,6 +367,9 @@ func try_start_boss_encounter(id: int) -> void:
 
 	boss_spawned = true
 	begin_encounter(id)
+	if get_tree().current_scene == self:
+		floor_music_position = MusicDirector.floor_position(floor_number)
+		MusicDirector.play_boss(floor_number)
 	var boss := boss_scene.instantiate() as Enemy
 	boss.position = boss_spawn_position(id)
 	boss.set("target", player)
@@ -339,6 +377,9 @@ func try_start_boss_encounter(id: int) -> void:
 	if boss is Lich or boss is ElderTreant:
 		var room := room_nodes[id]
 		boss.arena_bounds = Rect2(room.global_position, room.get_meta("size"))
+	if boss is Lich and not floor_theme.enemy_art.is_empty():
+		boss.summon_chaser_art = floor_theme.enemy_art[Encounters.CHASER]
+		boss.summon_shooter_art = floor_theme.enemy_art[Encounters.SHOOTER]
 	active_boss = boss
 	encounter_contents.add_child(boss)
 
@@ -367,6 +408,7 @@ func begin_encounter(id: int) -> void:
 	for door: StaticBody2D in room_doors[id]:
 		set_door_closed(door, true)
 	encounter_contents = Node2D.new()
+	encounter_contents.add_to_group("encounter_contents")
 	encounter_contents.child_entered_tree.connect(register_encounter_enemy)
 	room_nodes[id].add_child(encounter_contents)
 
@@ -378,12 +420,37 @@ func register_encounter_enemy(node: Node) -> void:
 
 
 func on_encounter_enemy_died(enemy: Enemy) -> void:
-	if enemy == active_boss:
+	var was_boss := enemy == active_boss
+	var chance := BOSS_HEAL_DROP_CHANCE if was_boss else HEAL_DROP_CHANCE
+	if heal_drop_rng.randf() < chance:
+		drop_heal(enemy.global_position)
+	if was_boss:
 		boss_defeated = true
 		active_boss = null
 	enemies_remaining -= 1
 	if enemies_remaining == 0:
 		finish_encounter.call_deferred()
+
+
+func drop_heal(death_position: Vector2) -> void:
+	var room := room_nodes[active_encounter]
+	var floor_position := rooms.to_local(death_position)
+	var cell := Vector2i((floor_position / UNIT).floor())
+	if layout.occupied.get(cell, -1) != active_encounter:
+		cell = layout.rooms[active_encounter].cells[0]
+	var corner := Vector2(cell) * UNIT
+	var cell_position := floor_position - corner
+	var safe := Rect2(Vector2.ZERO, UNIT).grow(-48.0).has_point(cell_position)
+	for obstacle: Rect2 in layout.obstacles[cell]:
+		if obstacle.grow(24.0).has_point(cell_position):
+			safe = false
+			break
+	if not safe:
+		cell_position = UNIT / 2.0
+	var heal := ItemPickup.new()
+	heal.item = HEAL_ITEM
+	heal.position = corner + cell_position - room.position
+	room.add_child(heal)
 
 
 func finish_encounter() -> void:
@@ -398,6 +465,8 @@ func finish_encounter() -> void:
 	encounter_contents = null
 	active_encounter = -1
 	if boss_room:
+		if get_tree().current_scene == self:
+			MusicDirector.play_floor(floor_number, floor_music_position)
 		grant_boss_reward()
 
 
@@ -426,14 +495,16 @@ func build_cell(room: Node2D, floor_tiles: TileMapLayer, cell: Vector2i, origin:
 	var corner := Vector2(cell - origin) * UNIT
 	var first_tile := Vector2i(corner / FLOOR_TILE)
 	var world_tile := cell * Vector2i(UNIT / FLOOR_TILE)
+	var alternate: int = floor_theme.alternate_tiles
+	if floor_number == 1 and kind == "start":
+		alternate = 1
 	for x in range(int(UNIT.x) / FLOOR_TILE):
 		for y in range(int(UNIT.y) / FLOOR_TILE):
 			var offset := Vector2i(x, y)
 			var coords := world_tile + offset
 			var variant := posmod(coords.x, 4) + 4 * posmod(coords.y, 4)
 			var block := Vector2i((Vector2(coords) / 4.0).floor())
-			var moss := posmod(hash(block) ^ floor_seed, 7) == 0
-			var row := 1 if kind == "start" and moss else 0
+			var row := int(posmod(hash(block) ^ floor_seed, 7) < alternate)
 			floor_tiles.set_cell(first_tile + offset, 0, Vector2i(variant, row))
 
 	for direction: Vector2i in Generator.DIRECTIONS:
@@ -445,12 +516,12 @@ func build_cell(room: Node2D, floor_tiles: TileMapLayer, cell: Vector2i, origin:
 	for obstacle: Rect2 in layout.obstacles[cell]:
 		var body := add_solid(room, Rect2(corner + obstacle.position, obstacle.size), 4)
 		if obstacle.size == Vector2(120, 80):
-			var crate_art := art_region(CRATE, Rect2(16, 22, 32, 42))
+			var crate_art := art_region(floor_theme.prop, floor_theme.prop_region)
 			for side in [-1, 1]:
 				var crate := add_prop(body, crate_art, Vector2(60, 80))
 				crate.position.x = side * 30.0
 		else:
-			var rubble_art := art_region(RUBBLE, Rect2(18, 42, 28, 22))
+			var rubble_art := art_region(floor_theme.rubble, floor_theme.rubble_region)
 			add_prop(body, rubble_art, obstacle.size)
 		body.add_to_group("overflyable_obstacles")
 
@@ -473,6 +544,7 @@ func add_stone_wall(parent: Node2D, rect: Rect2) -> void:
 	var body := add_solid(parent, rect)
 	var skin := StoneWall.new()
 	skin.dimensions = rect.size
+	skin.atlas = floor_theme.atlas
 	body.add_child(skin)
 
 
@@ -515,7 +587,10 @@ func update_active_room() -> void:
 	if active_room != room_nodes[id]:
 		active_room = room_nodes[id]
 		transitioning = true
-		room_label.text = "Andar %d · %s" % [floor_number, active_room.get_meta("title")]
+		var floor_label := "Andar %d" % floor_number
+		if not floor_theme.label.is_empty():
+			floor_label += " · " + floor_theme.label
+		room_label.text = "%s · %s" % [floor_label, active_room.get_meta("title")]
 	var size_in_cells: Vector2 = active_room.get_meta("size") / UNIT
 	var cells: Array = layout.rooms[id].cells
 	camera_regions.clear()

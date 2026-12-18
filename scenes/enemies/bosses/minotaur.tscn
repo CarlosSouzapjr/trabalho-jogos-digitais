@@ -1,5 +1,6 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=6 format=3]
 
+[ext_resource type="PackedScene" path="res://scenes/ui/boss_health_bar.tscn" id="boss_bar"]
 [ext_resource type="Script" path="res://scripts/dungeon_sprite.gd" id="skin_script"]
 [ext_resource type="Resource" path="res://assets/skins/minotaur.tres" id="skin_art"]
 [ext_resource type="Script" path="res://scripts/enemies/bosses/minotaur.gd" id="1"]
@@ -57,18 +58,7 @@ theme_override_font_sizes/font_size = 22
 text = "MINOTAURO"
 horizontal_alignment = 1
 
-[node name="HealthBar" type="ProgressBar" parent="BossHUD"]
-anchors_preset = 10
-anchor_left = 0.5
-anchor_right = 0.5
-offset_left = -300.0
-offset_top = 48.0
-offset_right = 300.0
-offset_bottom = 68.0
-grow_horizontal = 2
-max_value = 60.0
-value = 60.0
-show_percentage = false
+[node name="HealthBar" parent="BossHUD" instance=ExtResource("boss_bar")]
 
 [node name="DungeonSprite" type="Sprite2D" parent="Visual"]
 position = Vector2(0, 25)

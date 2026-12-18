@@ -1,10 +1,10 @@
 extends Node2D
 
-const STONE := preload("res://assets/environment/tileset.png")
 const STONE_FACE := Rect2(0, 64, 32, 32)
 const SPAN := 48.0
 
 var dimensions: Vector2
+var atlas: Texture2D
 
 
 func _ready() -> void:
@@ -21,4 +21,4 @@ func _draw() -> void:
 		var start := i * SPAN
 		var segment := minf(SPAN, length - start)
 		var rect := Rect2(start - length / 2.0, -thickness / 2.0, segment, thickness)
-		draw_texture_rect_region(STONE, rect, STONE_FACE)
+		draw_texture_rect_region(atlas, rect, STONE_FACE)

@@ -1,5 +1,7 @@
 extends Sprite2D
 
+signal one_shot_finished(animation: String)
+
 @export var art: Resource
 @export var actor_path := NodePath("..")
 @export var idle_clip := "idle"
@@ -48,10 +50,7 @@ func _process(delta: float) -> void:
 	if not one_shot.is_empty():
 		motion = one_shot
 	self_modulate = state_colors.get(state, Color.WHITE)
-	var key := side + "_" + motion
-	if not phase_property.is_empty() and actor.get(phase_property) and art.clips.has("phase_" + key):
-		key = "phase_" + key
-
+	var key := clip_key(motion)
 	var clip: Dictionary = art.clips[key]
 	if key != active_clip:
 		active_clip = key
@@ -59,6 +58,7 @@ func _process(delta: float) -> void:
 		elapsed = 0.0
 	elapsed += delta * playback_speed
 	var durations: Array = clip.durations
+	var finished := ""
 	while elapsed >= durations[frame_index]:
 		elapsed -= durations[frame_index]
 		if frame_index + 1 < durations.size():
@@ -66,8 +66,8 @@ func _process(delta: float) -> void:
 		elif clip.loop:
 			frame_index = 0
 		else:
-			one_shot = ""
-			playback_speed = 1.0
+			finished = one_shot
+			clear_one_shot()
 			break
 	region_rect = clip.rects[frame_index]
 	var pivot: Vector2 = clip.anchors[frame_index]
@@ -75,18 +75,68 @@ func _process(delta: float) -> void:
 	if flip_h:
 		pivot.x = region_rect.size.x - pivot.x
 	offset = -pivot
+	if not finished.is_empty():
+		one_shot_finished.emit(finished)
 
 
 func play_once(animation: String, direction: Vector2, max_duration: float) -> void:
-	facing = direction
+	if one_shot == "death" or (one_shot == "hurt" and animation not in ["hurt", "death"]):
+		return
+	if not direction.is_zero_approx():
+		facing = direction
 	one_shot = animation
 	active_clip = ""
-	var clip: Dictionary = art.clips[facing_suffix() + "_" + animation]
+	var clip: Dictionary = art.clips[clip_key(animation)]
 	var duration := 0.0
 	for frame_duration: float in clip.durations:
 		duration += frame_duration
 	playback_speed = maxf(1.0, duration / maxf(max_duration, 0.001))
 	_process(0.0)
+
+
+func clear_one_shot() -> void:
+	one_shot = ""
+	playback_speed = 1.0
+
+
+func clip_key(animation: String) -> String:
+	var key := facing_suffix() + "_" + animation
+	if not phase_property.is_empty() and actor.get(phase_property) and art.clips.has("phase_" + key):
+		return "phase_" + key
+	return key
+
+
+func spawn_death_visual(parent: Node2D) -> void:
+	var clip: Dictionary = art.clips[clip_key("death")]
+	var sprite := AnimatedSprite2D.new()
+	sprite.name = "DeathAnimation"
+	sprite.add_to_group("death_animations")
+	sprite.centered = false
+	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	sprite.flip_h = facing_suffix() == "side" and facing.x < 0.0
+	var frames := SpriteFrames.new()
+	frames.add_animation(&"death")
+	frames.set_animation_loop(&"death", false)
+	frames.set_animation_speed(&"death", 10.0)
+	for i in range(clip.rects.size()):
+		var frame := AtlasTexture.new()
+		frame.atlas = art.atlas
+		frame.region = clip.rects[i]
+		frame.filter_clip = true
+		frames.add_frame(&"death", frame, clip.durations[i] * 10.0)
+	sprite.sprite_frames = frames
+	var align_frame := func() -> void:
+		var pivot: Vector2 = clip.anchors[sprite.frame]
+		if sprite.flip_h:
+			pivot.x = clip.rects[sprite.frame].size.x - pivot.x
+		sprite.offset = -pivot
+	sprite.frame_changed.connect(align_frame)
+	sprite.animation_finished.connect(sprite.queue_free, CONNECT_ONE_SHOT)
+	parent.add_child(sprite)
+	sprite.global_transform = global_transform
+	sprite.global_position = actor.to_global(position)
+	sprite.play(&"death")
+	align_frame.call()
 
 
 func facing_suffix() -> String:

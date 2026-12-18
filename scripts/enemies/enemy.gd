@@ -4,6 +4,7 @@ class_name Enemy
 signal died(enemy: Enemy)
 
 const CONTACT_SCRIPT := preload("res://scripts/enemies/contact_damage.gd")
+const ActorShadow := preload("res://scripts/actor_shadow.gd")
 
 @export var max_health: int = 3
 @export var speed: float = 100.0
@@ -19,6 +20,7 @@ const CONTACT_SCRIPT := preload("res://scripts/enemies/contact_damage.gd")
 @export_range(0.0, 64.0, 1.0) var navigation_separation := 20.0
 
 @onready var movement_hitbox := get_node_or_null("CollisionShape2D") as CollisionShape2D
+@onready var visual_sprite := find_child("DungeonSprite", true, false)
 
 var navigation := EnemyRoute.new()
 var current_health: float
@@ -29,6 +31,7 @@ var _knockback_active: bool = false
 
 func _ready() -> void:
 	current_health = max_health
+	ActorShadow.ensure(self, movement_hitbox)
 	if is_instance_valid(navigation_region):
 		navigation_map(is_in_group("flying_enemies"))
 	var sensor := get_node_or_null("ContactSensor") as Area2D
@@ -76,6 +79,8 @@ func take_damage(amount: float) -> void:
 	current_health -= amount
 	if current_health <= 0:
 		die()
+	elif visual_sprite != null:
+		visual_sprite.play_once("hurt", Vector2.ZERO, 0.26)
 	
 
 static func has_body_exception(body: PhysicsBody2D, other: PhysicsBody2D) -> bool:
@@ -145,5 +150,11 @@ func die() -> void:
 	if is_queued_for_deletion():
 		return
 
+	if visual_sprite != null:
+		var parent := get_parent() as Node2D
+		if parent != null and parent.is_in_group("encounter_contents"):
+			parent = parent.get_parent() as Node2D
+		if parent != null:
+			visual_sprite.spawn_death_visual(parent)
 	died.emit(self)
 	queue_free()

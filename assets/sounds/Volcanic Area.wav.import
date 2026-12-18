@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://cy2iso8i1ykuk"
+path="res://.godot/imported/Volcanic Area.wav-28d6be1b561efe5047499803bebcdcbf.sample"
+
+[deps]
+
+source_file="res://assets/sounds/Volcanic Area.wav"
+dest_files=["res://.godot/imported/Volcanic Area.wav-28d6be1b561efe5047499803bebcdcbf.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

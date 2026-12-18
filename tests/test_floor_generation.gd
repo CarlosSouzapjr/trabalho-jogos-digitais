@@ -110,6 +110,9 @@ func check_progression(stage, player, map) -> bool:
 
 	for floor in range(1, 4):
 		assert(stage.floor_number == floor)
+		var path_prefix: String = ["res://assets/dungeon/", "res://assets/winter/", "res://assets/forest/"][floor - 1]
+		var tiles: TileMapLayer = stage.room_nodes[0].get_node("FloorTiles")
+		assert(tiles.tile_set.resource_path.begins_with(path_prefix))
 		var boss_room: Node2D = stage.room_nodes[stage.layout.boss]
 		assert(not boss_room.has_node("FloorExit"))
 		player.global_position = boss_room.to_global(Generator.UNIT / 2.0)
@@ -119,8 +122,14 @@ func check_progression(stage, player, map) -> bool:
 				break
 		assert(stage.boss_spawned and not stage.boss_defeated)
 		assert(stage.active_encounter == stage.layout.boss)
-		assert(get_nodes_in_group("item_pickups").size() == 1)
+		assert(regular_rewards().size() == 1)
 		var boss: Enemy = stage.active_boss
+		assert(boss.has_node("Shadow") or boss.has_node("Visual/Shadow"))
+		var bar := boss.get_node("BossHUD/HealthBar") as TextureProgressBar
+		assert(bar != null and bar.max_value == boss.max_health and bar.value == boss.current_health)
+		assert(bar.texture_progress.resource_path.ends_with("bar_fill_hp.png"))
+		boss.take_damage(1)
+		assert(bar.value == boss.current_health and bar.value < bar.max_value)
 		match floor:
 			1: assert(boss is Minotaur)
 			2: assert(boss is Lich)
@@ -133,16 +142,19 @@ func check_progression(stage, player, map) -> bool:
 			assert(lich.summon_positions.size() == 1)
 			lich._summon_enemies()
 			summoned = lich.summoned_enemies[0]
+			assert(summoned.get_node("DungeonSprite").art.resource_path.begins_with(path_prefix))
 			assert(stage.enemies_remaining == 2)
+		force_heal_drop(stage.heal_drop_rng, stage.BOSS_HEAL_DROP_CHANCE)
 		boss.take_damage(1000.0)
 		await process_frame
 		await physics_frame
+		assert(heal_drops_in(boss_room).size() == 1)
 		if floor == 2:
 			assert(is_instance_valid(summoned), "A invocação deve permanecer viva após a morte do Lich.")
 			assert(summoned.is_physics_processing() and stage.enemies_remaining == 1)
 			assert(stage.boss_defeated and stage.active_encounter == stage.layout.boss)
 			assert(not boss_room.has_node("FloorExit"))
-			assert(get_nodes_in_group("item_pickups").size() == 1)
+			assert(regular_rewards().size() == 1)
 			for door: StaticBody2D in stage.room_doors[stage.layout.boss]:
 				assert(not (door.get_child(0) as CollisionShape2D).disabled)
 			summoned.take_damage(1000.0)
@@ -150,9 +162,10 @@ func check_progression(stage, player, map) -> bool:
 			await physics_frame
 
 		assert(stage.boss_defeated and stage.active_encounter == -1)
+		assert(boss_room.get_children().any(func(node: Node) -> bool: return node.is_in_group("death_animations")))
 		assert(stage.cleared_rooms.has(stage.layout.boss))
-		assert(get_nodes_in_group("item_pickups").size() == 2)
-		var boss_pickups := get_nodes_in_group("item_pickups").filter(
+		assert(regular_rewards().size() == 2)
+		var boss_pickups := regular_rewards().filter(
 			func(pickup: Node) -> bool: return pickup.get_parent() == boss_room)
 		assert(boss_pickups.size() == 1 and boss_pickups[0].get("item") != null)
 
@@ -160,12 +173,17 @@ func check_progression(stage, player, map) -> bool:
 		var previous_seed: int = stage.floor_seed
 		var exit: Area2D = boss_room.get_node("FloorExit")
 		player.global_position = exit.global_position
+		for _frame in range(4):
+			await physics_frame
+		assert(stage.floor_number == floor and is_instance_valid(exit))
+		assert(not stage.changing_floor)
+		assert(stage.try_use_floor_exit())
 		if floor == 3:
 			for _frame in range(5):
 				await physics_frame
 			assert(stage.floor_number == 3 and stage.floor_seed == previous_seed)
 			assert(not is_instance_valid(exit) and stage.room_label.text.contains("VITÓRIA"))
-			assert(get_nodes_in_group("item_pickups").size() == 2)
+			assert(regular_rewards().size() == 2)
 			break
 
 		for _frame in range(20):
@@ -189,16 +207,46 @@ func check_progression(stage, player, map) -> bool:
 		assert(stage.active_encounter == 1, "A primeira sala comum do novo andar deve iniciar o encontro.")
 		var enemies := get_nodes_in_group("enemies")
 		assert(enemies.size() == stage.encounter_spawns[1].size())
+		force_heal_drop(stage.heal_drop_rng, stage.HEAL_DROP_CHANCE)
+		var expected_prefix := "res://assets/winter/" if floor == 1 else "res://assets/forest/"
 		for enemy: Enemy in enemies:
+			var art: Resource = enemy.find_child("DungeonSprite", true, false).get("art")
+			assert(art.resource_path.begins_with(expected_prefix))
 			enemy.take_damage(1000.0)
 		await process_frame
 		await physics_frame
 		assert(stage.active_encounter == -1 and stage.cleared_rooms.has(1))
+		var drops := heal_drops_in(stage.room_nodes[1])
+		assert(not drops.is_empty())
+		player.global_position = drops[0].global_position
+		player.set_health(4)
+		assert(player.nearest_pickup() == drops[0])
+		player.collect_pickup(drops[0])
+		assert(player.current_health == 6)
+		player.set_health(4)
 
 	for floor_seed in range(20):
 		check_layout(Generator.generate(floor_seed, 0, 6), 6)
 	print("PASS: três bosses, invocados bloqueando a saída, recompensa única e vitória no terceiro andar.")
 	return true
+
+
+func regular_rewards() -> Array:
+	return get_nodes_in_group("item_pickups").filter(func(node: Node) -> bool: return node.item.id != &"heal")
+
+
+func heal_drops_in(room: Node2D) -> Array:
+	return get_nodes_in_group("item_pickups").filter(
+		func(node: Node) -> bool: return node.get_parent() == room and node.item.id == &"heal")
+
+
+func force_heal_drop(rng: RandomNumberGenerator, chance: float) -> void:
+	for seed_value in range(1000):
+		rng.seed = seed_value
+		if rng.randf() < chance:
+			rng.seed = seed_value
+			return
+	assert(false, "Nenhuma seed de teste gerou uma cura.")
 
 
 func check_layout(layout: Dictionary, floor_number: int = 1) -> void:

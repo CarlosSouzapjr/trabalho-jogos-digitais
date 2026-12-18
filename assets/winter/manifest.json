@@ -1,0 +1,460 @@
+{
+  "slug": "winter",
+  "title": "Voxel Winter Ruins Pack",
+  "description": "CC0 frozen ruins and winter creatures. Rime trolls, frost goblins and shamans, frozen skeletons, ice spiders, blizzard wraiths and an ice golem; snow-capped walls, frozen pools and snowdrifts; twelve archetype geometries plus twelve palette variants.",
+  "license": "CC0-1.0",
+  "counts": {
+    "creatures": 24,
+    "props": 10,
+    "fx": 1,
+    "modelFamilies": 12,
+    "animationStrips": 369,
+    "frames": 2631,
+    "distinctTiles": 283,
+    "tileImages": 337
+  },
+  "modelNote": "Every creature is one of the dungeon pack's archetype bodies (orc, goblin, mage, skeleton, knight, rat, spider, bat, ghost, slime, mimic, golem) with winter palettes and parts; named variants are palette swaps.",
+  "assets": [
+    {
+      "set": "creatures",
+      "names": [
+        "rime_troll",
+        "glacier_troll",
+        "frost_goblin",
+        "tundra_goblin",
+        "frost_shaman",
+        "aurora_shaman",
+        "frozen_skeleton",
+        "rimebound_skeleton",
+        "frostguard_knight",
+        "winter_warden",
+        "snow_vole",
+        "ermine",
+        "ice_spider",
+        "frost_spider",
+        "frost_bat",
+        "snow_bat",
+        "blizzard_wraith",
+        "aurora_wraith",
+        "rime_slime",
+        "slush_slime",
+        "frozen_mimic",
+        "icebound_mimic",
+        "ice_golem",
+        "frostbitten_golem"
+      ]
+    },
+    {
+      "set": "props",
+      "names": [
+        "snow_pillar",
+        "snow_pine",
+        "snow_pine_small",
+        "snowman",
+        "ice_spikes",
+        "ice_crystal",
+        "frost_brazier",
+        "cold_rubble",
+        "frozen_chest",
+        "ruin_door"
+      ]
+    },
+    {
+      "set": "fx",
+      "names": [
+        "snowfall_overlay"
+      ]
+    }
+  ],
+  "creatureModels": [
+    {
+      "name": "rime_troll",
+      "model": "orc",
+      "provenance": "archetype body",
+      "geometry": "orc",
+      "palette": [
+        "#e6edf5",
+        "#a7b1c2",
+        "#a2917f",
+        "#52465a",
+        "#7cc4ff",
+        "#e6edf5",
+        "#8ef6f0",
+        "#b0806c",
+        "#9a5a32",
+        "#e6edf5",
+        "#7cc4ff"
+      ]
+    },
+    {
+      "name": "glacier_troll",
+      "model": "orc",
+      "provenance": "palette variant",
+      "geometry": "orc",
+      "variantOf": "rime_troll",
+      "palette": [
+        "#3bc0c4",
+        "#1f7f8c",
+        "#a7b1c2",
+        "#52465a",
+        "#8ef6f0",
+        "#eeeee6",
+        "#ffd35c",
+        "#a7b1c2",
+        "#85788a",
+        "#d2fff5",
+        "#3a8fd8"
+      ]
+    },
+    {
+      "name": "frost_goblin",
+      "model": "goblin",
+      "provenance": "archetype body",
+      "geometry": "goblin",
+      "palette": [
+        "#7cc4ff",
+        "#3a8fd8",
+        "#a2917f",
+        "#3a2a1e",
+        "#ffd35c",
+        "#a7b1c2",
+        "#15131c"
+      ]
+    },
+    {
+      "name": "tundra_goblin",
+      "model": "goblin",
+      "provenance": "palette variant",
+      "geometry": "goblin",
+      "variantOf": "frost_goblin",
+      "palette": [
+        "#3da35a",
+        "#1f7f8c",
+        "#a2917f",
+        "#3a2a1e",
+        "#e0403a",
+        "#85788a",
+        "#15131c"
+      ]
+    },
+    {
+      "name": "frost_shaman",
+      "model": "mage",
+      "provenance": "archetype body",
+      "geometry": "mage",
+      "palette": [
+        "#3bc0c4",
+        "#2f5fb3",
+        "#e6edf5",
+        "#e6b894",
+        "#9a5a32",
+        "#8ef6f0",
+        "#eeeee6",
+        "#d2fff5",
+        "#15131c",
+        "#d2fff5",
+        "#8ef6f0",
+        "#52465a"
+      ]
+    },
+    {
+      "name": "aurora_shaman",
+      "model": "mage",
+      "provenance": "palette variant",
+      "geometry": "mage",
+      "variantOf": "frost_shaman",
+      "palette": [
+        "#d29bff",
+        "#9a5fae",
+        "#58d8a8",
+        "#e6b894",
+        "#b0806c",
+        "#58d8a8",
+        "#eeeee6",
+        "#d2fff5",
+        "#15131c",
+        "#d2fff5",
+        "#d29bff",
+        "#85788a"
+      ]
+    },
+    {
+      "name": "frozen_skeleton",
+      "model": "skeleton",
+      "provenance": "archetype body",
+      "geometry": "skeleton",
+      "palette": [
+        "#a7b1c2",
+        "#5f6a7d",
+        "#15131c",
+        "#8ef6f0",
+        "#7cc4ff",
+        "#3d3a52"
+      ]
+    },
+    {
+      "name": "rimebound_skeleton",
+      "model": "skeleton",
+      "provenance": "palette variant",
+      "geometry": "skeleton",
+      "variantOf": "frozen_skeleton",
+      "palette": [
+        "#c2b29b",
+        "#85788a",
+        "#15131c",
+        "#3bc0c4",
+        "#e6edf5",
+        "#6b4423"
+      ]
+    },
+    {
+      "name": "frostguard_knight",
+      "model": "knight",
+      "provenance": "archetype body",
+      "geometry": "knight",
+      "palette": [
+        "#a7b1c2",
+        "#5f6a7d",
+        "#1f7f8c",
+        "#e6edf5",
+        "#3a2a1e",
+        "#7cc4ff",
+        "#15131c",
+        "#d2fff5"
+      ]
+    },
+    {
+      "name": "winter_warden",
+      "model": "knight",
+      "provenance": "palette variant",
+      "geometry": "knight",
+      "variantOf": "frostguard_knight",
+      "palette": [
+        "#a7b1c2",
+        "#85788a",
+        "#e6edf5",
+        "#e6edf5",
+        "#9a5a32",
+        "#c8373a",
+        "#15131c",
+        "#e6edf5"
+      ]
+    },
+    {
+      "name": "snow_vole",
+      "model": "rat",
+      "provenance": "archetype body",
+      "geometry": "rat",
+      "palette": [
+        "#a2917f",
+        "#52465a",
+        "#b0806c",
+        "#15131c",
+        "#c2b29b",
+        "#eeeee6"
+      ]
+    },
+    {
+      "name": "ermine",
+      "model": "rat",
+      "provenance": "palette variant",
+      "geometry": "rat",
+      "variantOf": "snow_vole",
+      "palette": [
+        "#a2917f",
+        "#a2917f",
+        "#25203a",
+        "#15131c",
+        "#c2b29b",
+        "#c2b29b"
+      ]
+    },
+    {
+      "name": "ice_spider",
+      "model": "spider",
+      "provenance": "archetype body",
+      "geometry": "spider",
+      "palette": [
+        "#3a8fd8",
+        "#7cc4ff",
+        "#d2fff5",
+        "#8ef6f0",
+        "#eeeee6",
+        "#2f5fb3",
+        "#7cc4ff"
+      ]
+    },
+    {
+      "name": "frost_spider",
+      "model": "spider",
+      "provenance": "palette variant",
+      "geometry": "spider",
+      "variantOf": "ice_spider",
+      "palette": [
+        "#85788a",
+        "#e6edf5",
+        "#8ef6f0",
+        "#ffd35c",
+        "#eeeee6",
+        "#52465a",
+        "#a7b1c2"
+      ]
+    },
+    {
+      "name": "frost_bat",
+      "model": "bat",
+      "provenance": "archetype body",
+      "geometry": "bat",
+      "palette": [
+        "#a7b1c2",
+        "#a7b1c2",
+        "#2f5fb3",
+        "#8ef6f0",
+        "#eeeee6"
+      ]
+    },
+    {
+      "name": "snow_bat",
+      "model": "bat",
+      "provenance": "palette variant",
+      "geometry": "bat",
+      "variantOf": "frost_bat",
+      "palette": [
+        "#a7b1c2",
+        "#85788a",
+        "#a2917f",
+        "#e0403a",
+        "#c2b29b"
+      ]
+    },
+    {
+      "name": "blizzard_wraith",
+      "model": "ghost",
+      "provenance": "archetype body",
+      "geometry": "ghost",
+      "palette": [
+        "#3a8fd8",
+        "#2f5fb3",
+        "#0e2a4f",
+        "#d2fff5"
+      ]
+    },
+    {
+      "name": "aurora_wraith",
+      "model": "ghost",
+      "provenance": "palette variant",
+      "geometry": "ghost",
+      "variantOf": "blizzard_wraith",
+      "palette": [
+        "#3da35a",
+        "#1f7f8c",
+        "#25203a",
+        "#d29bff"
+      ]
+    },
+    {
+      "name": "rime_slime",
+      "model": "slime",
+      "provenance": "archetype body",
+      "geometry": "slime",
+      "palette": [
+        "#0e2a4f",
+        "#1f7f8c",
+        "#3bc0c4"
+      ]
+    },
+    {
+      "name": "slush_slime",
+      "model": "slime",
+      "provenance": "palette variant",
+      "geometry": "slime",
+      "variantOf": "rime_slime",
+      "palette": [
+        "#3d3a52",
+        "#2f5fb3",
+        "#a7b1c2"
+      ]
+    },
+    {
+      "name": "frozen_mimic",
+      "model": "mimic",
+      "provenance": "archetype body",
+      "geometry": "mimic",
+      "palette": [
+        "#b0806c",
+        "#9a5a32",
+        "#7cc4ff",
+        "#3a8fd8",
+        "#e6edf5",
+        "#2f5fb3",
+        "#8ef6f0",
+        "#d2fff5",
+        "#eeeee6",
+        "#15131c"
+      ]
+    },
+    {
+      "name": "icebound_mimic",
+      "model": "mimic",
+      "provenance": "palette variant",
+      "geometry": "mimic",
+      "variantOf": "frozen_mimic",
+      "palette": [
+        "#a7b1c2",
+        "#5f6a7d",
+        "#3a8fd8",
+        "#0e2a4f",
+        "#8ef6f0",
+        "#2c0f45",
+        "#d29bff",
+        "#eeeee6",
+        "#eeeee6",
+        "#15131c"
+      ]
+    },
+    {
+      "name": "ice_golem",
+      "model": "golem",
+      "provenance": "archetype body",
+      "geometry": "golem",
+      "palette": [
+        "#a7b1c2",
+        "#e6edf5",
+        "#85788a",
+        "#e6edf5",
+        "#eeeee6",
+        "#3a8fd8",
+        "#1f7f8c",
+        "#8ef6f0",
+        "#d2fff5",
+        "#e6edf5",
+        "#3bc0c4"
+      ]
+    },
+    {
+      "name": "frostbitten_golem",
+      "model": "golem",
+      "provenance": "palette variant",
+      "geometry": "golem",
+      "variantOf": "ice_golem",
+      "palette": [
+        "#c2b29b",
+        "#cdbba4",
+        "#85788a",
+        "#e6edf5",
+        "#eeeee6",
+        "#15131c",
+        "#2f5fb3",
+        "#7cc4ff",
+        "#d2fff5",
+        "#a7b1c2",
+        "#3a8fd8"
+      ]
+    }
+  ],
+  "environment": {
+    "tileSize": 32,
+    "artPixelSize": 2,
+    "floorDetail": "winter"
+  }
+}

@@ -30,9 +30,11 @@ func wait_navigation(stage: Node) -> void:
 
 func run_tests() -> void:
 	var flow = root.get_node("GameFlow")
+	var music = root.get_node("MusicDirector")
 	assert(ProjectSettings.get_setting("application/run/main_scene") == flow.MAIN_MENU)
 	flow.return_to_main()
 	var main = await wait_scene(flow.MAIN_MENU)
+	assert(music.current_track.ends_with("/Dungeon Area.wav"))
 	assert(main.title_label.text != "" and main.primary_button.text == "Jogar")
 	assert(main.primary_button.has_focus() and not paused)
 	# Navegação real do controle: abre opções, troca aba, volta e inicia partida.
@@ -49,10 +51,14 @@ func run_tests() -> void:
 	await tap(JOY_BUTTON_A)
 	var stage = await wait_scene(flow.GAME_SCENE)
 	assert(flow.state == flow.State.PLAYING and not paused)
+	assert(music.current_track.ends_with("/Cave Area Alternate.wav"))
 	var player = stage.get_node("Player")
 	assert(player.current_health == 6)
-	player.take_damage(6)
-	assert(paused and flow.transition_pending)
+	player.take_damage(1)
+	assert(player.get_node("Sprite2D").active_clip.ends_with("_hurt"))
+	player.take_damage(5)
+	assert(player.get_node("Sprite2D").active_clip.ends_with("_death"))
+	assert(current_scene == stage and not flow.transition_pending)
 	var result = await wait_scene(flow.GAME_OVER_MENU)
 	assert(result.title_label.text == "FIM DE JOGO" and result.primary_button.has_focus())
 	assert(flow.state == flow.State.GAME_OVER and not paused)
@@ -76,22 +82,52 @@ func run_tests() -> void:
 	await wait_navigation(stage)
 	stage.advance_floor()
 	await wait_navigation(stage)
+	assert(music.current_track.ends_with("/Sewers Area.wav"))
 	stage.advance_floor()
 	await wait_navigation(stage)
 	assert(stage.floor_number == 3)
+	assert(music.current_track.ends_with("/Water Area.wav"))
+	if music.fade.is_running():
+		await music.fade.finished
+	var floor_stream: AudioStreamWAV = music.players[music.active_slot].stream
+	assert(floor_stream.loop_mode == AudioStreamWAV.LOOP_FORWARD and floor_stream.loop_end > 0)
 	player = stage.get_node("Player")
 	player.global_position = stage.room_nodes[stage.layout.boss].to_global(Vector2(480,320))
 	for i in range(20):
 		await physics_frame
 		if is_instance_valid(stage.active_boss): break
 	assert(stage.active_boss is ElderTreant)
+	assert(music.current_track.ends_with("/Factory Area.wav") and music.fade.is_running())
+	assert(music.players[0].playing and music.players[1].playing)
+	for i in range(12):
+		await process_frame
+	assert(music.gains[0] > 0.0 and music.gains[1] > 0.0)
 	stage.active_boss.take_damage(100000)
 	for i in range(20):
 		await process_frame
 		if stage.active_encounter == -1: break
 	assert(stage.boss_defeated and is_instance_valid(stage.floor_exit))
+	assert(music.current_track.ends_with("/Water Area.wav") and music.fade.is_running())
 	assert(current_scene == stage and flow.state == flow.State.PLAYING)
 	player.global_position = stage.floor_exit.global_position
+	for i in range(4):
+		await physics_frame
+	assert(current_scene == stage and flow.state == flow.State.PLAYING)
+	var heal := preload("res://scripts/item_pickup.gd").new()
+	heal.item = preload("res://assets/items/heal.tres")
+	heal.position = player.position
+	stage.add_child(heal)
+	player.set_health(4)
+	Input.action_press("interact")
+	for i in range(3):
+		await physics_frame
+	Input.action_release("interact")
+	assert(player.current_health == 6 and current_scene == stage and not stage.changing_floor)
+	await physics_frame
+	Input.action_press("interact")
+	for i in range(3):
+		await physics_frame
+	Input.action_release("interact")
 	result = await wait_scene(flow.VICTORY_MENU)
 	assert(flow.state == flow.State.VICTORY and result.title_label.text == "VITÓRIA!")
 	assert(result.primary_button.has_focus() and not paused)
@@ -102,5 +138,9 @@ func run_tests() -> void:
 	flow.return_to_main()
 	main = await wait_scene(flow.MAIN_MENU)
 	assert(main.primary_button.has_focus() and not paused)
+	assert(music.current_track.ends_with("/Dungeon Area.wav"))
+	music.stop_music()
+	await music.fade.finished
+	assert(not music.players[0].playing and not music.players[1].playing)
 	print("PASS: menu principal, opções/controle, jogar, morte, game over, reinício limpo, pause, chefe final, saída, vitória e retorno ao menu.")
 	quit()
