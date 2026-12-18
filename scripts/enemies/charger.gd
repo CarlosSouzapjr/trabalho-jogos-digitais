@@ -21,14 +21,14 @@ const DASH_COLOR := Color(1.0, 0.1, 0.1, 1.0)
 var current_state: State = State.APPROACH
 var state_timer: float = 0.0
 var dash_direction: Vector2 = Vector2.ZERO
-var dash_collision_exception_enemies: Array[Enemy] = []
-var dash_exceptions_added_to_charger: Array[Enemy] = []
-var dash_exceptions_added_to_enemies: Array[Enemy] = []
+var dash_collision_exception_ids: Array[int] = []
+var dash_exceptions_added_to_charger: Array[int] = []
+var dash_exceptions_added_to_enemy_ids: Array[int] = []
 var separation_exception_timers: Dictionary = {}
 
 
 func _physics_process(delta: float) -> void:
-	if current_state != State.DASH and not dash_collision_exception_enemies.is_empty():
+	if current_state != State.DASH and not dash_collision_exception_ids.is_empty():
 		_update_separation_exceptions(delta)
 
 	if not is_instance_valid(target):
@@ -115,25 +115,26 @@ func _exit_tree() -> void:
 func _ignore_enemy_collisions() -> void:
 	for node in get_tree().get_nodes_in_group("enemies"):
 		var enemy := node as Enemy
-		if enemy == null or enemy == self:
+		if enemy == null or enemy == self or enemy.is_queued_for_deletion():
 			continue
 
+		var enemy_id := enemy.get_instance_id()
 		var added_exception := false
 		if not has_body_exception(self, enemy):
 			Enemy.add_body_exception(self, enemy)
-			dash_exceptions_added_to_charger.append(enemy)
+			dash_exceptions_added_to_charger.append(enemy_id)
 			added_exception = true
 		if not has_body_exception(enemy, self):
 			Enemy.add_body_exception(enemy, self)
-			dash_exceptions_added_to_enemies.append(enemy)
+			dash_exceptions_added_to_enemy_ids.append(enemy_id)
 			added_exception = true
-		if added_exception and not dash_collision_exception_enemies.has(enemy):
-			dash_collision_exception_enemies.append(enemy)
+		if added_exception and not dash_collision_exception_ids.has(enemy_id):
+			dash_collision_exception_ids.append(enemy_id)
 
 
 func _restore_enemy_collisions() -> void:
-	for enemy in dash_collision_exception_enemies.duplicate():
-		_restore_enemy_collision_pair(enemy)
+	for enemy_id in dash_collision_exception_ids.duplicate():
+		_restore_enemy_collision_pair(enemy_id)
 
 
 func _resolve_dash_overlaps() -> void:
@@ -149,11 +150,12 @@ func _resolve_dash_overlaps() -> void:
 			knockback_direction = -side_direction
 		enemy.apply_knockback(knockback_direction, self)
 
-	for enemy in dash_collision_exception_enemies.duplicate():
-		if not is_instance_valid(enemy) or not overlapping_enemies.has(enemy):
-			_restore_enemy_collision_pair(enemy)
+	for enemy_id in dash_collision_exception_ids.duplicate():
+		var enemy := _enemy_from_id(enemy_id)
+		if enemy == null or not overlapping_enemies.has(enemy):
+			_restore_enemy_collision_pair(enemy_id)
 		else:
-			separation_exception_timers[enemy] = 0.0
+			separation_exception_timers[enemy_id] = 0.0
 
 
 func _find_overlapping_enemies() -> Array[Enemy]:
@@ -178,29 +180,39 @@ func _find_overlapping_enemies() -> Array[Enemy]:
 
 func _update_separation_exceptions(delta: float) -> void:
 	var overlapping_enemies := _find_overlapping_enemies()
-	for enemy in dash_collision_exception_enemies.duplicate():
-		if not is_instance_valid(enemy) or not overlapping_enemies.has(enemy):
-			_restore_enemy_collision_pair(enemy)
+	for enemy_id in dash_collision_exception_ids.duplicate():
+		var enemy := _enemy_from_id(enemy_id)
+		if enemy == null or not overlapping_enemies.has(enemy):
+			_restore_enemy_collision_pair(enemy_id)
 			continue
 
-		var elapsed := float(separation_exception_timers.get(enemy, 0.0)) + delta
+		var elapsed := float(separation_exception_timers.get(enemy_id, 0.0)) + delta
 		var timeout := maxf(overlap_exception_timeout, enemy.knockback_duration + 0.1)
 		if elapsed >= timeout:
-			_restore_enemy_collision_pair(enemy)
+			_restore_enemy_collision_pair(enemy_id)
 		else:
-			separation_exception_timers[enemy] = elapsed
+			separation_exception_timers[enemy_id] = elapsed
 
 
-func _restore_enemy_collision_pair(enemy: Enemy) -> void:
-	if dash_exceptions_added_to_charger.has(enemy):
+func _restore_enemy_collision_pair(enemy_id: int) -> void:
+	var enemy := _enemy_from_id(enemy_id)
+	if dash_exceptions_added_to_charger.has(enemy_id):
 		if is_instance_valid(enemy):
 			Enemy.remove_body_exception(self, enemy)
-		dash_exceptions_added_to_charger.erase(enemy)
+		dash_exceptions_added_to_charger.erase(enemy_id)
 
-	if dash_exceptions_added_to_enemies.has(enemy):
+	if dash_exceptions_added_to_enemy_ids.has(enemy_id):
 		if is_instance_valid(enemy):
 			Enemy.remove_body_exception(enemy, self)
-		dash_exceptions_added_to_enemies.erase(enemy)
+		dash_exceptions_added_to_enemy_ids.erase(enemy_id)
 
-	dash_collision_exception_enemies.erase(enemy)
-	separation_exception_timers.erase(enemy)
+	dash_collision_exception_ids.erase(enemy_id)
+	separation_exception_timers.erase(enemy_id)
+
+
+func _enemy_from_id(enemy_id: int) -> Enemy:
+	# Um inimigo pode morrer durante o dash ou durante a separação posterior.
+	# Nunca passa referências liberadas para parâmetros tipados como Enemy.
+	if not is_instance_id_valid(enemy_id):
+		return null
+	return instance_from_id(enemy_id) as Enemy
