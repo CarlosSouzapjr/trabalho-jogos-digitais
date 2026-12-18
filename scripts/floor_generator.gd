@@ -16,11 +16,11 @@ const SHAPES := {
 }
 
 
-static func generate(floor_seed: int, max_attempts: int = 32) -> Dictionary:
+static func generate(floor_seed: int, max_attempts: int = 32, floor_number: int = 1) -> Dictionary:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = floor_seed
 	var kinds: Array[String] = []
-	var count := rng.randi_range(5, 7)
+	var count := rng.randi_range(5, 7) + 3 * (maxi(1, floor_number) - 1)
 	for i in range(count):
 		kinds.append(roll_common_kind(rng))
 	for attempt in range(max_attempts):
