@@ -16,6 +16,7 @@ func _ready() -> void:
 	for enemy in get_tree().get_nodes_in_group("enemies"):
 		if enemy is PhysicsBody2D:
 			add_collision_exception_with(enemy)
+			enemy.tree_exiting.connect(remove_collision_exception_with.bind(enemy), CONNECT_ONE_SHOT)
 
 
 func _physics_process(delta: float) -> void:

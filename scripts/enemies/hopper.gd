@@ -397,25 +397,26 @@ func _add_ground_enemy_exception(enemy: Enemy) -> void:
 		enemy.add_collision_exception_with(self)
 		_add_id(ground_exceptions_added_to_enemy_ids, enemy_id)
 	_add_id(ground_exception_enemy_ids, enemy_id)
+	_watch_collision_body(enemy)
 
 
 func _sync_overflyable_obstacle_exceptions() -> void:
+	for node in get_tree().get_nodes_in_group("overflyable_obstacles"):
+		_add_overflyable_obstacle_exception(node)
 	var room := get_tree().current_scene
 	if room == null:
 		return
 
 	for node in room.find_children("*", "StaticBody2D", true, false):
-		if not is_instance_valid(node) or not str(node.name).begins_with("Block"):
-			continue
+		if is_instance_valid(node) and str(node.name).begins_with("Block"):
+			_add_overflyable_obstacle_exception(node)
 
-		var obstacle := node as PhysicsBody2D
-		if obstacle == null:
-			continue
 
-		var obstacle_id := obstacle.get_instance_id()
-		if not get_collision_exceptions().has(obstacle):
-			add_collision_exception_with(obstacle)
-			_add_id(overflyable_obstacle_exception_ids, obstacle_id)
+func _add_overflyable_obstacle_exception(node: Node) -> void:
+	var obstacle := node as PhysicsBody2D
+	if obstacle != null and not get_collision_exceptions().has(obstacle):
+		add_collision_exception_with(obstacle)
+		_add_id(overflyable_obstacle_exception_ids, obstacle.get_instance_id())
 
 
 func _restore_overflyable_obstacle_exceptions() -> void:
@@ -542,6 +543,8 @@ func _sync_hitbox_body_exceptions() -> void:
 			_add_id(hitbox_exceptions_added_to_body_ids, body_id)
 		if hitbox_exceptions_added_to_hitbox_ids.has(body_id) or hitbox_exceptions_added_to_body_ids.has(body_id):
 			_add_id(hitbox_exception_body_ids, body_id)
+			if body != self:
+				_watch_collision_body(body)
 
 	for body_id in hitbox_exception_body_ids.duplicate():
 		if not current_body_ids.has(body_id) or _get_physics_body_from_id(body_id) == null:
@@ -561,6 +564,17 @@ func _restore_hitbox_body_exception(body_id: int) -> void:
 		_remove_id(hitbox_exceptions_added_to_body_ids, body_id)
 
 	_remove_id(hitbox_exception_body_ids, body_id)
+
+
+func _watch_collision_body(body: PhysicsBody2D) -> void:
+	var cleanup := _on_collision_body_exiting.bind(body.get_instance_id())
+	if not body.tree_exiting.is_connected(cleanup):
+		body.tree_exiting.connect(cleanup, CONNECT_ONE_SHOT)
+
+
+func _on_collision_body_exiting(body_id: int) -> void:
+	_restore_hitbox_body_exception(body_id)
+	_restore_ground_enemy_exception(body_id)
 
 
 func _sync_projectile_exceptions() -> void:
