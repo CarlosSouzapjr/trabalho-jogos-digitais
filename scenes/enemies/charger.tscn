@@ -1,0 +1,18 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/charger.gd" id="1"]
+
+[sub_resource type="CircleShape2D" id="CircleShape_charger"]
+radius = 18.0
+
+[node name="Charger" type="CharacterBody2D" groups=["enemies"]]
+motion_mode = 1
+script = ExtResource("1")
+max_health = 4
+
+[node name="Visual" type="Polygon2D" parent="."]
+polygon = PackedVector2Array(18, 0, 16.63, 6.89, 12.73, 12.73, 6.89, 16.63, 0, 18, -6.89, 16.63, -12.73, 12.73, -16.63, 6.89, -18, 0, -16.63, -6.89, -12.73, -12.73, -6.89, -16.63, 0, -18, 6.89, -16.63, 12.73, -12.73, 16.63, -6.89)
+color = Color(0.58, 0.25, 0.78, 1)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape_charger")
