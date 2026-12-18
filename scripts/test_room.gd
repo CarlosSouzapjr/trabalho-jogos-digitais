@@ -15,10 +15,21 @@ var transitioning: bool = false
 
 
 func _ready() -> void:
+	if not player.died.is_connected(on_player_died):
+		player.died.connect(on_player_died)
+	if get_tree().current_scene == self:
+		GameFlow.state = GameFlow.State.PLAYING
 	update_active_room()
 	camera.global_position = camera_target()
 	transitioning = false
 	camera.reset_smoothing()
+
+
+func on_player_died() -> void:
+	if get_tree().current_scene != self:
+		return
+	var number: int = get("floor_number") if "floor_number" in self else 1
+	GameFlow.game_over(number)
 
 
 func _physics_process(delta: float) -> void:
