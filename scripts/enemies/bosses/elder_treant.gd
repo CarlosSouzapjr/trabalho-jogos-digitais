@@ -213,7 +213,7 @@ func _hit_with_branches() -> void:
 		return
 	var offset := _player_hitbox().global_position - global_position
 	if offset.length() <= _branch_range() + _player_radius() and absf(aim_direction.angle_to(offset)) <= deg_to_rad(branch_arc_degrees * 0.5):
-		target.receive_enemy_hit(branch_damage, true)
+		target.receive_enemy_hit(branch_damage, true, target.global_position - global_position)
 
 
 func _mark_roots() -> void:
@@ -236,7 +236,7 @@ func _hit_with_roots() -> void:
 		var radius := root_radius + _player_radius()
 		for point in root_points:
 			if point.distance_to(center) <= radius:
-				target.receive_enemy_hit(root_damage)
+				target.receive_enemy_hit(root_damage, false, target.global_position - global_position)
 				break
 
 
@@ -396,7 +396,7 @@ func _resolve_general_eruption() -> void:
 	var radius := _player_radius()
 	for tile in danger_tiles:
 		if tile.grow(radius).has_point(center):
-			target.receive_enemy_hit(eruption_damage)
+			target.receive_enemy_hit(eruption_damage, false, target.global_position - global_position)
 			return
 
 

@@ -1,8 +1,7 @@
-[gd_resource type="Resource" load_steps=3 format=3]
+[gd_resource type="Resource" format=3 uid="uid://b7wjjt6vx4oiu"]
 
-[ext_resource type="Script" path="res://scripts/item_definition.gd" id="1"]
-
-[ext_resource type="Texture2D" path="res://assets/items/sheets/amulet_ruby_icon.png" id="icon"]
+[ext_resource type="Script" uid="uid://7y2gg0rq48qu" path="res://scripts/item_definition.gd" id="1"]
+[ext_resource type="Texture2D" uid="uid://bwxtijmta8jlv" path="res://assets/items/sheets/amulet_ruby_icon.png" id="icon"]
 
 [resource]
 script = ExtResource("1")
@@ -12,5 +11,4 @@ description = "Adiciona um coração de capacidade e recupera um coração."
 kind = 1
 effect = "max_health"
 color = Color(0.5, 1, 0.55, 1)
-health_units = 2
 icon = ExtResource("icon")

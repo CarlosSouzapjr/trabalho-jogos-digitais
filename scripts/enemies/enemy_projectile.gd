@@ -42,7 +42,7 @@ func _physics_process(delta: float) -> void:
 	if collision:
 		var body := collision.get_collider()
 		if body.is_in_group("player") and body.has_method("receive_enemy_hit") and room_limit.contains(body.global_position):
-			body.receive_enemy_hit(damage)
+			body.receive_enemy_hit(damage, false, direction)
 		Art.show_impact(self, shot_style, direction)
 		queue_free()
 	elif room_limit.leaving_room:

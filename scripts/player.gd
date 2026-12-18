@@ -12,6 +12,8 @@ signal died
 @export var base_damage: float = 1.0
 @export var enemy_hit_grace_time: float = 0.75
 @export var base_range_tiles: float = 1.5
+@export var knockback_speed: float = 760.0
+@export var knockback_duration: float = 0.18
 
 const TILE_SIZE := 160.0
 
@@ -37,17 +39,33 @@ var global_damage_bonus: float = 0.0
 var weapon_speed_bonuses: Dictionary = {}
 var enemy_hit_grace_remaining: float = 0.0
 var range_bonus_tiles: float = 0.0
+var knockback_remaining: float = 0.0
+var knockback_direction := Vector2.ZERO
+var pickup_prompt: Control
 
 @onready var aim_indicator: Node2D = $AimIndicator
 
 
 func _ready() -> void:
+	pickup_prompt = preload("res://scripts/input_prompt.gd").new()
+	pickup_prompt.name = "PickupPrompt"
+	pickup_prompt.action = &"interact"
+	pickup_prompt.animated = true
+	pickup_prompt.position = Vector2(-28, -74)
+	pickup_prompt.size = Vector2(56, 36)
+	pickup_prompt.z_index = 10
+	pickup_prompt.hide()
+	add_child(pickup_prompt)
 	current_health = max_health
 	aim_indicator.rotation = facing_direction.angle()
 	health_changed.emit(current_health, max_health)
 
 
-func take_damage(amount: int = 1) -> void:
+func _process(_delta: float) -> void:
+	pickup_prompt.visible = current_health > 0 and nearest_pickup() != null
+
+
+func take_damage(amount: int = 1, hit_direction: Vector2 = Vector2.ZERO) -> void:
 	if amount <= 0:
 		return
 	if current_health <= 0:
@@ -56,7 +74,17 @@ func take_damage(amount: int = 1) -> void:
 		shield_cooldowns[equipped_item.id] = equipped_item.shield_cooldown / attack_speed()
 		queue_redraw()
 		return
+	start_knockback(hit_direction)
 	set_health(current_health - amount)
+
+
+func start_knockback(hit_direction: Vector2) -> void:
+	knockback_direction = hit_direction.normalized() if not hit_direction.is_zero_approx() else -facing_direction
+	knockback_remaining = maxf(0.0, knockback_duration)
+	# Um hit de projétil pode interromper o dash e deve restaurar as colisões.
+	if dash_remaining > 0.0:
+		dash_remaining = 0.0
+		collision_mask = dash_original_mask
 
 
 func heal(amount: int = 1) -> void:
@@ -65,14 +93,14 @@ func heal(amount: int = 1) -> void:
 	set_health(current_health + amount)
 
 
-func receive_enemy_hit(amount: int, contact: bool = false) -> bool:
+func receive_enemy_hit(amount: int, contact: bool = false, hit_direction: Vector2 = Vector2.ZERO) -> bool:
 	if amount <= 0 or current_health <= 0 or enemy_hit_grace_remaining > 0.0:
 		return false
 	if contact and dash_remaining > 0.0:
 		return false
 	# O bloqueio do escudo também conta como um hit, impedindo dano de contato
 	# no frame seguinte enquanto o jogador ainda se afasta do inimigo.
-	take_damage(amount)
+	take_damage(amount, hit_direction)
 	enemy_hit_grace_remaining = enemy_hit_grace_time
 	return true
 
@@ -100,6 +128,11 @@ func _physics_process(delta: float) -> void:
 		facing_direction = Vector2.from_angle(aim_angle)
 		aim_indicator.rotation = facing_direction.angle()
 	var aiming := not aim_direction.is_zero_approx()
+	if knockback_remaining > 0.0:
+		velocity = knockback_direction * knockback_speed * (knockback_remaining / maxf(knockback_duration, 0.001))
+		move_and_slide()
+		knockback_remaining = maxf(0.0, knockback_remaining - delta)
+		return
 	if dash_remaining > 0.0:
 		advance_dash(delta)
 		return

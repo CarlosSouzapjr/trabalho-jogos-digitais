@@ -19,10 +19,24 @@ func _ready() -> void:
 		player.died.connect(on_player_died)
 	if get_tree().current_scene == self:
 		GameFlow.state = GameFlow.State.PLAYING
+	room_label.hide()
+	if has_node("Instructions/Controls"):
+		$Instructions/Controls.hide()
+	add_start_tutorial()
 	update_active_room()
 	camera.global_position = camera_target()
 	transitioning = false
 	camera.reset_smoothing()
+
+
+func add_start_tutorial() -> void:
+	var start: Node2D = rooms.get_child(0)
+	if start.has_node("FloorTutorial"):
+		return
+	var tutorial := preload("res://scripts/floor_tutorial.gd").new()
+	tutorial.name = "FloorTutorial"
+	tutorial.position = start.get_meta("size") * Vector2(0.5, 0.20)
+	start.add_child(tutorial)
 
 
 func on_player_died() -> void:

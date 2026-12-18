@@ -1,11 +1,12 @@
 extends Control
 ## Modelo visual compartilhado pelos menus principal, de derrota e de vitória.
 
-enum Mode { MAIN, GAME_OVER, VICTORY }
+enum Mode { MAIN, GAME_OVER, VICTORY, CREDITS }
 
 @export var mode: Mode = Mode.MAIN
 
 var primary_button: Button
+var credits_button: Button
 var options_button: Button
 var menu_button: Button
 var quit_button: Button
@@ -15,23 +16,12 @@ var buttons: Array[Control] = []
 
 
 func _ready() -> void:
+	theme = preload("res://scripts/menu_theme.gd").create()
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	get_tree().paused = false
 	build_screen()
 	primary_button.grab_focus()
-
-
-func style(color: Color, border: Color) -> StyleBoxFlat:
-	var box := StyleBoxFlat.new()
-	box.bg_color = color
-	box.border_color = border
-	box.set_border_width_all(2)
-	box.set_corner_radius_all(10)
-	box.content_margin_left = 24
-	box.content_margin_right = 24
-	box.content_margin_top = 12
-	box.content_margin_bottom = 12
-	return box
 
 
 func make_button(caption: String, parent: Node, action: Callable) -> Button:
@@ -39,11 +29,6 @@ func make_button(caption: String, parent: Node, action: Callable) -> Button:
 	item.text = caption
 	item.custom_minimum_size.y = 48
 	item.add_theme_font_size_override("font_size", 20)
-	item.add_theme_stylebox_override("normal", style(Color(0.10, 0.14, 0.21), Color(0.22, 0.29, 0.39)))
-	item.add_theme_stylebox_override("hover", style(Color(0.15, 0.21, 0.29), Color(0.5, 0.66, 0.8)))
-	item.add_theme_stylebox_override("pressed", style(Color(0.06, 0.1, 0.16), Color(0.9, 0.73, 0.3)))
-	var focus := style(Color.TRANSPARENT, Color(1, 0.82, 0.35))
-	item.add_theme_stylebox_override("focus", focus)
 	parent.add_child(item)
 	item.pressed.connect(action)
 	buttons.append(item)
@@ -60,11 +45,10 @@ func build_screen() -> void:
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var panel := PanelContainer.new()
 	panel.custom_minimum_size.x = 560
-	panel.add_theme_stylebox_override("panel", style(Color(0.055, 0.075, 0.115), Color(0.20, 0.27, 0.36)))
 	center.add_child(panel)
 	var content := VBoxContainer.new()
 	content.add_theme_constant_override("separation", 14)
-	panel.add_child(content)
+	preload("res://scripts/menu_theme.gd").parchment(panel).add_child(content)
 	var logo := TextureRect.new()
 	logo.texture = preload("res://assets/icon.svg")
 	logo.custom_minimum_size.y = 64
@@ -75,12 +59,12 @@ func build_screen() -> void:
 	title_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	title_label.custom_minimum_size.y = 50
-	title_label.add_theme_font_size_override("font_size", 34)
+	title_label.add_theme_font_size_override("font_size", 30)
 	content.add_child(title_label)
 	var subtitle := Label.new()
 	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	subtitle.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	subtitle.add_theme_color_override("font_color", Color(0.72, 0.79, 0.88))
+	subtitle.add_theme_color_override("font_color", Color("6b3d27"))
 	content.add_child(subtitle)
 	match mode:
 		Mode.MAIN:
@@ -88,6 +72,7 @@ func build_screen() -> void:
 			subtitle.text = "Explore as salas. Enfrente os chefes."
 			primary_button = make_button("Jogar", content, GameFlow.start_game)
 			options_button = make_button("Opções", content, open_options)
+			credits_button = make_button("Créditos", content, GameFlow.open_credits)
 			options_menu = preload("res://scripts/pause_menu.gd").new()
 			options_menu.options_only = true
 			add_child(options_menu)
@@ -102,7 +87,13 @@ func build_screen() -> void:
 			subtitle.text = "Você derrotou o último chefe e concluiu a jornada!"
 			primary_button = make_button("Jogar novamente", content, GameFlow.start_game)
 			menu_button = make_button("Menu principal", content, GameFlow.return_to_main)
-	quit_button = make_button("Sair do jogo", content, func(): get_tree().quit())
+		Mode.CREDITS:
+			logo.hide()
+			title_label.text = "CRÉDITOS"
+			subtitle.text = "Programação\nEnrico Uchoa\nJosé Carlos Souza\nMateus Alves\n\nSprites\nCole Foster\n\nMúsica\nJack Fox"
+			primary_button = make_button("Voltar ao menu principal", content, GameFlow.return_to_main)
+	if mode != Mode.CREDITS:
+		quit_button = make_button("Sair do jogo", content, func(): get_tree().quit())
 	for i in range(buttons.size()):
 		var previous: Control = buttons[posmod(i - 1, buttons.size())]
 		var next: Control = buttons[(i + 1) % buttons.size()]

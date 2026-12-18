@@ -1,8 +1,7 @@
-[gd_resource type="Resource" load_steps=3 format=3]
+[gd_resource type="Resource" format=3 uid="uid://srfisp4hpynw"]
 
-[ext_resource type="Script" path="res://scripts/item_definition.gd" id="1"]
-
-[ext_resource type="Texture2D" path="res://assets/items/sheets/warhammer_icon.png" id="icon"]
+[ext_resource type="Script" uid="uid://7y2gg0rq48qu" path="res://scripts/item_definition.gd" id="1"]
+[ext_resource type="Texture2D" uid="uid://q052hyfc2yf5" path="res://assets/items/sheets/warhammer_icon.png" id="icon"]
 
 [resource]
 script = ExtResource("1")
@@ -12,5 +11,5 @@ description = "+1 de dano base global para todas as armas, permanente nesta part
 kind = 1
 effect = "damage_upgrade"
 color = Color(1, 0.45, 0.2, 1)
-damage_bonus = 1.0
 icon = ExtResource("icon")
+damage_bonus = 1.0

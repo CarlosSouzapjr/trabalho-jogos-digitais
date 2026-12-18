@@ -1,8 +1,7 @@
-[gd_resource type="Resource" load_steps=3 format=3]
+[gd_resource type="Resource" format=3 uid="uid://bppc0cshm0fbx"]
 
-[ext_resource type="Script" path="res://scripts/item_definition.gd" id="1"]
-
-[ext_resource type="Texture2D" path="res://assets/items/sheets/bow_icon.png" id="icon"]
+[ext_resource type="Script" uid="uid://7y2gg0rq48qu" path="res://scripts/item_definition.gd" id="1"]
+[ext_resource type="Texture2D" uid="uid://23m13ukjnlhi" path="res://assets/items/sheets/bow_icon.png" id="icon"]
 
 [resource]
 script = ExtResource("1")
@@ -12,5 +11,5 @@ description = "+0,5 tile de alcance para todos os tiros, permanente nesta partid
 kind = 1
 effect = "range_upgrade"
 color = Color(0.5, 0.75, 1, 1)
-range_bonus_tiles = 0.5
 icon = ExtResource("icon")
+range_bonus_tiles = 0.5

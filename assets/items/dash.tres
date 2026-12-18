@@ -1,8 +1,7 @@
-[gd_resource type="Resource" load_steps=3 format=3]
+[gd_resource type="Resource" format=3 uid="uid://ccg0yivcmopma"]
 
-[ext_resource type="Script" path="res://scripts/item_definition.gd" id="1"]
-
-[ext_resource type="Texture2D" path="res://assets/items/sheets/boots_icon.png" id="icon"]
+[ext_resource type="Script" uid="uid://7y2gg0rq48qu" path="res://scripts/item_definition.gd" id="1"]
+[ext_resource type="Texture2D" uid="uid://cdsx8gjjtny5u" path="res://assets/items/sheets/boots_icon.png" id="icon"]
 
 [resource]
 script = ExtResource("1")
@@ -11,6 +10,4 @@ title = "Dash ofensivo"
 description = "Mire para avançar e atravessar inimigos. Dano 2×; recarga de 1 s."
 effect = "dash"
 color = Color(0.8, 0.55, 1, 1)
-dash_damage_multiplier = 2.0
-dash_cooldown = 1.0
 icon = ExtResource("icon")

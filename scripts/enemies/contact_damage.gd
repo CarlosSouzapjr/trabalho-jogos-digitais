@@ -7,4 +7,4 @@ func _physics_process(_delta: float) -> void:
 		return
 	for body in get_overlapping_bodies():
 		if body.is_in_group("player") and body.has_method("receive_enemy_hit"):
-			body.receive_enemy_hit(enemy.contact_damage, true)
+			body.receive_enemy_hit(enemy.contact_damage, true, body.global_position - enemy.global_position)

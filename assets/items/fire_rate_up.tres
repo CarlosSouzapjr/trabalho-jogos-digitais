@@ -1,8 +1,7 @@
-[gd_resource type="Resource" load_steps=3 format=3]
+[gd_resource type="Resource" format=3 uid="uid://bkkqc75n4nfgv"]
 
-[ext_resource type="Script" path="res://scripts/item_definition.gd" id="1"]
-
-[ext_resource type="Texture2D" path="res://assets/items/sheets/dagger_icon.png" id="icon"]
+[ext_resource type="Script" uid="uid://7y2gg0rq48qu" path="res://scripts/item_definition.gd" id="1"]
+[ext_resource type="Texture2D" uid="uid://b87e673rf1ybv" path="res://assets/items/sheets/dagger_icon.png" id="icon"]
 
 [resource]
 script = ExtResource("1")
@@ -12,5 +11,4 @@ description = "+20% de velocidade de ataque para a arma equipada, permanente nes
 kind = 1
 effect = "fire_rate_upgrade"
 color = Color(1, 0.9, 0.35, 1)
-attack_speed_bonus = 0.2
 icon = ExtResource("icon")

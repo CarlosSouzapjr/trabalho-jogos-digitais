@@ -1,8 +1,8 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene format=3 uid="uid://7vcq28vciqsu"]
 
-[ext_resource type="Script" path="res://scripts/dungeon_sprite.gd" id="skin_script"]
+[ext_resource type="Script" uid="uid://5d2xsni07h5q" path="res://scripts/enemies/bosses/elder_treant.gd" id="1"]
 [ext_resource type="Resource" path="res://assets/skins/treant.tres" id="skin_art"]
-[ext_resource type="Script" path="res://scripts/enemies/bosses/elder_treant.gd" id="1"]
+[ext_resource type="Script" uid="uid://c7hs3aksaq5dn" path="res://scripts/dungeon_sprite.gd" id="skin_script"]
 
 [sub_resource type="CircleShape2D" id="CircleShape_body"]
 radius = 40.0
@@ -13,55 +13,71 @@ radius = 45.0
 [sub_resource type="StyleBoxFlat" id="StyleBox_health"]
 bg_color = Color(0.39, 0.64, 0.24, 1)
 
-[node name="ElderTreant" type="CharacterBody2D" groups=["enemies"]]
+[node name="ElderTreant" type="CharacterBody2D" unique_id=1096104640 groups=["enemies"]]
 collision_layer = 2
 collision_mask = 7
 motion_mode = 1
 script = ExtResource("1")
 max_health = 100
 speed = 45.0
-contact_damage = 1
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1634431421]
 shape = SubResource("CircleShape_body")
 
-[node name="ContactSensor" type="Area2D" parent="."]
+[node name="ContactSensor" type="Area2D" parent="." unique_id=1364789000]
 collision_layer = 0
-collision_mask = 1
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="ContactSensor"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ContactSensor" unique_id=1682192680]
 shape = SubResource("CircleShape_contact")
 
-[node name="Visual" type="Node2D" parent="."]
+[node name="Visual" type="Node2D" parent="." unique_id=1763239183]
 
-[node name="Shadow" type="Polygon2D" parent="Visual"]
+[node name="Shadow" type="Polygon2D" parent="Visual" unique_id=310282142]
 position = Vector2(0, 26)
-polygon = PackedVector2Array(-54, 0, -38, -13, 0, -17, 38, -13, 54, 0, 38, 14, 0, 18, -38, 14)
 color = Color(0.025, 0.04, 0.02, 0.66)
+polygon = PackedVector2Array(-54, 0, -38, -13, 0, -17, 38, -13, 54, 0, 38, 14, 0, 18, -38, 14)
 
-[node name="Body" type="Polygon2D" parent="Visual"]
+[node name="Body" type="Polygon2D" parent="Visual" unique_id=1666032359]
 visible = false
-polygon = PackedVector2Array(-26, -32, -13, -40, 18, -38, 26, -22, 42, -30, 55, -20, 38, -9, 27, 13, 41, 41, 18, 31, 7, 44, -11, 35, -38, 43, -26, 15, -41, -3, -58, -12, -60, -25, -39, -21)
 color = Color(0.36, 0.24, 0.15, 1)
+polygon = PackedVector2Array(-26, -32, -13, -40, 18, -38, 26, -22, 42, -30, 55, -20, 38, -9, 27, 13, 41, 41, 18, 31, 7, 44, -11, 35, -38, 43, -26, 15, -41, -3, -58, -12, -60, -25, -39, -21)
 
-[node name="Canopy" type="Polygon2D" parent="Visual"]
+[node name="Canopy" type="Polygon2D" parent="Visual" unique_id=239944568]
 visible = false
-polygon = PackedVector2Array(-60, -30, -46, -51, -30, -47, -16, -62, 5, -58, 19, -67, 37, -52, 55, -48, 60, -28, 47, -20, 26, -31, 6, -23, -12, -30, -32, -23)
 color = Color(0.28, 0.52, 0.24, 1)
+polygon = PackedVector2Array(-60, -30, -46, -51, -30, -47, -16, -62, 5, -58, 19, -67, 37, -52, 55, -48, 60, -28, 47, -20, 26, -31, 6, -23, -12, -30, -32, -23)
 
-[node name="Eyes" type="Polygon2D" parent="Visual"]
+[node name="Eyes" type="Polygon2D" parent="Visual" unique_id=1257792435]
 visible = false
-polygon = PackedVector2Array(-19, -14, -6, -9, 7, -9, 20, -14, 15, -4, 4, -5, -4, -5, -15, -4)
 color = Color(0.83, 0.94, 0.43, 1)
+polygon = PackedVector2Array(-19, -14, -6, -9, 7, -9, 20, -14, 15, -4, 4, -5, -4, -5, -15, -4)
 
-[node name="Leaves" type="Node2D" parent="."]
+[node name="DungeonSprite" type="Sprite2D" parent="Visual" unique_id=1311741692]
+position = Vector2(0, 29)
+script = ExtResource("skin_script")
+art = ExtResource("skin_art")
+actor_path = NodePath("../..")
+state_property = &"state"
+state_clips = {
+1: "sweep",
+2: "root_burst",
+3: "leaf_storm",
+4: "leaf_storm",
+5: "root_burst",
+7: "enrage",
+9: "death"
+}
+phase_property = &"phase_two"
+face_player_when_idle = true
+
+[node name="Leaves" type="Node2D" parent="." unique_id=88382066]
 top_level = true
 
-[node name="BossHUD" type="CanvasLayer" parent="."]
+[node name="BossHUD" type="CanvasLayer" parent="." unique_id=1829725434]
 layer = 20
 
-[node name="BossName" type="Label" parent="BossHUD"]
-anchors_preset = 10
+[node name="BossName" type="Label" parent="BossHUD" unique_id=1300611535]
+anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
 offset_left = -300.0
@@ -73,8 +89,8 @@ theme_override_font_sizes/font_size = 22
 text = "ELDER TREANT"
 horizontal_alignment = 1
 
-[node name="HealthBar" type="ProgressBar" parent="BossHUD"]
-anchors_preset = 10
+[node name="HealthBar" type="ProgressBar" parent="BossHUD" unique_id=2010244943]
+anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
 offset_left = -300.0
@@ -83,17 +99,5 @@ offset_right = 300.0
 offset_bottom = 68.0
 grow_horizontal = 2
 theme_override_styles/fill = SubResource("StyleBox_health")
-max_value = 100.0
 value = 100.0
 show_percentage = false
-
-[node name="DungeonSprite" type="Sprite2D" parent="Visual"]
-position = Vector2(0, 29)
-scale = Vector2(1.0, 1.0)
-script = ExtResource("skin_script")
-art = ExtResource("skin_art")
-actor_path = NodePath("../..")
-face_player_when_idle = true
-state_property = &"state"
-state_clips = {1: "sweep", 2: "root_burst", 3: "leaf_storm", 4: "leaf_storm", 5: "root_burst", 7: "enrage", 9: "death"}
-phase_property = &"phase_two"

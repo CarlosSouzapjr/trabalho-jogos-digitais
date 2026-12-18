@@ -4,6 +4,7 @@ extends Node
 enum State { MENU, PLAYING, GAME_OVER, VICTORY }
 
 const MAIN_MENU := "res://scenes/menus/main_menu.tscn"
+const CREDITS_MENU := "res://scenes/menus/credits.tscn"
 const GAME_SCENE := "res://scenes/generated_floor.tscn"
 const GAME_OVER_MENU := "res://scenes/menus/game_over.tscn"
 const VICTORY_MENU := "res://scenes/menus/victory.tscn"
@@ -20,6 +21,10 @@ func _ready() -> void:
 func start_game() -> void:
 	result_floor = 1
 	transition_to(GAME_SCENE, State.PLAYING)
+
+
+func open_credits() -> void:
+	transition_to(CREDITS_MENU, State.MENU)
 
 
 func return_to_main() -> void:

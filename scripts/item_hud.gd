@@ -2,6 +2,14 @@ extends Label
 
 @onready var player: CharacterBody2D = get_node("../../Player")
 
+func _ready() -> void:
+	resized.connect(place_at_bottom)
+	get_viewport().size_changed.connect(place_at_bottom)
+	place_at_bottom()
+
+func place_at_bottom() -> void:
+	position = Vector2(24, get_viewport_rect().size.y - size.y - 20)
+
 func _process(_delta: float) -> void:
 	var lines: Array[String] = []
 	if player.equipped_item == null:
@@ -19,13 +27,4 @@ func _process(_delta: float) -> void:
 		else:
 			lines.append(player.equipped_item.description)
 	lines.append("Dano: %.1f | Ataque: %.0f%% | Alcance: %.1f tiles" % [player.attack_damage(), player.attack_speed() * 100.0, player.attack_range() / player.TILE_SIZE])
-	var pickup: Node2D = player.nearest_pickup()
-	if pickup != null:
-		var menu := get_node("../../PauseMenu")
-		var keys: String = menu.binding_text(GameSettings.bindings[&"interact"]["keyboard"][0])
-		var pad: String = menu.binding_text(GameSettings.bindings[&"interact"]["controller"][0])
-		var action := "Consumir" if pickup.item.kind == 1 else ("Trocar por" if player.equipped_item != null else "Coletar")
-		lines.append("[%s / %s] %s: %s" % [keys, pad, action, pickup.item.title])
-		if pickup.item.effect == "heal" and player.current_health >= player.max_health:
-			lines.append("Vida cheia — a cura permanece no chão")
 	text = "\n".join(lines)

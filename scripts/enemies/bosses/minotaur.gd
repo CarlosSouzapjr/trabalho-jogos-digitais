@@ -390,7 +390,7 @@ func _try_cleave_hit() -> void:
 
 	cleave_hit_player = true
 	attack_hit_frame = Engine.get_physics_frames()
-	target.receive_enemy_hit(cleave_damage, true)
+	target.receive_enemy_hit(cleave_damage, true, target.global_position - global_position)
 
 
 func _try_charge_hit(start_position: Vector2, end_position: Vector2) -> void:
@@ -408,7 +408,7 @@ func _try_charge_hit(start_position: Vector2, end_position: Vector2) -> void:
 	if closest_point.distance_to(target.global_position) <= hit_distance:
 		charge_hit_player = true
 		attack_hit_frame = Engine.get_physics_frames()
-		target.receive_enemy_hit(charge_damage, true)
+		target.receive_enemy_hit(charge_damage, true, target.global_position - global_position)
 
 
 func _collision_radius(body: Node) -> float:

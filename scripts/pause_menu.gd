@@ -8,6 +8,10 @@ signal options_closed
 var overlay: ColorRect
 var panel: PanelContainer
 var pause_page: VBoxContainer
+var confirmation_page: VBoxContainer
+var exit_menu_button: Button
+var cancel_exit_button: Button
+var confirm_exit_button: Button
 var options_page: VBoxContainer
 var options_tabs: TabContainer
 var resume_button: Button
@@ -75,6 +79,10 @@ func _input(event: InputEvent) -> void:
 		return
 	# Escape e Start continuam como atalhos de recuperação mesmo após remapeamento.
 	var fallback: bool = (event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_ESCAPE) or (event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_START)
+	if overlay.visible and confirmation_page.visible and (fallback or event.is_action_pressed("pause") or event.is_action_pressed("ui_cancel")):
+		get_viewport().set_input_as_handled()
+		cancel_exit()
+		return
 	if fallback or event.is_action_pressed("pause"):
 		get_viewport().set_input_as_handled()
 		if overlay.visible and options_page.visible:
@@ -110,16 +118,48 @@ func show_pause_page() -> void:
 		set_open(false)
 		return
 	pause_page.show()
+	confirmation_page.hide()
 	options_page.hide()
+	update_panel_layout.call_deferred()
 	resume_button.grab_focus()
 
 
 func show_options() -> void:
 	pause_page.hide()
+	confirmation_page.hide()
 	options_page.show()
+	update_panel_layout.call_deferred()
 	options_tabs.current_tab = 0
 	configure_options_focus()
 	options_tabs.get_tab_bar().grab_focus()
+
+
+func show_exit_confirmation() -> void:
+	pause_page.hide()
+	options_page.hide()
+	confirmation_page.show()
+	update_panel_layout.call_deferred()
+	cancel_exit_button.grab_focus()
+
+
+func cancel_exit() -> void:
+	show_pause_page()
+	exit_menu_button.grab_focus()
+
+
+func update_panel_layout() -> void:
+	if options_page.visible:
+		panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		panel.offset_left = 52
+		panel.offset_top = 32
+		panel.offset_right = -52
+		panel.offset_bottom = -32
+	else:
+		panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+		panel.offset_left = -220
+		panel.offset_top = -170
+		panel.offset_right = 220
+		panel.offset_bottom = 170
 
 
 func link_vertical(controls: Array[Control]) -> void:
@@ -189,6 +229,8 @@ func build_menu() -> void:
 	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(overlay)
 	panel = PanelContainer.new()
+	panel.theme = preload("res://scripts/menu_theme.gd").create()
+	panel.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	add_child(panel)
 	panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	panel.offset_left = 52
@@ -197,23 +239,34 @@ func build_menu() -> void:
 	panel.offset_bottom = -32
 	var margin := MarginContainer.new()
 	for side in ["left", "top", "right", "bottom"]:
-		margin.add_theme_constant_override("margin_" + side, 20)
-	panel.add_child(margin)
+		margin.add_theme_constant_override("margin_" + side, 0)
+	preload("res://scripts/menu_theme.gd").parchment(panel).add_child(margin)
 	var pages := VBoxContainer.new()
 	margin.add_child(pages)
 	pause_page = VBoxContainer.new()
 	pause_page.add_theme_constant_override("separation", 18)
 	pages.add_child(pause_page)
-	label("PAUSADO", pause_page, 32)
-	label("D-pad / analógico E: navegar • A / Cruz: confirmar • B / Círculo: voltar", pause_page)
+	pause_page.alignment = BoxContainer.ALIGNMENT_CENTER
+	label("PAUSADO", pause_page, 30).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	resume_button = button("Retomar", pause_page, func(): set_open(false))
 	options_button = button("Opções", pause_page, show_options)
-	var quit_button := button("Sair do jogo", pause_page, func(): get_tree().quit())
-	link_vertical([resume_button, options_button, quit_button])
+	exit_menu_button = button("Sair para o menu", pause_page, show_exit_confirmation)
+	link_vertical([resume_button, options_button, exit_menu_button])
+	confirmation_page = VBoxContainer.new()
+	confirmation_page.alignment = BoxContainer.ALIGNMENT_CENTER
+	confirmation_page.add_theme_constant_override("separation", 18)
+	pages.add_child(confirmation_page)
+	var question := label("Quer mesmo voltar ao menu principal?", confirmation_page, 20)
+	question.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	question.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	confirm_exit_button = button("Sim, voltar ao menu", confirmation_page, GameFlow.return_to_main)
+	cancel_exit_button = button("Cancelar", confirmation_page, cancel_exit)
+	link_vertical([cancel_exit_button, confirm_exit_button])
+	confirmation_page.hide()
 	options_page = VBoxContainer.new()
 	options_page.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	pages.add_child(options_page)
-	label("OPÇÕES", options_page, 26)
+	label("OPÇÕES", options_page, 30)
 	options_tabs = TabContainer.new()
 	options_tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	options_page.add_child(options_tabs)
@@ -230,6 +283,8 @@ func build_menu() -> void:
 	capture_dialog.get_ok_button().text = "Cancelar"
 	capture_dialog.confirmed.connect(cancel_capture)
 	capture_dialog.canceled.connect(cancel_capture)
+	capture_dialog.canvas_item_default_texture_filter = Viewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_NEAREST
+	capture_dialog.theme = panel.theme
 	add_child(capture_dialog)
 	refresh_bindings()
 
