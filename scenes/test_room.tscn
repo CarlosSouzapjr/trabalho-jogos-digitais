@@ -1,0 +1,117 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/player.tscn" id="1"]
+
+[sub_resource type="RectangleShape2D" id="Shape_TopWall"]
+size = Vector2(864, 24)
+
+[sub_resource type="RectangleShape2D" id="Shape_BottomWall"]
+size = Vector2(864, 24)
+
+[sub_resource type="RectangleShape2D" id="Shape_LeftWall"]
+size = Vector2(24, 460)
+
+[sub_resource type="RectangleShape2D" id="Shape_RightWall"]
+size = Vector2(24, 460)
+
+[sub_resource type="RectangleShape2D" id="Shape_BlockLeft"]
+size = Vector2(96, 72)
+
+[sub_resource type="RectangleShape2D" id="Shape_BlockRight"]
+size = Vector2(96, 72)
+
+[sub_resource type="RectangleShape2D" id="Shape_BlockBottom"]
+size = Vector2(144, 48)
+
+[node name="TestRoom" type="Node2D"]
+
+[node name="Floor" type="Polygon2D" parent="."]
+polygon = PackedVector2Array(48, 88, 912, 88, 912, 596, 48, 596)
+color = Color(0.19, 0.23, 0.28, 1)
+
+[node name="TopWall" type="StaticBody2D" parent="."]
+position = Vector2(480, 100)
+
+[node name="Visual" type="Polygon2D" parent="TopWall"]
+polygon = PackedVector2Array(-432.0, -12.0, 432.0, -12.0, 432.0, 12.0, -432.0, 12.0)
+color = Color(0.36, 0.43, 0.51, 1)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="TopWall"]
+shape = SubResource("Shape_TopWall")
+
+[node name="BottomWall" type="StaticBody2D" parent="."]
+position = Vector2(480, 584)
+
+[node name="Visual" type="Polygon2D" parent="BottomWall"]
+polygon = PackedVector2Array(-432.0, -12.0, 432.0, -12.0, 432.0, 12.0, -432.0, 12.0)
+color = Color(0.36, 0.43, 0.51, 1)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="BottomWall"]
+shape = SubResource("Shape_BottomWall")
+
+[node name="LeftWall" type="StaticBody2D" parent="."]
+position = Vector2(60, 342)
+
+[node name="Visual" type="Polygon2D" parent="LeftWall"]
+polygon = PackedVector2Array(-12.0, -230.0, 12.0, -230.0, 12.0, 230.0, -12.0, 230.0)
+color = Color(0.36, 0.43, 0.51, 1)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="LeftWall"]
+shape = SubResource("Shape_LeftWall")
+
+[node name="RightWall" type="StaticBody2D" parent="."]
+position = Vector2(900, 342)
+
+[node name="Visual" type="Polygon2D" parent="RightWall"]
+polygon = PackedVector2Array(-12.0, -230.0, 12.0, -230.0, 12.0, 230.0, -12.0, 230.0)
+color = Color(0.36, 0.43, 0.51, 1)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="RightWall"]
+shape = SubResource("Shape_RightWall")
+
+[node name="BlockLeft" type="StaticBody2D" parent="."]
+position = Vector2(280, 270)
+
+[node name="Visual" type="Polygon2D" parent="BlockLeft"]
+polygon = PackedVector2Array(-48.0, -36.0, 48.0, -36.0, 48.0, 36.0, -48.0, 36.0)
+color = Color(0.69, 0.43, 0.25, 1)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="BlockLeft"]
+shape = SubResource("Shape_BlockLeft")
+
+[node name="BlockRight" type="StaticBody2D" parent="."]
+position = Vector2(680, 270)
+
+[node name="Visual" type="Polygon2D" parent="BlockRight"]
+polygon = PackedVector2Array(-48.0, -36.0, 48.0, -36.0, 48.0, 36.0, -48.0, 36.0)
+color = Color(0.69, 0.43, 0.25, 1)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="BlockRight"]
+shape = SubResource("Shape_BlockRight")
+
+[node name="BlockBottom" type="StaticBody2D" parent="."]
+position = Vector2(480, 460)
+
+[node name="Visual" type="Polygon2D" parent="BlockBottom"]
+polygon = PackedVector2Array(-72.0, -24.0, 72.0, -24.0, 72.0, 24.0, -72.0, 24.0)
+color = Color(0.69, 0.43, 0.25, 1)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="BlockBottom"]
+shape = SubResource("Shape_BlockBottom")
+
+[node name="Player" parent="." instance=ExtResource("1")]
+position = Vector2(480, 320)
+
+[node name="Instructions" type="CanvasLayer" parent="."]
+
+[node name="Title" type="Label" parent="Instructions"]
+offset_left = 48.0
+offset_top = 18.0
+text = "SALA DE TESTE"
+theme_override_font_sizes/font_size = 24
+
+[node name="Controls" type="Label" parent="Instructions"]
+offset_left = 48.0
+offset_top = 52.0
+text = "Mover: WASD / analógico E / D-pad\nMirar e atirar: segure as setas / analógico D (8 direções)"
+theme_override_font_sizes/font_size = 14
