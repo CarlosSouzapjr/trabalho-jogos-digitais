@@ -25,8 +25,8 @@ func run_tests() -> void:
 			pairs[pair] = pairs.get(pair, 0) + 1
 		var encounters := Encounters.generate(layout, floor_seed, edges)
 		assert(encounters == Encounters.generate(layout, floor_seed, edges))
-		assert(encounters.size() == layout.rooms.size() - 2)
-		assert(not encounters.has(0) and not encounters.has(layout.boss))
+		assert(encounters.size() == layout.rooms.size() - 3)
+		assert(not encounters.has(0) and not encounters.has(layout.boss) and not encounters.has(layout.reward))
 		for id: int in encounters:
 			var cells: Array = layout.rooms[id].cells
 			var spawns: Array = encounters[id]
@@ -37,7 +37,7 @@ func run_tests() -> void:
 				var cell := Vector2i((spawn.position / Generator.UNIT).floor())
 				assert(cells.has(cell))
 				occupied_cells[cell] = true
-				kinds[spawn.kind] = true
+				kinds[spawn.kind] = kinds.get(spawn.kind, 0) + 1
 				var local: Vector2 = spawn.position - Vector2(cell) * Generator.UNIT
 				assert(Rect2(Vector2.ONE * 96, Generator.UNIT - Vector2.ONE * 192).grow(0.1).has_point(local))
 				for obstacle: Rect2 in layout.obstacles[cell]:
@@ -56,6 +56,8 @@ func run_tests() -> void:
 				double_door_case = {"seed": floor_seed, "passage": passage}
 
 	assert(kinds.size() == Encounters.ENEMIES.size())
+	for kind in range(1, Encounters.ENEMIES.size()):
+		assert(kinds[kind - 1] > kinds[kind])
 	assert(not double_door_case.is_empty() and not l_case.is_empty())
 	assert(await check_doors(double_door_case, false))
 	assert(await check_doors(double_door_case, true))

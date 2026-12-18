@@ -3,6 +3,17 @@ extends "res://scripts/test_room.gd"
 const Generator := preload("res://scripts/floor_generator.gd")
 const Encounters := preload("res://scripts/floor_encounters.gd")
 const NavigationRegion := preload("res://scripts/enemies/enemy_navigation_region.gd")
+const ItemPickup := preload("res://scripts/item_pickup.gd")
+const REWARD_ITEMS: Array[Resource] = [
+	preload("res://assets/items/spectral.tres"),
+	preload("res://assets/items/charged.tres"),
+	preload("res://assets/items/shield.tres"),
+	preload("res://assets/items/dash.tres"),
+	preload("res://assets/items/heal.tres"),
+	preload("res://assets/items/max_health.tres"),
+	preload("res://assets/items/damage_up.tres"),
+	preload("res://assets/items/fire_rate_up.tres"),
+]
 const UNIT := Generator.UNIT
 const WALL := Generator.WALL
 const OPENING := Generator.OPENING
@@ -14,6 +25,7 @@ const TITLES := {
 	"large": "SALA GRANDE",
 	"l": "SALA EM L",
 	"boss": "SALA DO BOSS",
+	"reward": "SALA DE RECOMPENSA",
 }
 
 @export var floor_seed: int = 0
@@ -35,6 +47,7 @@ func _ready() -> void:
 		floor_seed = randi()
 	layout = Generator.generate(floor_seed)
 	build_floor()
+	add_reward()
 	player.position = UNIT / 2.0
 	super._ready()
 	$Instructions/Minimap.build_map()
@@ -89,7 +102,7 @@ func build_floor() -> void:
 		var center := rooms.to_global(edge * UNIT)
 		var door := add_solid(self, Rect2(to_local(center) - size / 2.0, size), Color(0.56, 0.31, 0.22))
 		door.set_meta("size", size)
-		set_door_closed(door, false)
+		set_door_closed(door, passage.b == layout.reward)
 		room_doors[passage.a].append(door)
 		room_doors[passage.b].append(door)
 
@@ -99,6 +112,19 @@ func build_floor() -> void:
 			if spawn.kind == Encounters.CHASER:
 				prepare_navigation(id)
 				break
+
+
+func add_reward() -> void:
+	var reward := ItemPickup.new()
+	reward.item = reward_for_seed(floor_seed)
+	reward.position = UNIT / 2.0
+	room_nodes[layout.reward].add_child(reward)
+
+
+static func reward_for_seed(seed_value: int) -> Resource:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_value ^ 0x17E6A2D
+	return REWARD_ITEMS[rng.randi_range(0, REWARD_ITEMS.size() - 1)]
 
 
 func prepare_navigation(id: int) -> void:
@@ -148,7 +174,7 @@ func try_start_encounter() -> void:
 			return
 	var spawns: Array = encounter_spawns[id]
 	if spawns.is_empty():
-		cleared_rooms[id] = true
+		clear_room(id)
 		return
 	active_encounter = id
 	enemies_remaining = spawns.size()
@@ -172,12 +198,16 @@ func on_encounter_enemy_died(_enemy: Enemy) -> void:
 
 
 func finish_encounter() -> void:
-	for door: StaticBody2D in room_doors[active_encounter]:
-		set_door_closed(door, false)
-	cleared_rooms[active_encounter] = true
+	clear_room(active_encounter)
 	encounter_contents.queue_free()
 	encounter_contents = null
 	active_encounter = -1
+
+
+func clear_room(id: int) -> void:
+	for door: StaticBody2D in room_doors[id]:
+		set_door_closed(door, false)
+	cleared_rooms[id] = true
 
 
 func set_door_closed(door: StaticBody2D, closed: bool) -> void:
@@ -194,6 +224,8 @@ func build_cell(room: Node2D, cell: Vector2i, origin: Vector2i, kind: String,
 		floor_color = Color(0.12, 0.19, 0.21)
 	elif kind == "boss":
 		floor_color = Color(0.24, 0.13, 0.17)
+	elif kind == "reward":
+		floor_color = Color(0.23, 0.19, 0.10)
 	add_rectangle(room, Rect2(corner, UNIT), floor_color)
 	var grid_color := floor_color.lightened(0.07)
 	for x in range(0, int(UNIT.x), 160):

@@ -1,4 +1,4 @@
-[gd_scene load_steps=16 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="1"]
 [ext_resource type="Script" path="res://scripts/generated_floor.gd" id="2"]
@@ -7,25 +7,7 @@
 
 [ext_resource type="Script" uid="uid://s2e2e768bui8" path="res://scripts/health_hud.gd" id="5"]
 
-[ext_resource type="Script" uid="uid://byxdtdh0ao3pk" path="res://scripts/item_pickup.gd" id="6"]
-
-[ext_resource type="Resource" path="res://assets/items/spectral.tres" id="7"]
-
-[ext_resource type="Resource" path="res://assets/items/charged.tres" id="8"]
-
-[ext_resource type="Resource" path="res://assets/items/shield.tres" id="9"]
-
 [ext_resource type="Script" uid="uid://6nrk031wrflb" path="res://scripts/item_hud.gd" id="10"]
-
-[ext_resource type="Resource" path="res://assets/items/dash.tres" id="13"]
-
-[ext_resource type="Resource" path="res://assets/items/heal.tres" id="14"]
-
-[ext_resource type="Resource" path="res://assets/items/max_health.tres" id="15"]
-
-[ext_resource type="Resource" path="res://assets/items/damage_up.tres" id="16"]
-
-[ext_resource type="Resource" path="res://assets/items/fire_rate_up.tres" id="17"]
 
 [node name="GeneratedFloor" type="Node2D"]
 script = ExtResource("2")
@@ -83,50 +65,3 @@ script = ExtResource("4")
 
 [node name="PauseMenu" type="CanvasLayer" parent="."]
 script = ExtResource("3")
-
-[node name="SpectralItem" type="Node2D" parent="." unique_id=685729381]
-position = Vector2(210, 550)
-script = ExtResource("6")
-item = ExtResource("7")
-
-
-[node name="ChargedItem" type="Node2D" parent="." unique_id=163194075]
-position = Vector2(390, 550)
-script = ExtResource("6")
-item = ExtResource("8")
-
-
-[node name="ShieldItem" type="Node2D" parent="." unique_id=240611346]
-position = Vector2(570, 550)
-script = ExtResource("6")
-item = ExtResource("9")
-
-
-[node name="DashItem" type="Node2D" parent="." unique_id=381049399]
-position = Vector2(750, 550)
-script = ExtResource("6")
-item = ExtResource("13")
-
-
-[node name="Consumable_heal" type="Node2D" parent="." unique_id=1536253631]
-position = Vector2(210, 112)
-script = ExtResource("6")
-item = ExtResource("14")
-
-
-[node name="Consumable_max_health" type="Node2D" parent="." unique_id=493534869]
-position = Vector2(390, 112)
-script = ExtResource("6")
-item = ExtResource("15")
-
-
-[node name="Consumable_damage_up" type="Node2D" parent="." unique_id=975067690]
-position = Vector2(570, 112)
-script = ExtResource("6")
-item = ExtResource("16")
-
-
-[node name="Consumable_fire_rate_up" type="Node2D" parent="." unique_id=1353634053]
-position = Vector2(750, 112)
-script = ExtResource("6")
-item = ExtResource("17")

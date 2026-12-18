@@ -3,11 +3,12 @@ extends RefCounted
 const Generator := preload("res://scripts/floor_generator.gd")
 const ENEMIES: Array[PackedScene] = [
 	preload("res://scenes/enemies/chaser.tscn"),
-	preload("res://scenes/enemies/shooter.tscn"),
 	preload("res://scenes/enemies/flyer.tscn"),
+	preload("res://scenes/enemies/shooter.tscn"),
 	preload("res://scenes/enemies/hopper.tscn"),
 	preload("res://scenes/enemies/charger.tscn"),
 ]
+const ENEMY_WEIGHTS := [35.0, 25.0, 18.0, 13.0, 9.0]
 const CHASER := 0
 const GRID := 80
 const BORDER := 96
@@ -20,10 +21,11 @@ const ENEMIES_PER_CELL := Vector2i(5, 6)
 static func generate(layout: Dictionary, floor_seed: int, open_edges: Dictionary) -> Dictionary:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = floor_seed ^ 0x5EEDC0DE
+	var weights := PackedFloat32Array(ENEMY_WEIGHTS)
 	var encounters := {}
 	for id in range(layout.rooms.size()):
 		var room: Dictionary = layout.rooms[id]
-		if room.kind in ["start", "boss"]:
+		if room.kind in ["start", "boss", "reward"]:
 			continue
 		var cell_count: int = room.cells.size()
 		var limits := ENEMIES_PER_CELL * cell_count
@@ -40,7 +42,7 @@ static func generate(layout: Dictionary, floor_seed: int, open_edges: Dictionary
 			while not positions.is_empty():
 				var position: Vector2 = positions.pop_back()
 				if is_separated(position, spawns):
-					spawns.append({"position": position, "kind": rng.randi_range(0, ENEMIES.size() - 1)})
+					spawns.append({"position": position, "kind": rng.rand_weighted(weights)})
 					break
 			if not positions.is_empty():
 				candidates.append(positions)
