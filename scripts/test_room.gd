@@ -56,6 +56,10 @@ func camera_target() -> Vector2:
 
 func clamp_camera(point: Vector2) -> Vector2:
 	var bounds := Rect2(active_room.global_position, active_room.get_meta("size"))
+	return clamp_to_bounds(point, bounds)
+
+
+func clamp_to_bounds(point: Vector2, bounds: Rect2) -> Vector2:
 	var half_view := get_viewport_rect().size / camera.zoom / 2.0
 	var center := bounds.get_center()
 	var result := center
