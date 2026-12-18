@@ -27,5 +27,9 @@ func _physics_process(delta: float) -> void:
 	if direction.is_zero_approx():
 		return
 
-	if move_and_collide(direction * speed * delta):
+	var collision := move_and_collide(direction * speed * delta)
+	if collision:
+		var body := collision.get_collider()
+		if body.is_in_group("player") and body.has_method("take_damage"):
+			body.take_damage(damage)
 		queue_free()

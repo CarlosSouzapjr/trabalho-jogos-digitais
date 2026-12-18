@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://yymskuucsho1"]
 
-[ext_resource type="PackedScene" uid="uid://cmhnoy0878wgj" path="res://scenes/test_room.tscn" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/test_room.tscn" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/chaser.tscn" id="2"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/shooter.tscn" id="3"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/charger.tscn" id="4"]
@@ -12,7 +12,8 @@
 
 [node name="EnemyNavigationRegion" type="NavigationRegion2D" parent="." index="10" unique_id=899036349]
 script = ExtResource("7")
-navigation_bounds_path = NodePath("../Floor")
+navigation_bounds_path = NodePath("../Rooms/Initial/Floor")
+static_collision_mask = 5
 
 [node name="Enemies" type="Node2D" parent="." index="11" unique_id=616973393]
 

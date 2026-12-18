@@ -92,7 +92,7 @@ func build_cell(room: Node2D, cell: Vector2i, origin: Vector2i, kind: String,
 		build_wall(room, corner, direction, opening)
 
 	for obstacle: Rect2 in layout.obstacles[cell]:
-		add_solid(room, Rect2(corner + obstacle.position, obstacle.size), Color(0.32, 0.37, 0.44))
+		add_solid(room, Rect2(corner + obstacle.position, obstacle.size), Color(0.32, 0.37, 0.44), 4)
 
 
 func build_wall(room: Node2D, corner: Vector2, direction: Vector2i, opening: bool) -> void:
@@ -121,8 +121,9 @@ func add_rectangle(parent: Node2D, rect: Rect2, color: Color) -> void:
 	parent.add_child(polygon)
 
 
-func add_solid(parent: Node2D, rect: Rect2, color: Color) -> void:
+func add_solid(parent: Node2D, rect: Rect2, color: Color, layer: int = 1) -> void:
 	var body := StaticBody2D.new()
+	body.collision_layer = layer
 	body.position = rect.get_center()
 	var shape := RectangleShape2D.new()
 	shape.size = rect.size

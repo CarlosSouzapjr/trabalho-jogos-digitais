@@ -6,7 +6,7 @@ signal navigation_baked
 @export_node_path("Polygon2D") var navigation_bounds_path: NodePath
 @export_node_path("Node") var geometry_root_path: NodePath = NodePath("..")
 @export_range(0.0, 64.0, 0.5) var agent_radius: float = 20.0
-@export_flags_2d_physics var static_collision_mask: int = 1
+@export_flags_2d_physics var static_collision_mask: int = 5
 
 
 func _ready() -> void:

@@ -177,6 +177,8 @@ func advance_dash(delta: float) -> void:
 	query.exclude = [get_rid()]
 	for hit in get_world_2d().direct_space_state.intersect_shape(query, 64):
 		var target: Object = hit.collider
+		if target.is_in_group("enemy_projectile_hitboxes"):
+			target = target.get_parent()
 		var id := target.get_instance_id()
 		if not dash_hits.has(id) and target.has_method("take_damage"):
 			dash_hits[id] = true

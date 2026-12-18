@@ -6,6 +6,8 @@
 radius = 16.0
 
 [node name="Chaser" type="CharacterBody2D" groups=["enemies"]]
+collision_layer = 2
+collision_mask = 7
 motion_mode = 1
 script = ExtResource("1")
 

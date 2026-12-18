@@ -12,8 +12,8 @@ radius = 24.0
 radius = 16.0
 
 [node name="Flyer" type="CharacterBody2D" groups=["enemies", "flying_enemies"]]
-collision_layer = 1
-collision_mask = 1
+collision_layer = 2
+collision_mask = 7
 motion_mode = 1
 script = ExtResource("1")
 speed = 115.0
@@ -36,7 +36,7 @@ shape = SubResource("Shape_flyer")
 
 [node name="ProjectileHitbox" type="StaticBody2D" parent="." groups=["enemy_projectile_hitboxes"]]
 position = Vector2(0, -14)
-collision_layer = 1
+collision_layer = 2
 collision_mask = 0
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="ProjectileHitbox"]

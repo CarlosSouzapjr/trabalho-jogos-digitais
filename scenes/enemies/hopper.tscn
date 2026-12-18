@@ -9,8 +9,8 @@ radius = 16.0
 radius = 16.0
 
 [node name="Hopper" type="CharacterBody2D" groups=["enemies"]]
-collision_layer = 1
-collision_mask = 1
+collision_layer = 2
+collision_mask = 7
 motion_mode = 1
 script = ExtResource("1")
 max_health = 3
@@ -31,7 +31,7 @@ color = Color(0.2, 0.9, 0.25, 1)
 shape = SubResource("Shape_hopper")
 
 [node name="ProjectileHitbox" type="StaticBody2D" parent="." groups=["enemy_projectile_hitboxes"]]
-collision_layer = 1
+collision_layer = 2
 collision_mask = 0
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="ProjectileHitbox"]

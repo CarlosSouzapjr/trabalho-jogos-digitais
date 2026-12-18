@@ -9,7 +9,7 @@ signal died(enemy: Enemy)
 @export var knockback_duration: float = 0.2
 @export var knockback_speed: float = 300.0
 
-var current_health: int
+var current_health: float
 var _knockback_direction: Vector2 = Vector2.ZERO
 var _knockback_elapsed: float = 0.0
 var _knockback_active: bool = false
@@ -19,7 +19,7 @@ func _ready() -> void:
 	current_health = max_health
 
 
-func take_damage(amount: int) -> void:
+func take_damage(amount: float) -> void:
 	if amount <= 0 or is_queued_for_deletion():
 		return
 
