@@ -32,6 +32,7 @@ func _ready() -> void:
 		for event in InputMap.action_get_events(action):
 			if event is InputEventKey and k < 2:
 				keyboard[k] = event.duplicate()
+				keyboard[k].device = -1
 				k += 1
 			elif (event is InputEventJoypadButton or event is InputEventJoypadMotion) and j < 2:
 				controller[j] = event.duplicate()
@@ -39,6 +40,8 @@ func _ready() -> void:
 		bindings[action] = {"keyboard": keyboard, "controller": controller}
 	defaults = bindings.duplicate(true)
 	load_preferences()
+	for action in ACTIONS:
+		rebuild_action(action)
 	apply_audio()
 	apply_display()
 
@@ -96,6 +99,9 @@ func rebuild_action(action: StringName) -> void:
 	for family in ["keyboard", "controller"]:
 		for event in bindings[action][family]:
 			if event != null:
+				if event is InputEventKey:
+					# Teclas não dependem do ID de dispositivo gravado pelo editor.
+					event.device = -1
 				InputMap.action_add_event(action, event)
 
 

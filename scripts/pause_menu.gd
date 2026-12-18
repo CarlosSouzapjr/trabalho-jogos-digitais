@@ -1,6 +1,10 @@
 extends CanvasLayer
 ## Interface criada em código; continua recebendo entradas enquanto a fase está pausada.
 
+signal options_closed
+
+@export var options_only: bool = false
+
 var overlay: ColorRect
 var panel: PanelContainer
 var pause_page: VBoxContainer
@@ -38,6 +42,8 @@ func _process(delta: float) -> void:
 
 
 func _input(event: InputEvent) -> void:
+	if (options_only and not overlay.visible) or GameFlow.transition_pending:
+		return
 	if not capture_family.is_empty():
 		if not (event is InputEventKey or event is InputEventJoypadButton or event is InputEventJoypadMotion):
 			return
@@ -86,14 +92,23 @@ func _input(event: InputEvent) -> void:
 func set_open(open: bool) -> void:
 	overlay.visible = open
 	panel.visible = open
-	get_tree().paused = open
+	if not options_only:
+		get_tree().paused = open
 	if open:
-		show_pause_page()
+		if options_only:
+			show_options()
+		else:
+			show_pause_page()
 	else:
 		get_viewport().gui_release_focus()
+		if options_only:
+			options_closed.emit()
 
 
 func show_pause_page() -> void:
+	if options_only:
+		set_open(false)
+		return
 	pause_page.show()
 	options_page.hide()
 	resume_button.grab_focus()
@@ -205,7 +220,7 @@ func build_menu() -> void:
 	build_general_options()
 	build_bindings("Teclado", "keyboard")
 	build_bindings("Controle", "controller")
-	back_button = button("Voltar ao pause", options_page, show_pause_page)
+	back_button = button("Voltar ao menu principal" if options_only else "Voltar ao pause", options_page, show_pause_page)
 	options_tabs.get_tab_bar().focus_mode = Control.FOCUS_ALL
 	options_tabs.tab_changed.connect(configure_options_focus)
 	configure_options_focus()

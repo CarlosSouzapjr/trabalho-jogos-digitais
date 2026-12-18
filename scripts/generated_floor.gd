@@ -123,13 +123,18 @@ func unlock_floor_exit() -> void:
 
 
 func on_floor_exit_entered(body: Node2D) -> void:
-	if body != player or changing_floor or active_encounter != -1:
+	if body != player or changing_floor or active_encounter != -1 or player.current_health <= 0:
 		return
 	if floor_number == FINAL_FLOOR:
+		if not boss_defeated:
+			return
 		var victory_title := "VITÓRIA · TERCEIRO ANDAR CONCLUÍDO"
 		room_nodes[layout.boss].set_meta("title", victory_title)
 		room_label.text = victory_title
 		floor_exit.queue_free()
+		changing_floor = true
+		if get_tree().current_scene == self:
+			GameFlow.victory(floor_number)
 		return
 	changing_floor = true
 	advance_floor.call_deferred()

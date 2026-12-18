@@ -3,6 +3,7 @@ extends CharacterBody2D
 
 signal health_changed(current: int, maximum: int)
 signal item_changed(item: Resource)
+signal died
 
 @export var move_speed: float = 240.0
 @export var shot_interval: float = 0.5
@@ -82,9 +83,14 @@ func set_health(value: int) -> void:
 		return
 	current_health = new_health
 	health_changed.emit(current_health, max_health)
+	if current_health == 0:
+		died.emit()
 
 
 func _physics_process(delta: float) -> void:
+	if current_health <= 0:
+		velocity = Vector2.ZERO
+		return
 	update_item_timers(delta)
 	var direction := Input.get_vector("move_left", "move_right", "move_up", "move_down")
 	var aim_direction := Input.get_vector("aim_left", "aim_right", "aim_up", "aim_down")
