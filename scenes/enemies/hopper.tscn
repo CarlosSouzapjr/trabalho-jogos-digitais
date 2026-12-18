@@ -1,0 +1,38 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/hopper.gd" id="1"]
+
+[sub_resource type="CircleShape2D" id="Shape_hopper"]
+radius = 16.0
+
+[sub_resource type="CircleShape2D" id="Shape_projectile_hitbox"]
+radius = 16.0
+
+[node name="Hopper" type="CharacterBody2D" groups=["enemies"]]
+collision_layer = 1
+collision_mask = 1
+motion_mode = 1
+script = ExtResource("1")
+max_health = 3
+contact_damage = 1
+
+[node name="Shadow" type="Polygon2D" parent="."]
+position = Vector2(0, 7)
+polygon = PackedVector2Array(22, 0, 20.33, 3.83, 15.56, 6.6, 8.42, 8.49, 0, 9, -8.42, 8.49, -15.56, 6.6, -20.33, 3.83, -22, 0, -20.33, -3.83, -15.56, -6.6, -8.42, -8.49, 0, -9, 8.42, -8.49, 15.56, -6.6, 20.33, -3.83)
+color = Color(0.04, 0.07, 0.05, 0.55)
+
+[node name="Visual" type="Node2D" parent="."]
+
+[node name="Body" type="Polygon2D" parent="Visual"]
+polygon = PackedVector2Array(16, 0, 14.78, 6.12, 11.31, 11.31, 6.12, 14.78, 0, 16, -6.12, 14.78, -11.31, 11.31, -14.78, 6.12, -16, 0, -14.78, -6.12, -11.31, -11.31, -6.12, -14.78, 0, -16, 6.12, -14.78, 11.31, -11.31, 14.78, -6.12)
+color = Color(0.2, 0.9, 0.25, 1)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("Shape_hopper")
+
+[node name="ProjectileHitbox" type="StaticBody2D" parent="." groups=["enemy_projectile_hitboxes"]]
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ProjectileHitbox"]
+shape = SubResource("Shape_projectile_hitbox")
