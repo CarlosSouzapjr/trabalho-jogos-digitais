@@ -6,6 +6,7 @@ const DISK := 0
 const RING := 1
 const WIDE_CONE_E := 10
 const LINE_E := 18
+const ARROW_SIZE := Vector2(57, 14)
 const RECTANGLE_E := 26
 const TARGET := 41
 
@@ -29,7 +30,7 @@ static func marker(canvas: CanvasItem, center: Vector2, radius: float, fill: flo
 
 static func lane(canvas: CanvasItem, start: Vector2, angle: float, length: float,
 		width: float, fill: float, color: Color) -> void:
-	var region := Rect2(source(LINE_E, fill) + Vector2(4, 25), Vector2(57, 14))
+	var region := Rect2(source(LINE_E, fill) + Vector2(4, 25), ARROW_SIZE)
 	canvas.draw_set_transform(start, angle)
 	canvas.draw_texture_rect_region(ATLAS, Rect2(0, -width / 2.0, length, width), region, color)
 	canvas.draw_set_transform(Vector2.ZERO)

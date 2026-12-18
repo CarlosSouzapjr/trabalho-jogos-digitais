@@ -40,6 +40,7 @@ func _physics_process(delta: float) -> void:
 
 
 func _shoot(direction: Vector2) -> void:
+	$DungeonSprite.play_once("attack", direction, shot_interval)
 	var projectile := ENEMY_PROJECTILE_SCENE.instantiate() as EnemyProjectile
 	projectile.direction = direction
 	projectile.speed = projectile_speed

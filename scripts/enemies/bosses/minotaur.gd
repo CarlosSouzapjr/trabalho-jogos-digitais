@@ -37,7 +37,6 @@ const ENRAGED_COLOR := Color(0.68, 0.12, 0.08, 1.0)
 @export var charge_windup: float = 0.8
 @export var charge_speed: float = 450.0
 @export var charge_damage: int = 2
-@export var charge_telegraph_length: float = 620.0
 @export var charge_safety_timeout: float = 8.0
 @export var charge_safety_distance: float = 3000.0
 @export_range(0.0, 1.0, 0.01) var double_dash_chance: float = 0.8
@@ -71,14 +70,12 @@ var charge_recoil_normal: Vector2 = Vector2.ZERO
 var double_dash_pending: bool = false
 var charge_elapsed: float = 0.0
 var charge_distance: float = 0.0
-var charge_warning_length: float
 var charge_exception_self_ids: Array[int] = []
 var charge_exception_other_ids: Array[int] = []
 
 
 func _ready() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	charge_warning_length = charge_telegraph_length
 	speed = chase_speed
 	super._ready()
 	_update_health_bar()
@@ -233,20 +230,6 @@ func _process_cleave(delta: float) -> void:
 func _process_charge_windup(delta: float) -> void:
 	state_elapsed += delta
 	move_with_knockback(Vector2.ZERO, delta)
-	var body_shape: CollisionShape2D = $CollisionShape2D
-	var query := PhysicsShapeQueryParameters2D.new()
-	query.shape = body_shape.shape
-	query.transform = body_shape.global_transform
-	query.collision_mask = 5 # Paredes e obstáculos, sem bloquear a prévia no jogador.
-	if target is CollisionObject2D:
-		query.exclude = [(target as CollisionObject2D).get_rid()]
-	var max_length := charge_telegraph_length
-	if double_dash_pending:
-		var multiplier := enrage_charge_multiplier if enrage_triggered else 1.0
-		max_length = minf(max_length, double_dash_first_duration * charge_speed * multiplier)
-	query.motion = attack_direction * max_length
-	var clearance := get_world_2d().direct_space_state.cast_motion(query)
-	charge_warning_length = max_length * clearance[0] if not clearance.is_empty() else max_length
 	queue_redraw()
 	var duration := double_dash_windup if current_state == State.DOUBLE_DASH_WINDUP else charge_windup * _windup_multiplier()
 	if state_elapsed >= duration:
@@ -534,7 +517,8 @@ func _draw() -> void:
 		Warning.cone(self, attack_direction.angle(), deg_to_rad(cleave_arc_degrees * 0.5), cleave_range, fill, tint)
 	elif current_state in [State.CHARGE_WINDUP, State.DOUBLE_DASH_WINDUP]:
 		var duration := double_dash_windup if current_state == State.DOUBLE_DASH_WINDUP else charge_windup * _windup_multiplier()
-		Warning.lane(self, Vector2.ZERO, attack_direction.angle(), charge_warning_length, 52.0,
+		var start := attack_direction * 32.0
+		Warning.lane(self, start, attack_direction.angle(), Warning.ARROW_SIZE.x, Warning.ARROW_SIZE.y,
 			Warning.progress(state_elapsed, duration), Color(1.0, 0.72, 0.20, 0.82))
 	elif current_state == State.ENRAGE:
 		Warning.marker(self, Vector2.ZERO, 42.0, 1.0, Color(1.0, 0.24, 0.12, 0.78), Warning.RING)
