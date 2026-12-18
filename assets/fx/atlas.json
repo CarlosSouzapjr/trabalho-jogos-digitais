@@ -1,0 +1,906 @@
+{
+  "image": "atlas.png",
+  "pages": [
+    "atlas.png"
+  ],
+  "facings": {
+    "down": "toward the viewer",
+    "up": "away from the viewer",
+    "side": "facing right; flip for left"
+  },
+  "animations": {
+    "hit_spark_play": {
+      "asset": "hit_spark",
+      "animation": "play",
+      "page": "atlas.png",
+      "w": 32,
+      "h": 32,
+      "frameCount": 5,
+      "frameMs": 70,
+      "frameDurationsMs": [
+        70,
+        70,
+        70,
+        70,
+        70
+      ],
+      "rects": [
+        [
+          0,
+          0,
+          32,
+          32
+        ],
+        [
+          32,
+          0,
+          32,
+          32
+        ],
+        [
+          64,
+          0,
+          32,
+          32
+        ],
+        [
+          96,
+          0,
+          32,
+          32
+        ],
+        [
+          128,
+          0,
+          32,
+          32
+        ]
+      ]
+    },
+    "venom_spit_play": {
+      "asset": "venom_spit",
+      "animation": "play",
+      "page": "atlas.png",
+      "w": 32,
+      "h": 32,
+      "frameCount": 4,
+      "frameMs": 90,
+      "frameDurationsMs": [
+        90,
+        90,
+        90,
+        90
+      ],
+      "rects": [
+        [
+          0,
+          32,
+          32,
+          32
+        ],
+        [
+          32,
+          32,
+          32,
+          32
+        ],
+        [
+          64,
+          32,
+          32,
+          32
+        ],
+        [
+          96,
+          32,
+          32,
+          32
+        ]
+      ]
+    },
+    "fireball_play": {
+      "asset": "fireball",
+      "animation": "play",
+      "page": "atlas.png",
+      "w": 32,
+      "h": 32,
+      "frameCount": 4,
+      "frameMs": 80,
+      "frameDurationsMs": [
+        80,
+        80,
+        80,
+        80
+      ],
+      "rects": [
+        [
+          0,
+          64,
+          32,
+          32
+        ],
+        [
+          32,
+          64,
+          32,
+          32
+        ],
+        [
+          64,
+          64,
+          32,
+          32
+        ],
+        [
+          96,
+          64,
+          32,
+          32
+        ]
+      ]
+    },
+    "explosion_play": {
+      "asset": "explosion",
+      "animation": "play",
+      "page": "atlas.png",
+      "w": 48,
+      "h": 48,
+      "frameCount": 7,
+      "frameMs": 80,
+      "frameDurationsMs": [
+        80,
+        80,
+        80,
+        80,
+        80,
+        80,
+        80
+      ],
+      "rects": [
+        [
+          0,
+          96,
+          48,
+          48
+        ],
+        [
+          48,
+          96,
+          48,
+          48
+        ],
+        [
+          96,
+          96,
+          48,
+          48
+        ],
+        [
+          144,
+          96,
+          48,
+          48
+        ],
+        [
+          192,
+          96,
+          48,
+          48
+        ],
+        [
+          240,
+          96,
+          48,
+          48
+        ],
+        [
+          288,
+          96,
+          48,
+          48
+        ]
+      ]
+    },
+    "frost_shard_play": {
+      "asset": "frost_shard",
+      "animation": "play",
+      "page": "atlas.png",
+      "w": 32,
+      "h": 32,
+      "frameCount": 4,
+      "frameMs": 90,
+      "frameDurationsMs": [
+        90,
+        90,
+        90,
+        90
+      ],
+      "rects": [
+        [
+          0,
+          144,
+          32,
+          32
+        ],
+        [
+          32,
+          144,
+          32,
+          32
+        ],
+        [
+          64,
+          144,
+          32,
+          32
+        ],
+        [
+          96,
+          144,
+          32,
+          32
+        ]
+      ]
+    },
+    "lightning_play": {
+      "asset": "lightning",
+      "animation": "play",
+      "page": "atlas.png",
+      "w": 64,
+      "h": 64,
+      "frameCount": 4,
+      "frameMs": 60,
+      "frameDurationsMs": [
+        60,
+        60,
+        60,
+        60
+      ],
+      "rects": [
+        [
+          0,
+          176,
+          64,
+          64
+        ],
+        [
+          64,
+          176,
+          64,
+          64
+        ],
+        [
+          128,
+          176,
+          64,
+          64
+        ],
+        [
+          192,
+          176,
+          64,
+          64
+        ]
+      ]
+    },
+    "heal_play": {
+      "asset": "heal",
+      "animation": "play",
+      "page": "atlas.png",
+      "w": 48,
+      "h": 48,
+      "frameCount": 8,
+      "frameMs": 100,
+      "frameDurationsMs": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "rects": [
+        [
+          0,
+          240,
+          48,
+          48
+        ],
+        [
+          48,
+          240,
+          48,
+          48
+        ],
+        [
+          96,
+          240,
+          48,
+          48
+        ],
+        [
+          144,
+          240,
+          48,
+          48
+        ],
+        [
+          192,
+          240,
+          48,
+          48
+        ],
+        [
+          240,
+          240,
+          48,
+          48
+        ],
+        [
+          288,
+          240,
+          48,
+          48
+        ],
+        [
+          336,
+          240,
+          48,
+          48
+        ]
+      ]
+    },
+    "arrow_play": {
+      "asset": "arrow",
+      "animation": "play",
+      "page": "atlas.png",
+      "w": 32,
+      "h": 32,
+      "frameCount": 2,
+      "frameMs": 80,
+      "frameDurationsMs": [
+        80,
+        80
+      ],
+      "rects": [
+        [
+          0,
+          288,
+          32,
+          32
+        ],
+        [
+          32,
+          288,
+          32,
+          32
+        ]
+      ]
+    },
+    "dust_puff_play": {
+      "asset": "dust_puff",
+      "animation": "play",
+      "page": "atlas.png",
+      "w": 32,
+      "h": 32,
+      "frameCount": 6,
+      "frameMs": 90,
+      "frameDurationsMs": [
+        90,
+        90,
+        90,
+        90,
+        90,
+        90
+      ],
+      "rects": [
+        [
+          0,
+          320,
+          32,
+          32
+        ],
+        [
+          32,
+          320,
+          32,
+          32
+        ],
+        [
+          64,
+          320,
+          32,
+          32
+        ],
+        [
+          96,
+          320,
+          32,
+          32
+        ],
+        [
+          128,
+          320,
+          32,
+          32
+        ],
+        [
+          160,
+          320,
+          32,
+          32
+        ]
+      ]
+    },
+    "smoke_play": {
+      "asset": "smoke",
+      "animation": "play",
+      "page": "atlas.png",
+      "w": 32,
+      "h": 32,
+      "frameCount": 6,
+      "frameMs": 110,
+      "frameDurationsMs": [
+        110,
+        110,
+        110,
+        110,
+        110,
+        110
+      ],
+      "rects": [
+        [
+          0,
+          352,
+          32,
+          32
+        ],
+        [
+          32,
+          352,
+          32,
+          32
+        ],
+        [
+          64,
+          352,
+          32,
+          32
+        ],
+        [
+          96,
+          352,
+          32,
+          32
+        ],
+        [
+          128,
+          352,
+          32,
+          32
+        ],
+        [
+          160,
+          352,
+          32,
+          32
+        ]
+      ]
+    },
+    "slash_play": {
+      "asset": "slash",
+      "animation": "play",
+      "page": "atlas.png",
+      "w": 48,
+      "h": 48,
+      "frameCount": 4,
+      "frameMs": 60,
+      "frameDurationsMs": [
+        60,
+        60,
+        60,
+        60
+      ],
+      "rects": [
+        [
+          0,
+          384,
+          48,
+          48
+        ],
+        [
+          48,
+          384,
+          48,
+          48
+        ],
+        [
+          96,
+          384,
+          48,
+          48
+        ],
+        [
+          144,
+          384,
+          48,
+          48
+        ]
+      ]
+    },
+    "magic_circle_play": {
+      "asset": "magic_circle",
+      "animation": "play",
+      "page": "atlas.png",
+      "w": 64,
+      "h": 64,
+      "frameCount": 8,
+      "frameMs": 100,
+      "frameDurationsMs": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "rects": [
+        [
+          0,
+          432,
+          64,
+          64
+        ],
+        [
+          64,
+          432,
+          64,
+          64
+        ],
+        [
+          128,
+          432,
+          64,
+          64
+        ],
+        [
+          192,
+          432,
+          64,
+          64
+        ],
+        [
+          256,
+          432,
+          64,
+          64
+        ],
+        [
+          320,
+          432,
+          64,
+          64
+        ],
+        [
+          384,
+          432,
+          64,
+          64
+        ],
+        [
+          448,
+          432,
+          64,
+          64
+        ]
+      ]
+    },
+    "sparkle_play": {
+      "asset": "sparkle",
+      "animation": "play",
+      "page": "atlas.png",
+      "w": 32,
+      "h": 32,
+      "frameCount": 6,
+      "frameMs": 80,
+      "frameDurationsMs": [
+        80,
+        80,
+        80,
+        80,
+        80,
+        80
+      ],
+      "rects": [
+        [
+          0,
+          496,
+          32,
+          32
+        ],
+        [
+          32,
+          496,
+          32,
+          32
+        ],
+        [
+          64,
+          496,
+          32,
+          32
+        ],
+        [
+          96,
+          496,
+          32,
+          32
+        ],
+        [
+          128,
+          496,
+          32,
+          32
+        ],
+        [
+          160,
+          496,
+          32,
+          32
+        ]
+      ]
+    },
+    "poison_cloud_play": {
+      "asset": "poison_cloud",
+      "animation": "play",
+      "page": "atlas.png",
+      "w": 48,
+      "h": 48,
+      "frameCount": 6,
+      "frameMs": 120,
+      "frameDurationsMs": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+      ],
+      "rects": [
+        [
+          0,
+          528,
+          48,
+          48
+        ],
+        [
+          48,
+          528,
+          48,
+          48
+        ],
+        [
+          96,
+          528,
+          48,
+          48
+        ],
+        [
+          144,
+          528,
+          48,
+          48
+        ],
+        [
+          192,
+          528,
+          48,
+          48
+        ],
+        [
+          240,
+          528,
+          48,
+          48
+        ]
+      ]
+    },
+    "shield_bubble_play": {
+      "asset": "shield_bubble",
+      "animation": "play",
+      "page": "atlas.png",
+      "w": 48,
+      "h": 48,
+      "frameCount": 6,
+      "frameMs": 110,
+      "frameDurationsMs": [
+        110,
+        110,
+        110,
+        110,
+        110,
+        110
+      ],
+      "rects": [
+        [
+          0,
+          576,
+          48,
+          48
+        ],
+        [
+          48,
+          576,
+          48,
+          48
+        ],
+        [
+          96,
+          576,
+          48,
+          48
+        ],
+        [
+          144,
+          576,
+          48,
+          48
+        ],
+        [
+          192,
+          576,
+          48,
+          48
+        ],
+        [
+          240,
+          576,
+          48,
+          48
+        ]
+      ]
+    },
+    "teleport_play": {
+      "asset": "teleport",
+      "animation": "play",
+      "page": "atlas.png",
+      "w": 48,
+      "h": 48,
+      "frameCount": 8,
+      "frameMs": 90,
+      "frameDurationsMs": [
+        90,
+        90,
+        90,
+        90,
+        90,
+        90,
+        90,
+        90
+      ],
+      "rects": [
+        [
+          0,
+          624,
+          48,
+          48
+        ],
+        [
+          48,
+          624,
+          48,
+          48
+        ],
+        [
+          96,
+          624,
+          48,
+          48
+        ],
+        [
+          144,
+          624,
+          48,
+          48
+        ],
+        [
+          192,
+          624,
+          48,
+          48
+        ],
+        [
+          240,
+          624,
+          48,
+          48
+        ],
+        [
+          288,
+          624,
+          48,
+          48
+        ],
+        [
+          336,
+          624,
+          48,
+          48
+        ]
+      ]
+    },
+    "level_up_play": {
+      "asset": "level_up",
+      "animation": "play",
+      "page": "atlas.png",
+      "w": 48,
+      "h": 48,
+      "frameCount": 8,
+      "frameMs": 100,
+      "frameDurationsMs": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ],
+      "rects": [
+        [
+          0,
+          672,
+          48,
+          48
+        ],
+        [
+          48,
+          672,
+          48,
+          48
+        ],
+        [
+          96,
+          672,
+          48,
+          48
+        ],
+        [
+          144,
+          672,
+          48,
+          48
+        ],
+        [
+          192,
+          672,
+          48,
+          48
+        ],
+        [
+          240,
+          672,
+          48,
+          48
+        ],
+        [
+          288,
+          672,
+          48,
+          48
+        ],
+        [
+          336,
+          672,
+          48,
+          48
+        ]
+      ]
+    }
+  }
+}

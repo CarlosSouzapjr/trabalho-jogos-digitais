@@ -1,5 +1,7 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=5 format=3]
 
+[ext_resource type="Script" path="res://scripts/dungeon_sprite.gd" id="skin_script"]
+[ext_resource type="Resource" path="res://assets/skins/orc.tres" id="skin_art"]
 [ext_resource type="Script" path="res://scripts/enemies/charger.gd" id="1"]
 
 [sub_resource type="CircleShape2D" id="CircleShape_charger"]
@@ -13,8 +15,19 @@ script = ExtResource("1")
 max_health = 4
 
 [node name="Visual" type="Polygon2D" parent="."]
+visible = false
 polygon = PackedVector2Array(18, 0, 16.63, 6.89, 12.73, 12.73, 6.89, 16.63, 0, 18, -6.89, 16.63, -12.73, 12.73, -16.63, 6.89, -18, 0, -16.63, -6.89, -12.73, -12.73, -6.89, -16.63, 0, -18, 6.89, -16.63, 12.73, -12.73, 16.63, -6.89)
 color = Color(0.58, 0.25, 0.78, 1)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 shape = SubResource("CircleShape_charger")
+
+[node name="DungeonSprite" type="Sprite2D" parent="."]
+position = Vector2(0, 15)
+scale = Vector2(1.20, 1.20)
+script = ExtResource("skin_script")
+art = ExtResource("skin_art")
+face_player_when_idle = true
+state_property = &"current_state"
+state_clips = {1: "idle", 2: "attack"}
+state_colors = {1: Color(1.4, 1.18, 0.65, 1), 2: Color(1.45, 0.8, 0.65, 1)}

@@ -6,6 +6,10 @@ const MAP_AREA := Rect2(10, 10, 196, 150)
 const ROOM_OUTLINE := Color(0.07, 0.08, 0.10, 0.95)
 const VISITED_ROOM := Color(0.42, 0.45, 0.49)
 const ADJACENT_ROOM := Color(0.24, 0.27, 0.32)
+const ROOM_ICONS := {
+	"reward": preload("res://assets/ui/elements/icon_star.png"),
+	"boss": preload("res://assets/ui/elements/icon_skull.png"),
+}
 
 var stage: Node2D
 var room_tiles: Dictionary = {}
@@ -20,6 +24,7 @@ var expanded: bool = false
 
 
 func _ready() -> void:
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	stage = get_parent().get_parent()
 	build_map()
@@ -125,13 +130,10 @@ func _draw() -> void:
 		if cells.is_empty() or cells.size() == int(tile.get_area()):
 			draw_rect(rect, ROOM_OUTLINE)
 			draw_rect(rect.grow(-inset), color)
-			if room.get_meta("kind", "") == "reward":
-				var center := rect.get_center()
-				var radius := tile_size * 0.20
-				var diamond := PackedVector2Array([center + Vector2.UP * radius,
-					center + Vector2.RIGHT * radius, center + Vector2.DOWN * radius,
-					center + Vector2.LEFT * radius])
-				draw_colored_polygon(diamond, Color(0.96, 0.73, 0.24))
+			var icon: Texture2D = ROOM_ICONS.get(room.get_meta("kind", ""))
+			if icon != null:
+				var icon_size := Vector2.ONE * tile_size * 0.6
+				draw_texture_rect(icon, Rect2(rect.get_center() - icon_size / 2.0, icon_size), false)
 			continue
 		for cell: Vector2i in cells:
 			draw_rect(Rect2(position_on_map + Vector2(cell) * tile_size, Vector2.ONE * tile_size), ROOM_OUTLINE)

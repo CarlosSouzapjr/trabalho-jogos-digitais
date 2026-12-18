@@ -1,0 +1,270 @@
+{
+  "image": "atlas.png",
+  "size": [
+    2016,
+    96
+  ],
+  "pivotNote": "each effect has its own pivot: the floor point under its centre, in pixels from the top-left of the frame. Put it on the spot the effect should appear.",
+  "animations": {
+    "minotaur_shockwave_play": {
+      "asset": "minotaur_shockwave",
+      "animation": "play",
+      "w": 96,
+      "h": 96,
+      "frameCount": 8,
+      "loop": false,
+      "frameDurationsMs": [
+        60,
+        70,
+        90,
+        100,
+        100,
+        110,
+        120,
+        140
+      ],
+      "pivot": [
+        48,
+        80
+      ],
+      "rects": [
+        [
+          0,
+          0,
+          96,
+          96
+        ],
+        [
+          96,
+          0,
+          96,
+          96
+        ],
+        [
+          192,
+          0,
+          96,
+          96
+        ],
+        [
+          288,
+          0,
+          96,
+          96
+        ],
+        [
+          384,
+          0,
+          96,
+          96
+        ],
+        [
+          480,
+          0,
+          96,
+          96
+        ],
+        [
+          576,
+          0,
+          96,
+          96
+        ],
+        [
+          672,
+          0,
+          96,
+          96
+        ]
+      ]
+    },
+    "minotaur_dust_play": {
+      "asset": "minotaur_dust",
+      "animation": "play",
+      "w": 40,
+      "h": 40,
+      "frameCount": 6,
+      "loop": false,
+      "frameDurationsMs": [
+        70,
+        80,
+        90,
+        100,
+        110,
+        120
+      ],
+      "pivot": [
+        22,
+        36
+      ],
+      "rects": [
+        [
+          768,
+          0,
+          40,
+          40
+        ],
+        [
+          808,
+          0,
+          40,
+          40
+        ],
+        [
+          848,
+          0,
+          40,
+          40
+        ],
+        [
+          888,
+          0,
+          40,
+          40
+        ],
+        [
+          928,
+          0,
+          40,
+          40
+        ],
+        [
+          968,
+          0,
+          40,
+          40
+        ]
+      ]
+    },
+    "minotaur_shockwave_enraged_play": {
+      "asset": "minotaur_shockwave_enraged",
+      "animation": "play",
+      "w": 96,
+      "h": 96,
+      "frameCount": 8,
+      "loop": false,
+      "frameDurationsMs": [
+        60,
+        70,
+        90,
+        100,
+        100,
+        110,
+        120,
+        140
+      ],
+      "pivot": [
+        48,
+        80
+      ],
+      "rects": [
+        [
+          1008,
+          0,
+          96,
+          96
+        ],
+        [
+          1104,
+          0,
+          96,
+          96
+        ],
+        [
+          1200,
+          0,
+          96,
+          96
+        ],
+        [
+          1296,
+          0,
+          96,
+          96
+        ],
+        [
+          1392,
+          0,
+          96,
+          96
+        ],
+        [
+          1488,
+          0,
+          96,
+          96
+        ],
+        [
+          1584,
+          0,
+          96,
+          96
+        ],
+        [
+          1680,
+          0,
+          96,
+          96
+        ]
+      ]
+    },
+    "minotaur_dust_enraged_play": {
+      "asset": "minotaur_dust_enraged",
+      "animation": "play",
+      "w": 40,
+      "h": 40,
+      "frameCount": 6,
+      "loop": false,
+      "frameDurationsMs": [
+        70,
+        80,
+        90,
+        100,
+        110,
+        120
+      ],
+      "pivot": [
+        22,
+        36
+      ],
+      "rects": [
+        [
+          1776,
+          0,
+          40,
+          40
+        ],
+        [
+          1816,
+          0,
+          40,
+          40
+        ],
+        [
+          1856,
+          0,
+          40,
+          40
+        ],
+        [
+          1896,
+          0,
+          40,
+          40
+        ],
+        [
+          1936,
+          0,
+          40,
+          40
+        ],
+        [
+          1976,
+          0,
+          40,
+          40
+        ]
+      ]
+    }
+  }
+}

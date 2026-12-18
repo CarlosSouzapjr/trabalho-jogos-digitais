@@ -51,6 +51,13 @@ func run_tests() -> void:
 	await physics_frame
 	player.facing_direction = Vector2.RIGHT
 	player.shoot()
+	var sprite = player.get_node("Sprite2D")
+	assert(sprite.active_clip == "side_cast" and not sprite.flip_h)
+	sprite._process(player.shot_interval * 0.5)
+	assert(sprite.frame_index > 0)
+	sprite._process(player.shot_interval)
+	sprite._process(0.0)
+	assert(sprite.active_clip == "side_idle")
 	shot = get_nodes_in_group("projectiles")[0]
 	shot.set_physics_process(false)
 	await physics_frame
@@ -63,6 +70,7 @@ func run_tests() -> void:
 	player.collect_pickup(pickup)
 	assert(pickup.is_queued_for_deletion() and player.attack_range() == 320)
 	player.shoot()
+	assert(sprite.active_clip == "side_cast" and sprite.frame_index == 0)
 	shot = get_nodes_in_group("projectiles")[0]
 	shot.set_physics_process(false)
 	await physics_frame

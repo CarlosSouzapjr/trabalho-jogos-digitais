@@ -4,6 +4,7 @@ extends Node2D
 @export var item: Resource
 
 func _ready() -> void:
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	add_to_group("item_pickups")
 	var caption := Label.new()
 	caption.text = item.title
@@ -18,6 +19,9 @@ func _draw() -> void:
 		return
 	draw_circle(Vector2.ZERO, 22, Color(0.04, 0.05, 0.07, 0.9))
 	draw_arc(Vector2.ZERO, 22, 0, TAU, 32, item.color, 2)
+	if item.icon != null:
+		draw_texture_rect(item.icon, Rect2(-21, -21, 42, 42), false)
+		return
 	match item.effect:
 		"range_upgrade":
 			draw_line(Vector2(-15,0),Vector2(15,0),item.color,3)
