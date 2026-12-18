@@ -1,0 +1,66 @@
+extends Node2D
+## A fase escolhe a sala ativa e posiciona a câmera sem alterar o jogador.
+
+@export var transition_speed: float = 1800.0
+@export var follow_speed: float = 8.0
+@export var aim_lookahead: float = 140.0
+
+@onready var player: CharacterBody2D = $Player
+@onready var camera: Camera2D = $Camera2D
+@onready var rooms: Node2D = $Rooms
+@onready var room_label: Label = $Instructions/Title
+
+var active_room: Node2D
+var transitioning: bool = false
+
+
+func _ready() -> void:
+	update_active_room()
+	camera.global_position = camera_target()
+	transitioning = false
+	camera.reset_smoothing()
+
+
+func _physics_process(delta: float) -> void:
+	update_active_room()
+	var target := camera_target()
+	if transitioning:
+		camera.global_position = camera.global_position.move_toward(target, transition_speed * delta)
+		if camera.global_position.is_equal_approx(target):
+			transitioning = false
+	else:
+		camera.global_position = camera.global_position.lerp(target, 1.0 - exp(-follow_speed * delta))
+		# Impede que o acompanhamento mostre o exterior da sala.
+		camera.global_position = clamp_camera(camera.global_position)
+
+
+func update_active_room() -> void:
+	for room: Node2D in rooms.get_children():
+		var bounds := Rect2(room.global_position, room.get_meta("size"))
+		if bounds.has_point(player.global_position):
+			if active_room != room:
+				active_room = room
+				transitioning = true
+				room_label.text = room.get_meta("title")
+			return
+
+
+func camera_target() -> Vector2:
+	var target := player.global_position
+	if GameSettings.active_cam:
+		var aim := Input.get_vector("aim_left", "aim_right", "aim_up", "aim_down")
+		if not aim.is_zero_approx():
+			target += player.facing_direction * aim_lookahead
+	return clamp_camera(target)
+
+
+func clamp_camera(point: Vector2) -> Vector2:
+	var bounds := Rect2(active_room.global_position, active_room.get_meta("size"))
+	var half_view := get_viewport_rect().size / camera.zoom / 2.0
+	var center := bounds.get_center()
+	var result := center
+	if bounds.size.x > half_view.x * 2.0:
+		result.x = clampf(point.x, bounds.position.x + half_view.x, bounds.end.x - half_view.x)
+	if bounds.size.y > half_view.y * 2.0:
+		result.y = clampf(point.y, bounds.position.y + half_view.y, bounds.end.y - half_view.y)
+	return result
