@@ -2,8 +2,8 @@ extends Node2D
 ## A fase escolhe a sala ativa e posiciona a câmera sem alterar o jogador.
 
 @export var transition_speed: float = 1800.0
-@export var follow_speed: float = 8.0
-@export var aim_lookahead: float = 140.0
+@export var follow_speed: float = 4.0
+@export var aim_lookahead: float = 50.0
 
 @onready var player: CharacterBody2D = $Player
 @onready var camera: Camera2D = $Camera2D
