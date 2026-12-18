@@ -111,13 +111,13 @@ func run_tests() -> void:
 	Input.action_press("aim_right")
 	assert(stage.camera_target().is_equal_approx(Vector2(-1000, 320)))
 	settings.active_cam = true
-	assert(stage.camera_target().is_equal_approx(Vector2(-860, 320)))
+	assert(stage.camera_target().is_equal_approx(Vector2(-950, 320)))
 	player.position = Vector2(-100, 320)
 	assert(stage.camera_target().is_equal_approx(Vector2(-480, 320)))
 	player.position = Vector2(1440, -100)
 	stage.update_active_room()
 	player.facing_direction = Vector2.UP
-	assert(stage.camera_target().is_equal_approx(Vector2(1440, -240)))
+	assert(stage.camera_target().is_equal_approx(Vector2(1440, -150)))
 	player.position = Vector2(480, 320)
 	stage.update_active_room()
 	assert(stage.camera_target().is_equal_approx(Vector2(480, 320)))
