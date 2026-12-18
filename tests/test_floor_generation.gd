@@ -95,14 +95,74 @@ func run_tests() -> void:
 			assert(stage.layout.rooms[id].cells.has(camera_cell))
 	assert(map.discovered.size() == stage.layout.rooms.size())
 	assert(map.visited.size() == stage.layout.rooms.size())
+	assert(await check_progression(stage, player, map))
 	print("PASS: 200 seeds, montagem garantida, passagens e paredes físicas, câmera e descoberta.")
 	quit()
 
 
-func check_layout(layout: Dictionary) -> void:
+func check_progression(stage, player, map) -> bool:
+	player.equipped_item = load("res://assets/items/shield.tres")
+	var previous_rooms: int = stage.layout.rooms.size()
+	var previous_seed: int = stage.floor_seed
+	for expected_floor in [2, 3]:
+		var health := 0 if expected_floor == 2 else 4
+		player.set_health(health)
+		var boss_room: Node2D = stage.room_nodes[stage.layout.boss]
+		assert(not boss_room.has_node("FloorExit"))
+		player.global_position = boss_room.to_global(Generator.UNIT / 2.0)
+		for frame in range(3):
+			await physics_frame
+		assert(stage.floor_number == expected_floor - 1)
+		assert(get_nodes_in_group("item_pickups").size() == 1)
+		var boss := preload("res://scenes/enemies/chaser.tscn").instantiate() as Enemy
+		boss_room.add_child(boss)
+		boss.died.connect(stage.on_boss_defeated)
+		boss.take_damage(1000)
+		stage.on_boss_defeated(boss)
+		assert(get_nodes_in_group("item_pickups").size() == 2)
+		var boss_pickups := get_nodes_in_group("item_pickups").filter(
+			func(pickup: Node) -> bool: return pickup.get_parent() == boss_room)
+		assert(boss_pickups.size() == 1 and boss_pickups[0].get("item") != null)
+		var exit: Area2D = stage.room_nodes[stage.layout.boss].get_node("FloorExit")
+		player.global_position = exit.global_position
+		for frame in range(10):
+			await physics_frame
+			if stage.floor_number == expected_floor:
+				break
+		assert(stage.floor_number == expected_floor and stage.floor_seed != previous_seed)
+		assert(stage.layout.rooms.size() > previous_rooms)
+		assert(player.position.is_equal_approx(Generator.UNIT / 2.0))
+		assert(player.current_health == health and player.equipped_item.id == &"shield")
+		assert(map.visited.size() == 1 and map.visited.has(stage.room_nodes[0]))
+		assert(get_nodes_in_group("item_pickups").size() == 1)
+		check_layout(stage.layout, expected_floor)
+		var first_room: Vector2i = stage.layout.rooms[1].cells[0]
+		player.global_position = (Vector2(first_room) + Vector2.ONE / 2.0) * Generator.UNIT
+		for frame in range(12):
+			await physics_frame
+			if stage.active_encounter == 1:
+				break
+		assert(stage.active_encounter == 1, "A primeira sala comum do novo andar deve iniciar o encontro")
+		var enemies := get_nodes_in_group("enemies")
+		assert(enemies.size() == stage.encounter_spawns[1].size())
+		for enemy: Enemy in enemies:
+			enemy.take_damage(1000)
+		await process_frame
+		await physics_frame
+		assert(stage.active_encounter == -1 and stage.cleared_rooms.has(1))
+		previous_rooms = stage.layout.rooms.size()
+		previous_seed = stage.floor_seed
+	for floor_seed in range(20):
+		check_layout(Generator.generate(floor_seed, 0, 6), 6)
+	print("PASS: derrota do boss concede um item e abre a saída, progressão e montagem de reserva.")
+	return true
+
+
+func check_layout(layout: Dictionary, floor_number: int = 1) -> void:
 	assert(not layout.is_empty())
 	var rooms: Array = layout.rooms
-	assert(rooms.size() >= 8 and rooms.size() <= 10)
+	var extra_rooms := 3 * (floor_number - 1)
+	assert(rooms.size() >= 8 + extra_rooms and rooms.size() <= 10 + extra_rooms)
 	assert(rooms[0].kind == "start" and rooms[0].cells == [Vector2i.ZERO])
 	assert(rooms[layout.boss].kind == "boss" and rooms[layout.boss].cells.size() == 1)
 	assert(rooms[layout.reward].kind == "reward" and rooms[layout.reward].cells.size() == 1)

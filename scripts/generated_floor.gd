@@ -30,6 +30,7 @@ const TITLES := {
 }
 
 @export var floor_seed: int = 0
+var floor_number := 1
 
 var layout: Dictionary
 var room_nodes: Array[Node2D] = []
@@ -41,18 +42,97 @@ var active_encounter := -1
 var enemies_remaining := 0
 var encounter_contents: Node2D
 var cleared_rooms: Dictionary = {}
+var door_container: Node2D
+var floor_exit: Area2D
+var boss_defeated := false
+var changing_floor := false
+var floor_rng := RandomNumberGenerator.new()
 
 
 func _ready() -> void:
 	if floor_seed == 0:
 		floor_seed = randi()
-	layout = Generator.generate(floor_seed)
+	floor_rng.seed = floor_seed ^ 0x4D9217
+	load_floor()
+
+
+func load_floor() -> void:
+	layout = Generator.generate(floor_seed, 32, floor_number)
+	boss_defeated = false
 	build_floor()
 	add_reward()
 	player.position = UNIT / 2.0
 	super._ready()
 	$Instructions/Minimap.build_map()
 	$Instructions/Minimap.update_discovery()
+
+
+func on_boss_defeated(_boss: Enemy) -> void:
+	if boss_defeated:
+		return
+	boss_defeated = true
+	var reward := ItemPickup.new()
+	reward.item = reward_for_seed(floor_seed ^ 0xB05517)
+	reward.position = UNIT / 2.0 + Vector2.UP * 128.0
+	room_nodes[layout.boss].add_child(reward)
+	unlock_floor_exit()
+
+
+func unlock_floor_exit() -> void:
+	if is_instance_valid(floor_exit):
+		return
+	var exit := Area2D.new()
+	exit.name = "FloorExit"
+	exit.position = UNIT / 2.0
+	exit.collision_layer = 0
+	exit.collision_mask = 1
+	var trigger := CollisionShape2D.new()
+	var circle := CircleShape2D.new()
+	circle.radius = 30.0
+	trigger.shape = circle
+	exit.add_child(trigger)
+	add_rectangle(exit, Rect2(-38, -30, 76, 60), Color(0.05, 0.09, 0.12))
+	for i in range(3):
+		add_rectangle(exit, Rect2(-28, -19 + i * 16, 56, 9), Color(0.32, 0.71, 0.66))
+	var caption := Label.new()
+	caption.position = Vector2(-110, 33)
+	caption.size.x = 220
+	caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	caption.text = "Próximo andar"
+	exit.add_child(caption)
+	exit.body_entered.connect(on_floor_exit_entered)
+	room_nodes[layout.boss].add_child(exit)
+	floor_exit = exit
+
+
+func on_floor_exit_entered(body: Node2D) -> void:
+	if body != player or changing_floor or active_encounter != -1:
+		return
+	changing_floor = true
+	advance_floor.call_deferred()
+
+
+func advance_floor() -> void:
+	active_room = null
+	floor_exit = null
+	for group: StringName in [&"projectiles", &"item_pickups"]:
+		for node in get_tree().get_nodes_in_group(group):
+			if node.get_parent() == self:
+				remove_child(node)
+				node.queue_free()
+	for room in room_nodes:
+		rooms.remove_child(room)
+		room.queue_free()
+	remove_child(door_container)
+	door_container.queue_free()
+	room_nodes.clear()
+	room_doors.clear()
+	cleared_rooms.clear()
+	pending_navigation.clear()
+	floor_number += 1
+	floor_seed = floor_rng.randi()
+	load_floor()
+	changing_floor = false
 
 
 func _physics_process(delta: float) -> void:
@@ -62,6 +142,8 @@ func _physics_process(delta: float) -> void:
 
 
 func build_floor() -> void:
+	door_container = Node2D.new()
+	add_child(door_container)
 	var open_edges := {}
 	for passage: Dictionary in layout.passages:
 		var cell: Vector2i = passage.cell
@@ -101,7 +183,7 @@ func build_floor() -> void:
 		var normal := Vector2(passage.direction)
 		var size := normal.abs() * (WALL * 2.0) + normal.orthogonal().abs() * OPENING
 		var center := rooms.to_global(edge * UNIT)
-		var door := add_solid(self, Rect2(to_local(center) - size / 2.0, size), Color(0.56, 0.31, 0.22))
+		var door := add_solid(door_container, Rect2(to_local(center) - size / 2.0, size), Color(0.56, 0.31, 0.22))
 		door.set_meta("size", size)
 		set_door_closed(door, passage.b == layout.reward)
 		room_doors[passage.a].append(door)
@@ -164,8 +246,6 @@ func try_start_encounter() -> void:
 	var cell := Vector2i((position_in_floor / UNIT).floor())
 	var id: int = layout.occupied.get(cell, -1)
 	if not encounter_spawns.has(id) or cleared_rooms.has(id) or pending_navigation.has(id):
-		return
-	if player.get("current_health") <= 0:
 		return
 	var player_shape: CircleShape2D = player.get_node("CollisionShape2D").shape
 	for door: StaticBody2D in room_doors[id]:
@@ -294,7 +374,7 @@ func update_active_room() -> void:
 	if active_room != room_nodes[id]:
 		active_room = room_nodes[id]
 		transitioning = true
-		room_label.text = active_room.get_meta("title")
+		room_label.text = "Andar %d · %s" % [floor_number, active_room.get_meta("title")]
 	var size_in_cells: Vector2 = active_room.get_meta("size") / UNIT
 	var cells: Array = layout.rooms[id].cells
 	camera_regions.clear()
