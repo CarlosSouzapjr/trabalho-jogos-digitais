@@ -1,0 +1,66 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/bosses/minotaur.gd" id="1"]
+
+[sub_resource type="CircleShape2D" id="CircleShape_minotaur"]
+radius = 28.0
+
+[node name="Minotaur" type="CharacterBody2D" groups=["enemies"]]
+collision_layer = 2
+collision_mask = 7
+motion_mode = 1
+script = ExtResource("1")
+max_health = 60
+speed = 75.0
+contact_damage = 1
+
+[node name="Shadow" type="Polygon2D" parent="."]
+position = Vector2(0, 15)
+polygon = PackedVector2Array(38, 0, 35, 7, 27, 12, 15, 15, 0, 16, -15, 15, -27, 12, -35, 7, -38, 0, -35, -7, -27, -12, -15, -15, 0, -16, 15, -15, 27, -12, 35, -7)
+color = Color(0.03, 0.035, 0.045, 0.62)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape_minotaur")
+
+[node name="Visual" type="Node2D" parent="."]
+
+[node name="Body" type="Polygon2D" parent="Visual"]
+polygon = PackedVector2Array(0, -31, 18, -25, 27, -12, 29, 6, 22, 23, 10, 30, -10, 30, -22, 23, -29, 6, -27, -12, -18, -25)
+color = Color(0.48, 0.24, 0.16, 1)
+
+[node name="LeftHorn" type="Polygon2D" parent="Visual"]
+polygon = PackedVector2Array(-19, -20, -32, -34, -28, -10, -13, -8)
+color = Color(0.95, 0.72, 0.34, 1)
+
+[node name="RightHorn" type="Polygon2D" parent="Visual"]
+polygon = PackedVector2Array(19, -20, 32, -34, 28, -10, 13, -8)
+color = Color(0.95, 0.72, 0.34, 1)
+
+[node name="BossHUD" type="CanvasLayer" parent="."]
+layer = 20
+
+[node name="BossName" type="Label" parent="BossHUD"]
+anchors_preset = 10
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -300.0
+offset_top = 18.0
+offset_right = 300.0
+offset_bottom = 44.0
+grow_horizontal = 2
+theme_override_font_sizes/font_size = 22
+text = "MINOTAURO"
+horizontal_alignment = 1
+
+[node name="HealthBar" type="ProgressBar" parent="BossHUD"]
+anchors_preset = 10
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -300.0
+offset_top = 48.0
+offset_right = 300.0
+offset_bottom = 68.0
+grow_horizontal = 2
+max_value = 60.0
+value = 60.0
+show_percentage = false

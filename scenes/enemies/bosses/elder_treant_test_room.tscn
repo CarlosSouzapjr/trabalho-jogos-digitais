@@ -1,0 +1,178 @@
+[gd_scene format=3 uid="uid://bo5k6jh102hkf"]
+
+[ext_resource type="PackedScene" uid="uid://d0rpa18c4nm4h" path="res://scenes/player.tscn" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/bosses/elder_treant.tscn" id="2"]
+[ext_resource type="Script" uid="uid://cl67n5tgbhjvh" path="res://scripts/enemies/bosses/elder_treant_test_room.gd" id="3"]
+[ext_resource type="Script" uid="uid://s2e2e768bui8" path="res://scripts/health_hud.gd" id="5"]
+[ext_resource type="Script" uid="uid://biqfmmsv6vte7" path="res://scripts/enemies/enemy_navigation_region.gd" id="nav"]
+
+[sub_resource type="RectangleShape2D" id="Shape_top_wall"]
+size = Vector2(1920, 24)
+
+[sub_resource type="RectangleShape2D" id="Shape_bottom_wall"]
+size = Vector2(1920, 24)
+
+[sub_resource type="RectangleShape2D" id="Shape_side_wall"]
+size = Vector2(24, 616)
+
+[sub_resource type="RectangleShape2D" id="Shape_divider_wall"]
+size = Vector2(24, 240)
+
+[sub_resource type="RectangleShape2D" id="Shape_door"]
+size = Vector2(24, 160)
+
+[sub_resource type="RectangleShape2D" id="Shape_block_left"]
+size = Vector2(100, 72)
+
+[sub_resource type="RectangleShape2D" id="Shape_block_right"]
+size = Vector2(128, 80)
+
+[sub_resource type="RectangleShape2D" id="Shape_boss_trigger"]
+size = Vector2(840, 592)
+
+[node name="ElderTreantTestRoom" type="Node2D" unique_id=129657247]
+script = ExtResource("3")
+
+[node name="Floor" type="Polygon2D" parent="." unique_id=88239359]
+color = Color(0.12, 0.18, 0.11, 1)
+polygon = PackedVector2Array(24, 24, 1896, 24, 1896, 616, 24, 616)
+
+[node name="TopWall" type="StaticBody2D" parent="." unique_id=817413468]
+position = Vector2(960, 12)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="TopWall" unique_id=1003604711]
+shape = SubResource("Shape_top_wall")
+
+[node name="Visual" type="Polygon2D" parent="TopWall" unique_id=589494784]
+color = Color(0.32, 0.38, 0.45, 1)
+polygon = PackedVector2Array(-960, -12, 960, -12, 960, 12, -960, 12)
+
+[node name="BottomWall" type="StaticBody2D" parent="." unique_id=2028661164]
+position = Vector2(960, 628)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="BottomWall" unique_id=922598748]
+shape = SubResource("Shape_bottom_wall")
+
+[node name="Visual" type="Polygon2D" parent="BottomWall" unique_id=1638610805]
+color = Color(0.32, 0.38, 0.45, 1)
+polygon = PackedVector2Array(-960, -12, 960, -12, 960, 12, -960, 12)
+
+[node name="LeftWall" type="StaticBody2D" parent="." unique_id=202185350]
+position = Vector2(12, 320)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="LeftWall" unique_id=1999699550]
+shape = SubResource("Shape_side_wall")
+
+[node name="Visual" type="Polygon2D" parent="LeftWall" unique_id=652676098]
+color = Color(0.32, 0.38, 0.45, 1)
+polygon = PackedVector2Array(-12, -308, 12, -308, 12, 308, -12, 308)
+
+[node name="RightWall" type="StaticBody2D" parent="." unique_id=1097223043]
+position = Vector2(1908, 320)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="RightWall" unique_id=619395053]
+shape = SubResource("Shape_side_wall")
+
+[node name="Visual" type="Polygon2D" parent="RightWall" unique_id=730242579]
+color = Color(0.32, 0.38, 0.45, 1)
+polygon = PackedVector2Array(-12, -308, 12, -308, 12, 308, -12, 308)
+
+[node name="Divider" type="Node2D" parent="." unique_id=1610144699]
+
+[node name="UpperWall" type="StaticBody2D" parent="Divider" unique_id=1511155032]
+position = Vector2(960, 120)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Divider/UpperWall" unique_id=748120816]
+shape = SubResource("Shape_divider_wall")
+
+[node name="Visual" type="Polygon2D" parent="Divider/UpperWall" unique_id=357437144]
+color = Color(0.32, 0.38, 0.45, 1)
+polygon = PackedVector2Array(-12, -120, 12, -120, 12, 120, -12, 120)
+
+[node name="LowerWall" type="StaticBody2D" parent="Divider" unique_id=82782032]
+position = Vector2(960, 520)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Divider/LowerWall" unique_id=247799813]
+shape = SubResource("Shape_divider_wall")
+
+[node name="Visual" type="Polygon2D" parent="Divider/LowerWall" unique_id=2001782053]
+color = Color(0.32, 0.38, 0.45, 1)
+polygon = PackedVector2Array(-12, -120, 12, -120, 12, 120, -12, 120)
+
+[node name="Door" type="StaticBody2D" parent="Divider" unique_id=266939348]
+visible = false
+position = Vector2(960, 320)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Divider/Door" unique_id=626361170]
+shape = SubResource("Shape_door")
+disabled = true
+
+[node name="Visual" type="Polygon2D" parent="Divider/Door" unique_id=1418960726]
+color = Color(0.56, 0.31, 0.22, 1)
+polygon = PackedVector2Array(-12, -80, 12, -80, 12, 80, -12, 80)
+
+[node name="BlockLeft" type="StaticBody2D" parent="." unique_id=1117117576]
+position = Vector2(1270, 230)
+collision_layer = 4
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="BlockLeft" unique_id=820718240]
+shape = SubResource("Shape_block_left")
+
+[node name="Visual" type="Polygon2D" parent="BlockLeft" unique_id=903263545]
+color = Color(0.43, 0.38, 0.3, 1)
+polygon = PackedVector2Array(-50, -36, 50, -36, 50, 36, -50, 36)
+
+[node name="BlockRight" type="StaticBody2D" parent="." unique_id=974545358]
+position = Vector2(1680, 445)
+collision_layer = 4
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="BlockRight" unique_id=1356325055]
+shape = SubResource("Shape_block_right")
+
+[node name="Visual" type="Polygon2D" parent="BlockRight" unique_id=64179639]
+color = Color(0.43, 0.38, 0.3, 1)
+polygon = PackedVector2Array(-64, -40, 64, -40, 64, 40, -64, 40)
+
+[node name="NavigationBounds" type="Polygon2D" parent="." unique_id=987072632]
+visible = false
+polygon = PackedVector2Array(972, 24, 1896, 24, 1896, 616, 972, 616)
+
+[node name="EnemyNavigationRegion" type="NavigationRegion2D" parent="." unique_id=1345132542]
+script = ExtResource("nav")
+navigation_bounds_path = NodePath("../NavigationBounds")
+
+[node name="BossRoomTrigger" type="Area2D" parent="." unique_id=1255195932]
+position = Vector2(1500, 320)
+collision_layer = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="BossRoomTrigger" unique_id=434419881]
+shape = SubResource("Shape_boss_trigger")
+
+[node name="Player" parent="." unique_id=118078321 instance=ExtResource("1")]
+position = Vector2(480, 320)
+
+[node name="Camera2D" type="Camera2D" parent="." unique_id=738787130]
+position = Vector2(480, 320)
+
+[node name="ElderTreant" parent="." unique_id=637099666 instance=ExtResource("2")]
+position = Vector2(1500, 320)
+
+[node name="Instructions" type="CanvasLayer" parent="." unique_id=195279266]
+
+[node name="Status" type="Label" parent="Instructions" unique_id=2132847917]
+offset_left = 32.0
+offset_top = 18.0
+offset_right = 900.0
+offset_bottom = 48.0
+theme_override_font_sizes/font_size = 18
+text = "Atravesse a passagem para enfrentar o Elder Treant."
+
+[node name="Health" type="Control" parent="Instructions" unique_id=638459566]
+layout_mode = 3
+anchors_preset = 0
+offset_left = 32.0
+offset_top = 54.0
+offset_right = 140.0
+offset_bottom = 94.0
+mouse_filter = 2
+script = ExtResource("5")

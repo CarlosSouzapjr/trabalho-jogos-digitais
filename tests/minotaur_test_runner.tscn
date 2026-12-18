@@ -1,0 +1,13 @@
+[gd_scene load_steps=2 format=3]
+
+[sub_resource type="GDScript" id="GDScript_runner"]
+script/source = "extends Node
+
+const Suite = preload(\"res://tests/test_minotaur.gd\").Suite
+
+func _ready() -> void:
+	add_child(Suite.new())
+"
+
+[node name="MinotaurTestRunner" type="Node"]
+script = SubResource("GDScript_runner")

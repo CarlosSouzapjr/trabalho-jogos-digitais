@@ -1,0 +1,169 @@
+[gd_scene format=3 uid="uid://bpib5v20qcf0e"]
+
+[ext_resource type="PackedScene" uid="uid://d0rpa18c4nm4h" path="res://scenes/player.tscn" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/bosses/minotaur.tscn" id="2"]
+[ext_resource type="Script" uid="uid://dpb6qcse03oty" path="res://scripts/enemies/bosses/minotaur_test_room.gd" id="3"]
+
+[ext_resource type="Script" path="res://scripts/enemies/enemy_navigation_region.gd" id="nav"]
+
+[sub_resource type="RectangleShape2D" id="Shape_top_wall"]
+size = Vector2(1920, 24)
+
+[sub_resource type="RectangleShape2D" id="Shape_bottom_wall"]
+size = Vector2(1920, 24)
+
+[sub_resource type="RectangleShape2D" id="Shape_side_wall"]
+size = Vector2(24, 616)
+
+[sub_resource type="RectangleShape2D" id="Shape_divider_wall"]
+size = Vector2(24, 240)
+
+[sub_resource type="RectangleShape2D" id="Shape_door"]
+size = Vector2(24, 160)
+
+[sub_resource type="RectangleShape2D" id="Shape_block_left"]
+size = Vector2(100, 72)
+
+[sub_resource type="RectangleShape2D" id="Shape_block_right"]
+size = Vector2(128, 80)
+
+[sub_resource type="RectangleShape2D" id="Shape_boss_trigger"]
+size = Vector2(840, 592)
+
+[node name="MinotaurTestRoom" type="Node2D" unique_id=1767173308]
+script = ExtResource("3")
+
+[node name="Floor" type="Polygon2D" parent="." unique_id=629180081]
+color = Color(0.13, 0.16, 0.2, 1)
+polygon = PackedVector2Array(24, 24, 1896, 24, 1896, 616, 24, 616)
+
+[node name="TopWall" type="StaticBody2D" parent="." unique_id=319768516]
+position = Vector2(960, 12)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="TopWall" unique_id=453256451]
+shape = SubResource("Shape_top_wall")
+
+[node name="Visual" type="Polygon2D" parent="TopWall" unique_id=926878497]
+color = Color(0.32, 0.38, 0.45, 1)
+polygon = PackedVector2Array(-960, -12, 960, -12, 960, 12, -960, 12)
+
+[node name="BottomWall" type="StaticBody2D" parent="." unique_id=964054130]
+position = Vector2(960, 628)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="BottomWall" unique_id=2023654230]
+shape = SubResource("Shape_bottom_wall")
+
+[node name="Visual" type="Polygon2D" parent="BottomWall" unique_id=112620984]
+color = Color(0.32, 0.38, 0.45, 1)
+polygon = PackedVector2Array(-960, -12, 960, -12, 960, 12, -960, 12)
+
+[node name="LeftWall" type="StaticBody2D" parent="." unique_id=55776672]
+position = Vector2(12, 320)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="LeftWall" unique_id=732056744]
+shape = SubResource("Shape_side_wall")
+
+[node name="Visual" type="Polygon2D" parent="LeftWall" unique_id=1765037912]
+color = Color(0.32, 0.38, 0.45, 1)
+polygon = PackedVector2Array(-12, -308, 12, -308, 12, 308, -12, 308)
+
+[node name="RightWall" type="StaticBody2D" parent="." unique_id=1891924286]
+position = Vector2(1908, 320)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="RightWall" unique_id=91190489]
+shape = SubResource("Shape_side_wall")
+
+[node name="Visual" type="Polygon2D" parent="RightWall" unique_id=1586408423]
+color = Color(0.32, 0.38, 0.45, 1)
+polygon = PackedVector2Array(-12, -308, 12, -308, 12, 308, -12, 308)
+
+[node name="Divider" type="Node2D" parent="." unique_id=1139587342]
+
+[node name="UpperWall" type="StaticBody2D" parent="Divider" unique_id=1005102251]
+position = Vector2(960, 120)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Divider/UpperWall" unique_id=1408213978]
+shape = SubResource("Shape_divider_wall")
+
+[node name="Visual" type="Polygon2D" parent="Divider/UpperWall" unique_id=1765125591]
+color = Color(0.32, 0.38, 0.45, 1)
+polygon = PackedVector2Array(-12, -120, 12, -120, 12, 120, -12, 120)
+
+[node name="LowerWall" type="StaticBody2D" parent="Divider" unique_id=761865722]
+position = Vector2(960, 520)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Divider/LowerWall" unique_id=959929517]
+shape = SubResource("Shape_divider_wall")
+
+[node name="Visual" type="Polygon2D" parent="Divider/LowerWall" unique_id=1008627759]
+color = Color(0.32, 0.38, 0.45, 1)
+polygon = PackedVector2Array(-12, -120, 12, -120, 12, 120, -12, 120)
+
+[node name="Door" type="StaticBody2D" parent="Divider" unique_id=639723355]
+visible = false
+position = Vector2(960, 320)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Divider/Door" unique_id=1677816580]
+shape = SubResource("Shape_door")
+disabled = true
+
+[node name="Visual" type="Polygon2D" parent="Divider/Door" unique_id=48498397]
+color = Color(0.56, 0.31, 0.22, 1)
+polygon = PackedVector2Array(-12, -80, 12, -80, 12, 80, -12, 80)
+
+[node name="BlockLeft" type="StaticBody2D" parent="." unique_id=2021043612]
+position = Vector2(1270, 230)
+collision_layer = 4
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="BlockLeft" unique_id=1064839544]
+shape = SubResource("Shape_block_left")
+
+[node name="Visual" type="Polygon2D" parent="BlockLeft" unique_id=1247971001]
+color = Color(0.43, 0.38, 0.3, 1)
+polygon = PackedVector2Array(-50, -36, 50, -36, 50, 36, -50, 36)
+
+[node name="BlockRight" type="StaticBody2D" parent="." unique_id=1241676142]
+position = Vector2(1680, 445)
+collision_layer = 4
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="BlockRight" unique_id=1125453991]
+shape = SubResource("Shape_block_right")
+
+[node name="Visual" type="Polygon2D" parent="BlockRight" unique_id=1658450114]
+color = Color(0.43, 0.38, 0.3, 1)
+polygon = PackedVector2Array(-64, -40, 64, -40, 64, 40, -64, 40)
+
+[node name="NavigationBounds" type="Polygon2D" parent="."]
+visible = false
+polygon = PackedVector2Array(972, 24, 1896, 24, 1896, 616, 972, 616)
+
+[node name="EnemyNavigationRegion" type="NavigationRegion2D" parent="."]
+script = ExtResource("nav")
+navigation_bounds_path = NodePath("../NavigationBounds")
+
+[node name="BossRoomTrigger" type="Area2D" parent="." unique_id=2118372440]
+position = Vector2(1500, 320)
+collision_layer = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="BossRoomTrigger" unique_id=1069642562]
+shape = SubResource("Shape_boss_trigger")
+
+[node name="Player" parent="." unique_id=1299379833 instance=ExtResource("1")]
+position = Vector2(480, 320)
+
+[node name="Camera2D" type="Camera2D" parent="." unique_id=2003082591]
+position = Vector2(480, 320)
+
+[node name="Minotaur" parent="." unique_id=764711138 instance=ExtResource("2")]
+position = Vector2(1500, 320)
+charge_cooldown = 3.05
+
+[node name="Instructions" type="CanvasLayer" parent="." unique_id=450020537]
+
+[node name="Status" type="Label" parent="Instructions" unique_id=691492753]
+offset_left = 32.0
+offset_top = 18.0
+offset_right = 900.0
+offset_bottom = 48.0
+theme_override_font_sizes/font_size = 18
+text = "Sala inicial — mova-se e dispare. Atravesse a passagem para iniciar o combate."

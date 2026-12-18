@@ -35,5 +35,39 @@ func run_tests() -> void:
 	for i in range(10): await physics_frame
 	assert(chaser.global_position == start)
 	for enemy in enemies: assert(bounds.has_point(enemy.global_position))
+	stage.queue_free()
+	await process_frame
+	assert(await check_air_and_ground_routes())
 	print("PASS: cinco tipos separados na sala inferior, navegação, ativação na entrada e pausa na saída.")
 	quit()
+
+
+func check_air_and_ground_routes() -> bool:
+	var stage := load("res://scenes/enemies/enemy_test_room.tscn").instantiate() as Node2D
+	root.add_child(stage)
+	var region := stage.get_node("EnemyNavigationRegion") as EnemyNavigationRegion
+	await region.navigation_baked
+	var shooter := stage.get_node("Enemies/Shooter") as Shooter
+	var flyer := stage.get_node("Enemies/FlyerLeft") as Flyer
+	assert(shooter.navigation_region == region and flyer.navigation_region == region)
+	var ground := shooter.navigation_map()
+	var air := flyer.navigation_map(true)
+	var start := Vector2(390, 245)
+	var end := Vector2(530, 245)
+	var walking := PackedVector2Array()
+	var flying := PackedVector2Array()
+	for _frame in range(60):
+		await physics_frame
+		if NavigationServer2D.map_get_iteration_id(ground) == 0 or NavigationServer2D.map_get_iteration_id(air) == 0:
+			continue
+		walking = NavigationServer2D.map_get_path(ground, start, end, true)
+		flying = NavigationServer2D.map_get_path(air, start, end, true)
+		if not walking.is_empty() and not flying.is_empty():
+			break
+	assert(ground != air)
+	assert(walking.size() > 2, "A rota terrestre deve contornar o obstáculo interno: %s" % [walking])
+	assert(flying.size() == 2, "O Flyer deve atravessar o mesmo trecho sem contornar o obstáculo: %s" % [flying])
+	print("PASS: mapas diferentes para movimento aéreo e terrestre no corredor de testes.")
+	stage.queue_free()
+	await process_frame
+	return true

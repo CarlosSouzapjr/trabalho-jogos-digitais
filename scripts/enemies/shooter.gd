@@ -26,13 +26,7 @@ func _physics_process(delta: float) -> void:
 		return
 
 	var distance := global_position.distance_to(target.global_position)
-	var direction := global_position.direction_to(target.global_position)
-	var movement_velocity := Vector2.ZERO
-
-	if distance > approach_distance:
-		movement_velocity = direction * speed
-	elif distance < retreat_distance:
-		movement_velocity = -direction * speed
+	var movement_velocity := navigation.maintain_distance(self, target, retreat_distance, approach_distance, speed, delta, false, true)
 
 	move_with_knockback(movement_velocity, delta)
 
@@ -40,7 +34,7 @@ func _physics_process(delta: float) -> void:
 		return
 
 	shot_cooldown = maxf(0.0, shot_cooldown - delta)
-	if shot_cooldown <= 0.0:
+	if shot_cooldown <= 0.0 and navigation.has_sight(self, global_position, target):
 		_shoot(global_position.direction_to(target.global_position))
 		shot_cooldown = shot_interval
 
