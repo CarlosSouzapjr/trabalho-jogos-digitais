@@ -125,6 +125,13 @@ func _draw() -> void:
 		if cells.is_empty() or cells.size() == int(tile.get_area()):
 			draw_rect(rect, ROOM_OUTLINE)
 			draw_rect(rect.grow(-inset), color)
+			if room.get_meta("kind", "") == "reward":
+				var center := rect.get_center()
+				var radius := tile_size * 0.20
+				var diamond := PackedVector2Array([center + Vector2.UP * radius,
+					center + Vector2.RIGHT * radius, center + Vector2.DOWN * radius,
+					center + Vector2.LEFT * radius])
+				draw_colored_polygon(diamond, Color(0.96, 0.73, 0.24))
 			continue
 		for cell: Vector2i in cells:
 			draw_rect(Rect2(position_on_map + Vector2(cell) * tile_size, Vector2.ONE * tile_size), ROOM_OUTLINE)

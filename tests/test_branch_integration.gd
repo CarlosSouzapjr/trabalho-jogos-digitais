@@ -18,9 +18,15 @@ func run_tests() -> void:
 	await physics_frame
 	assert(floor.get_node("Instructions/Health").current_health == 6)
 	assert(floor.has_node("Instructions/Equipment"))
-	assert(get_nodes_in_group("item_pickups").size() == 9)
+	var pickups := get_nodes_in_group("item_pickups")
+	assert(pickups.size() == 1 and pickups[0].get_parent() == floor.room_nodes[floor.layout.reward])
+	while not floor.pending_navigation.is_empty():
+		await physics_frame
+	await process_frame
 	floor.queue_free()
 	await process_frame
+	assert(await check_reward_room())
+	print("PASS: recompensa única, porta trancada até limpar a sala, cura e troca de equipamento.")
 	var stage = load("res://scenes/enemies/enemy_test_room.tscn").instantiate()
 	root.add_child(stage)
 	var player = stage.get_node("Player")
@@ -70,3 +76,78 @@ func run_tests() -> void:
 		assert(player.current_health == (6 if i == 0 else 5))
 	print("PASS: mapa gerado com HUD/itens, navegação, seis instâncias de inimigos recebem dano fracionário, dash e escudo contra tiros inimigos.")
 	quit()
+
+
+func check_reward_room() -> bool:
+	var controller = load("res://scripts/generated_floor.gd")
+	var ids := {}
+	for floor_seed in range(1, 201):
+		var item: Resource = controller.reward_for_seed(floor_seed)
+		assert(item == controller.reward_for_seed(floor_seed))
+		ids[item.id] = floor_seed
+	assert(ids.size() == 9)
+
+	for reward_id in [&"heal", &"spectral", &"range_up"]:
+		var floor = load("res://scenes/generated_floor.tscn").instantiate()
+		floor.floor_seed = ids[reward_id]
+		root.add_child(floor)
+		for frame in range(5):
+			await physics_frame
+		var reward_room: int = floor.layout.reward
+		var gate: StaticBody2D = floor.room_doors[reward_room][0]
+		var entrance: Dictionary
+		for passage: Dictionary in floor.layout.passages:
+			if passage.b == reward_room:
+				entrance = passage
+				break
+		var player = floor.get_node("Player")
+		var direction := Vector2(entrance.direction)
+		var walk := direction * 200.0
+		var approach := gate.global_position - direction * 100.0
+		assert(gate.visible and player.test_move(Transform2D(0, approach), walk))
+		player.global_position = approach
+		for frame in range(3):
+			await physics_frame
+		assert(floor.active_encounter == entrance.a and gate.visible)
+		var enemies := get_nodes_in_group("enemies")
+		assert(enemies.size() > 1)
+		for i in range(enemies.size() - 1):
+			enemies[i].take_damage(1000)
+		await physics_frame
+		assert(gate.visible)
+		enemies.back().take_damage(1000)
+		await process_frame
+		await physics_frame
+		assert(not gate.visible and not player.test_move(Transform2D(0, approach), walk))
+		var pickup: Node2D = get_nodes_in_group("item_pickups")[0]
+		assert(pickup.get("item").id == reward_id)
+		player.global_position = pickup.global_position
+		if reward_id == &"heal":
+			player.collect_pickup(pickup)
+			assert(not pickup.is_queued_for_deletion())
+			player.take_damage(2)
+		else:
+			player.equipped_item = load("res://assets/items/shield.tres")
+		assert(player.nearest_pickup() == pickup)
+		player.collect_pickup(pickup)
+		await process_frame
+		var remaining := get_nodes_in_group("item_pickups")
+		if reward_id == &"heal":
+			assert(remaining.is_empty() and player.current_health > player.max_health - 2)
+		elif reward_id == &"spectral":
+			assert(player.equipped_item.id == &"spectral")
+			assert(remaining.size() == 1 and remaining[0].item.id == &"shield")
+		else:
+			assert(player.equipped_item.id == &"shield")
+			assert(remaining.is_empty() and player.attack_range() == 320.0)
+		var reward_position: Vector2 = player.global_position
+		player.global_position = approach
+		await physics_frame
+		player.global_position = reward_position
+		await physics_frame
+		await physics_frame
+		assert(floor.active_encounter == -1 and not gate.visible)
+		assert(get_nodes_in_group("item_pickups") == remaining)
+		floor.queue_free()
+		await process_frame
+	return true

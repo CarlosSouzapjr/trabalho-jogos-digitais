@@ -33,7 +33,7 @@ func run_tests() -> void:
 		var formats := {}
 		for room: Dictionary in layout.rooms:
 			formats[room.kind] = true
-			if room.kind != "start" and room.kind != "boss":
+			if room.kind not in ["start", "boss", "reward"]:
 				rooms_by_area[room.cells.size()] += 1
 			if room.kind == "l":
 				var corner: Vector2i = room.cells[0].min(room.cells[1]).min(room.cells[2])
@@ -66,8 +66,8 @@ func run_tests() -> void:
 			revealed[passage.b] = true
 		elif passage.b == 0:
 			revealed[passage.a] = true
-		assert(not player.test_move(Transform2D(0, center), Vector2(direction) * Generator.UNIT),
-			"Passagem deve aceitar o jogador de centro a centro")
+		var blocked := player.test_move(Transform2D(0, center), Vector2(direction) * Generator.UNIT)
+		assert(blocked == (passage.b == stage.layout.reward))
 		open_edges[Vector4i(cell.x, cell.y, direction.x, direction.y)] = true
 		cell += direction
 		open_edges[Vector4i(cell.x, cell.y, -direction.x, -direction.y)] = true
@@ -102,9 +102,10 @@ func run_tests() -> void:
 func check_layout(layout: Dictionary) -> void:
 	assert(not layout.is_empty())
 	var rooms: Array = layout.rooms
-	assert(rooms.size() >= 7 and rooms.size() <= 9)
+	assert(rooms.size() >= 8 and rooms.size() <= 10)
 	assert(rooms[0].kind == "start" and rooms[0].cells == [Vector2i.ZERO])
 	assert(rooms[layout.boss].kind == "boss" and rooms[layout.boss].cells.size() == 1)
+	assert(rooms[layout.reward].kind == "reward" and rooms[layout.reward].cells.size() == 1)
 	var kinds := {}
 	var cells := {}
 	for id in range(rooms.size()):
@@ -115,7 +116,7 @@ func check_layout(layout: Dictionary) -> void:
 			assert(not cells.has(cell), "Salas não podem ocupar a mesma célula")
 			cells[cell] = id
 	assert(cells == layout.occupied)
-	assert(kinds.start == 1 and kinds.boss == 1)
+	assert(kinds.start == 1 and kinds.boss == 1 and kinds.reward == 1)
 
 	var adjacency := {}
 	var open_edges := {}
@@ -134,6 +135,15 @@ func check_layout(layout: Dictionary) -> void:
 		adjacency[passage.b].append(passage.a)
 	assert(layout.passages.size() >= rooms.size() - 1)
 	assert(adjacency[layout.boss].size() == 1)
+	assert(adjacency[layout.reward].size() == 1)
+	var reward_neighbor: int = adjacency[layout.reward][0]
+	assert(rooms[reward_neighbor].kind not in ["start", "boss", "reward"])
+	var reward_cell: Vector2i = rooms[layout.reward].cells[0]
+	assert(layout.obstacles[reward_cell].is_empty())
+	var reward_contacts := 0
+	for direction in Generator.DIRECTIONS:
+		reward_contacts += int(cells.has(reward_cell + direction))
+	assert(reward_contacts == 1)
 	assert(layout.obstacles[Vector2i.ZERO].is_empty())
 	for cell: Vector2i in cells:
 		for direction: Vector2i in [Vector2i.RIGHT, Vector2i.DOWN]:

@@ -133,6 +133,8 @@ func _update_flight_height() -> void:
 
 
 func _add_overflyable_obstacle_exceptions() -> void:
+	for node in get_tree().get_nodes_in_group("overflyable_obstacles"):
+		_add_overflyable_obstacle(node)
 	var room := get_tree().current_scene
 	if room == null:
 		return
@@ -143,10 +145,14 @@ func _add_overflyable_obstacle_exceptions() -> void:
 		if not str(node.name).begins_with("Block"):
 			continue
 
-		var obstacle := node as PhysicsBody2D
-		if obstacle != null and not has_body_exception(self, obstacle):
-			Enemy.add_body_exception(self, obstacle)
-			overflyable_obstacle_exceptions.append(obstacle)
+		_add_overflyable_obstacle(node)
+
+
+func _add_overflyable_obstacle(node: Node) -> void:
+	var obstacle := node as PhysicsBody2D
+	if obstacle != null and not has_body_exception(self, obstacle):
+		Enemy.add_body_exception(self, obstacle)
+		overflyable_obstacle_exceptions.append(obstacle)
 
 
 func _sync_target_collision_exception() -> void:
@@ -256,6 +262,10 @@ func _sync_projectile_hitbox_exceptions() -> void:
 			added_exception = true
 		if added_exception and not hitbox_collision_exception_bodies.has(body):
 			hitbox_collision_exception_bodies.append(body)
+			if body != self:
+				var cleanup := _on_collision_body_exiting.bind(body)
+				if not body.tree_exiting.is_connected(cleanup):
+					body.tree_exiting.connect(cleanup, CONNECT_ONE_SHOT)
 
 	for body in hitbox_collision_exception_bodies.duplicate():
 		if is_instance_valid(body) and not bodies.has(body):
@@ -275,6 +285,14 @@ func _restore_projectile_hitbox_exception(body: PhysicsBody2D) -> void:
 		_remove_reference(hitbox_exceptions_added_to_body, body_id)
 
 	_remove_reference(hitbox_collision_exception_bodies, body_id)
+
+
+func _on_collision_body_exiting(body: PhysicsBody2D) -> void:
+	if body == target_exception_body:
+		_restore_target_collision_exception()
+	if body is Enemy:
+		_restore_ground_collision_exception(body)
+	_restore_projectile_hitbox_exception(body)
 
 
 func _sync_player_projectile_exceptions() -> void:

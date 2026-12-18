@@ -17,6 +17,7 @@ func _ready() -> void:
 	for enemy in get_tree().get_nodes_in_group("enemies"):
 		if enemy is PhysicsBody2D:
 			Enemy.add_body_exception(self, enemy)
+			enemy.tree_exiting.connect(_on_enemy_exiting.bind(enemy), CONNECT_ONE_SHOT)
 
 
 func _physics_process(delta: float) -> void:
@@ -39,3 +40,7 @@ func _physics_process(delta: float) -> void:
 		queue_free()
 	elif room_limit.leaving_room:
 		queue_free()
+
+
+func _on_enemy_exiting(enemy: PhysicsBody2D) -> void:
+	Enemy.remove_body_exception(self, enemy)

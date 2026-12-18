@@ -7,6 +7,7 @@ const DIRECTIONS: Array[Vector2i] = [Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEF
 const SHAPES := {
 	"start": [Vector2i.ZERO],
 	"boss": [Vector2i.ZERO],
+	"reward": [Vector2i.ZERO],
 	"standard": [Vector2i.ZERO],
 	"horizontal": [Vector2i.ZERO, Vector2i.RIGHT],
 	"vertical": [Vector2i.ZERO, Vector2i.DOWN],
@@ -78,7 +79,48 @@ static func assemble(kinds: Array[String], rng: RandomNumberGenerator, fallback:
 		for cell in option.cells:
 			occupied[cell] = index
 		passages.append({"a": option.parent, "b": index, "cell": option.cell, "direction": option.direction})
-	return {"rooms": rooms, "passages": passages, "occupied": occupied, "boss": spine_count + 1}
+	var reward := place_reward(rooms, occupied, passages, rng, fallback)
+	if reward == -1:
+		return {}
+	return {"rooms": rooms, "passages": passages, "occupied": occupied,
+		"boss": spine_count + 1, "reward": reward}
+
+
+static func place_reward(rooms: Array, occupied: Dictionary, passages: Array[Dictionary],
+		rng: RandomNumberGenerator, fallback: bool) -> int:
+	var options: Array[Dictionary] = []
+	for cell: Vector2i in occupied:
+		var parent: int = occupied[cell]
+		if rooms[parent].kind in ["start", "boss"]:
+			continue
+		for direction in DIRECTIONS:
+			if fallback and direction != Vector2i.UP:
+				continue
+			var target := cell + direction
+			if occupied.has(target):
+				continue
+			var contacts := 0
+			for side in DIRECTIONS:
+				contacts += int(occupied.has(target + side))
+			if contacts == 1:
+				options.append({"a": parent, "b": rooms.size(), "cell": cell, "direction": direction})
+	if options.is_empty():
+		return -1
+	var passage: Dictionary
+	if fallback:
+		# A ramificação superior sempre tem uma célula no ponto mais alto do andar.
+		passage = options[0]
+		for option in options:
+			if option.cell.y < passage.cell.y:
+				passage = option
+	else:
+		passage = options[rng.randi_range(0, options.size() - 1)]
+	var index := rooms.size()
+	var cell: Vector2i = passage.cell + passage.direction
+	rooms.append({"kind": "reward", "cells": [cell]})
+	occupied[cell] = index
+	passages.append(passage)
+	return index
 
 
 static func placements(rooms: Array, occupied: Dictionary, parents: Array[int], shape: Array,
@@ -129,7 +171,7 @@ static func add_obstacles_and_passages(layout: Dictionary, rng: RandomNumberGene
 		var room: int = layout.occupied[cell]
 		var kind: String = layout.rooms[room].kind
 		obstacles[cell] = []
-		if kind != "start" and (kind != "boss" or rng.randf() < 0.5):
+		if kind not in ["start", "reward"] and (kind != "boss" or rng.randf() < 0.5):
 			var offset := Vector2(192, 152) if rng.randf() < 0.5 else UNIT - Vector2(312, 232)
 			obstacles[cell].append(Rect2(offset, Vector2(120, 80)))
 		for direction: Vector2i in [Vector2i.RIGHT, Vector2i.DOWN]:

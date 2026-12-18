@@ -1,6 +1,20 @@
 extends "res://scripts/test_room.gd"
 
 const Generator := preload("res://scripts/floor_generator.gd")
+const Encounters := preload("res://scripts/floor_encounters.gd")
+const NavigationRegion := preload("res://scripts/enemies/enemy_navigation_region.gd")
+const ItemPickup := preload("res://scripts/item_pickup.gd")
+const REWARD_ITEMS: Array[Resource] = [
+	preload("res://assets/items/spectral.tres"),
+	preload("res://assets/items/charged.tres"),
+	preload("res://assets/items/shield.tres"),
+	preload("res://assets/items/dash.tres"),
+	preload("res://assets/items/heal.tres"),
+	preload("res://assets/items/max_health.tres"),
+	preload("res://assets/items/damage_up.tres"),
+	preload("res://assets/items/fire_rate_up.tres"),
+	preload("res://assets/items/range_up.tres"),
+]
 const UNIT := Generator.UNIT
 const WALL := Generator.WALL
 const OPENING := Generator.OPENING
@@ -12,6 +26,7 @@ const TITLES := {
 	"large": "SALA GRANDE",
 	"l": "SALA EM L",
 	"boss": "SALA DO BOSS",
+	"reward": "SALA DE RECOMPENSA",
 }
 
 @export var floor_seed: int = 0
@@ -19,6 +34,13 @@ const TITLES := {
 var layout: Dictionary
 var room_nodes: Array[Node2D] = []
 var camera_regions: Array[Rect2] = []
+var encounter_spawns: Dictionary
+var room_doors: Array[Array] = []
+var pending_navigation: Dictionary = {}
+var active_encounter := -1
+var enemies_remaining := 0
+var encounter_contents: Node2D
+var cleared_rooms: Dictionary = {}
 
 
 func _ready() -> void:
@@ -26,10 +48,17 @@ func _ready() -> void:
 		floor_seed = randi()
 	layout = Generator.generate(floor_seed)
 	build_floor()
+	add_reward()
 	player.position = UNIT / 2.0
 	super._ready()
 	$Instructions/Minimap.build_map()
 	$Instructions/Minimap.update_discovery()
+
+
+func _physics_process(delta: float) -> void:
+	super._physics_process(delta)
+	if active_encounter == -1:
+		try_start_encounter()
 
 
 func build_floor() -> void:
@@ -58,6 +87,7 @@ func build_floor() -> void:
 		room.set_meta("map_cells", local_cells)
 		rooms.add_child(room)
 		room_nodes.append(room)
+		room_doors.append([])
 
 	for passage: Dictionary in layout.passages:
 		var source := room_nodes[passage.a]
@@ -68,6 +98,123 @@ func build_floor() -> void:
 		offsets.append(edge - source.position / UNIT)
 		passages[String(target.name)] = offsets
 		source.set_meta("map_passages", passages)
+		var normal := Vector2(passage.direction)
+		var size := normal.abs() * (WALL * 2.0) + normal.orthogonal().abs() * OPENING
+		var center := rooms.to_global(edge * UNIT)
+		var door := add_solid(self, Rect2(to_local(center) - size / 2.0, size), Color(0.56, 0.31, 0.22))
+		door.set_meta("size", size)
+		set_door_closed(door, passage.b == layout.reward)
+		room_doors[passage.a].append(door)
+		room_doors[passage.b].append(door)
+
+	encounter_spawns = Encounters.generate(layout, floor_seed, open_edges)
+	for id: int in encounter_spawns:
+		for spawn: Dictionary in encounter_spawns[id]:
+			if spawn.kind == Encounters.CHASER:
+				prepare_navigation(id)
+				break
+
+
+func add_reward() -> void:
+	var reward := ItemPickup.new()
+	reward.item = reward_for_seed(floor_seed)
+	reward.position = UNIT / 2.0
+	room_nodes[layout.reward].add_child(reward)
+
+
+static func reward_for_seed(seed_value: int) -> Resource:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_value ^ 0x17E6A2D
+	return REWARD_ITEMS[rng.randi_range(0, REWARD_ITEMS.size() - 1)]
+
+
+func prepare_navigation(id: int) -> void:
+	var room := room_nodes[id]
+	var cells: Array = room.get_meta("map_cells")
+	var perimeter := {}
+	# Arestas no sentido horário, descartando as junções internas.
+	for cell: Vector2i in cells:
+		if not cells.has(cell + Vector2i.UP):
+			perimeter[cell] = cell + Vector2i.RIGHT
+		if not cells.has(cell + Vector2i.RIGHT):
+			perimeter[cell + Vector2i.RIGHT] = cell + Vector2i.ONE
+		if not cells.has(cell + Vector2i.DOWN):
+			perimeter[cell + Vector2i.ONE] = cell + Vector2i.DOWN
+		if not cells.has(cell + Vector2i.LEFT):
+			perimeter[cell + Vector2i.DOWN] = cell
+	var bounds := Polygon2D.new()
+	bounds.name = "NavigationBounds"
+	var outline := PackedVector2Array()
+	var vertex: Vector2i = perimeter.keys()[0]
+	for i in range(perimeter.size()):
+		outline.append(Vector2(vertex) * UNIT)
+		vertex = perimeter[vertex]
+	bounds.polygon = outline
+	bounds.hide()
+	room.add_child(bounds)
+	var region := NavigationRegion.new()
+	region.navigation_bounds_path = NodePath("../NavigationBounds")
+	pending_navigation[id] = true
+	region.navigation_baked.connect(func() -> void: pending_navigation.erase(id), CONNECT_ONE_SHOT)
+	room.add_child(region)
+
+
+func try_start_encounter() -> void:
+	var position_in_floor := rooms.to_local(player.global_position)
+	var cell := Vector2i((position_in_floor / UNIT).floor())
+	var id: int = layout.occupied.get(cell, -1)
+	if not encounter_spawns.has(id) or cleared_rooms.has(id) or pending_navigation.has(id):
+		return
+	if player.get("current_health") <= 0:
+		return
+	var player_shape: CircleShape2D = player.get_node("CollisionShape2D").shape
+	for door: StaticBody2D in room_doors[id]:
+		var size: Vector2 = door.get_meta("size")
+		var clearance := Rect2(door.global_position - size / 2.0, size).grow(player_shape.radius + 2.0)
+		if clearance.has_point(player.global_position):
+			return
+	var spawns: Array = encounter_spawns[id]
+	if spawns.is_empty():
+		clear_room(id)
+		return
+	active_encounter = id
+	enemies_remaining = spawns.size()
+	for door: StaticBody2D in room_doors[id]:
+		set_door_closed(door, true)
+	encounter_contents = Node2D.new()
+	var room := room_nodes[id]
+	room.add_child(encounter_contents)
+	for spawn: Dictionary in spawns:
+		var enemy := Encounters.ENEMIES[spawn.kind].instantiate() as Enemy
+		enemy.position = spawn.position - room.position
+		enemy.set("target", player)
+		enemy.died.connect(on_encounter_enemy_died, CONNECT_ONE_SHOT)
+		encounter_contents.add_child(enemy)
+
+
+func on_encounter_enemy_died(_enemy: Enemy) -> void:
+	enemies_remaining -= 1
+	if enemies_remaining == 0:
+		finish_encounter.call_deferred()
+
+
+func finish_encounter() -> void:
+	clear_room(active_encounter)
+	encounter_contents.queue_free()
+	encounter_contents = null
+	active_encounter = -1
+
+
+func clear_room(id: int) -> void:
+	for door: StaticBody2D in room_doors[id]:
+		set_door_closed(door, false)
+	cleared_rooms[id] = true
+
+
+func set_door_closed(door: StaticBody2D, closed: bool) -> void:
+	door.visible = closed
+	var shape: CollisionShape2D = door.get_child(0)
+	shape.disabled = not closed
 
 
 func build_cell(room: Node2D, cell: Vector2i, origin: Vector2i, kind: String,
@@ -78,6 +225,8 @@ func build_cell(room: Node2D, cell: Vector2i, origin: Vector2i, kind: String,
 		floor_color = Color(0.12, 0.19, 0.21)
 	elif kind == "boss":
 		floor_color = Color(0.24, 0.13, 0.17)
+	elif kind == "reward":
+		floor_color = Color(0.23, 0.19, 0.10)
 	add_rectangle(room, Rect2(corner, UNIT), floor_color)
 	var grid_color := floor_color.lightened(0.07)
 	for x in range(0, int(UNIT.x), 160):
@@ -92,7 +241,8 @@ func build_cell(room: Node2D, cell: Vector2i, origin: Vector2i, kind: String,
 		build_wall(room, corner, direction, opening)
 
 	for obstacle: Rect2 in layout.obstacles[cell]:
-		add_solid(room, Rect2(corner + obstacle.position, obstacle.size), Color(0.32, 0.37, 0.44), 4)
+		var body := add_solid(room, Rect2(corner + obstacle.position, obstacle.size), Color(0.32, 0.37, 0.44), 4)
+		body.add_to_group("overflyable_obstacles")
 
 
 func build_wall(room: Node2D, corner: Vector2, direction: Vector2i, opening: bool) -> void:
@@ -121,7 +271,7 @@ func add_rectangle(parent: Node2D, rect: Rect2, color: Color) -> void:
 	parent.add_child(polygon)
 
 
-func add_solid(parent: Node2D, rect: Rect2, color: Color, layer: int = 1) -> void:
+func add_solid(parent: Node2D, rect: Rect2, color: Color, layer: int = 1) -> StaticBody2D:
 	var body := StaticBody2D.new()
 	body.collision_layer = layer
 	body.position = rect.get_center()
@@ -132,6 +282,7 @@ func add_solid(parent: Node2D, rect: Rect2, color: Color, layer: int = 1) -> voi
 	body.add_child(collision)
 	add_rectangle(body, Rect2(-rect.size / 2.0, rect.size), color)
 	parent.add_child(body)
+	return body
 
 
 func update_active_room() -> void:
