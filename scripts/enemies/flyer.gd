@@ -98,7 +98,7 @@ func _exit_tree() -> void:
 
 	for obstacle in overflyable_obstacle_exceptions:
 		if is_instance_valid(obstacle):
-			remove_collision_exception_with(obstacle)
+			Enemy.remove_body_exception(self, obstacle)
 	overflyable_obstacle_exceptions.clear()
 
 
@@ -144,8 +144,8 @@ func _add_overflyable_obstacle_exceptions() -> void:
 			continue
 
 		var obstacle := node as PhysicsBody2D
-		if obstacle != null and not get_collision_exceptions().has(obstacle):
-			add_collision_exception_with(obstacle)
+		if obstacle != null and not has_body_exception(self, obstacle):
+			Enemy.add_body_exception(self, obstacle)
 			overflyable_obstacle_exceptions.append(obstacle)
 
 
@@ -165,20 +165,20 @@ func _sync_target_collision_exception() -> void:
 	if not is_instance_valid(target_exception_body):
 		return
 
-	if not get_collision_exceptions().has(target_exception_body):
-		add_collision_exception_with(target_exception_body)
+	if not has_body_exception(self, target_exception_body):
+		Enemy.add_body_exception(self, target_exception_body)
 		target_exception_added_to_flyer = true
-	if not target_exception_body.get_collision_exceptions().has(self):
-		target_exception_body.add_collision_exception_with(self)
+	if not has_body_exception(target_exception_body, self):
+		Enemy.add_body_exception(target_exception_body, self)
 		target_exception_added_to_body = true
 
 
 func _restore_target_collision_exception() -> void:
 	if is_instance_valid(target_exception_body):
 		if target_exception_added_to_flyer:
-			remove_collision_exception_with(target_exception_body)
+			Enemy.remove_body_exception(self, target_exception_body)
 		if target_exception_added_to_body:
-			target_exception_body.remove_collision_exception_with(self)
+			Enemy.remove_body_exception(target_exception_body, self)
 
 	target_exception_body = null
 	target_exception_added_to_flyer = false
@@ -196,12 +196,12 @@ func _sync_ground_enemy_exceptions() -> void:
 
 		current_ground_enemies.append(enemy)
 		var added_exception := false
-		if not get_collision_exceptions().has(enemy):
-			add_collision_exception_with(enemy)
+		if not has_body_exception(self, enemy):
+			Enemy.add_body_exception(self, enemy)
 			ground_exceptions_added_to_flyer.append(enemy)
 			added_exception = true
-		if not enemy.get_collision_exceptions().has(self):
-			enemy.add_collision_exception_with(self)
+		if not has_body_exception(enemy, self):
+			Enemy.add_body_exception(enemy, self)
 			ground_exceptions_added_to_enemy.append(enemy)
 			added_exception = true
 		if added_exception and not ground_collision_exception_enemies.has(enemy):
@@ -216,12 +216,12 @@ func _restore_ground_collision_exception(enemy: Enemy) -> void:
 	var enemy_id := enemy.get_instance_id()
 	if ground_exceptions_added_to_flyer.has(enemy):
 		if is_instance_valid(enemy):
-			remove_collision_exception_with(enemy)
+			Enemy.remove_body_exception(self, enemy)
 		_remove_reference(ground_exceptions_added_to_flyer, enemy_id)
 
 	if ground_exceptions_added_to_enemy.has(enemy):
 		if is_instance_valid(enemy):
-			enemy.remove_collision_exception_with(self)
+			Enemy.remove_body_exception(enemy, self)
 		_remove_reference(ground_exceptions_added_to_enemy, enemy_id)
 
 	_remove_reference(ground_collision_exception_enemies, enemy_id)
@@ -246,12 +246,12 @@ func _sync_projectile_hitbox_exceptions() -> void:
 
 	for body in bodies:
 		var added_exception := false
-		if not projectile_hitbox.get_collision_exceptions().has(body):
-			projectile_hitbox.add_collision_exception_with(body)
+		if not has_body_exception(projectile_hitbox, body):
+			Enemy.add_body_exception(projectile_hitbox, body)
 			hitbox_exceptions_added_to_hitbox.append(body)
 			added_exception = true
-		if not body.get_collision_exceptions().has(projectile_hitbox):
-			body.add_collision_exception_with(projectile_hitbox)
+		if not has_body_exception(body, projectile_hitbox):
+			Enemy.add_body_exception(body, projectile_hitbox)
 			hitbox_exceptions_added_to_body.append(body)
 			added_exception = true
 		if added_exception and not hitbox_collision_exception_bodies.has(body):
@@ -266,12 +266,12 @@ func _restore_projectile_hitbox_exception(body: PhysicsBody2D) -> void:
 	var body_id := body.get_instance_id()
 	if hitbox_exceptions_added_to_hitbox.has(body):
 		if is_instance_valid(projectile_hitbox) and is_instance_valid(body):
-			projectile_hitbox.remove_collision_exception_with(body)
+			Enemy.remove_body_exception(projectile_hitbox, body)
 		_remove_reference(hitbox_exceptions_added_to_hitbox, body_id)
 
 	if hitbox_exceptions_added_to_body.has(body):
 		if is_instance_valid(body) and is_instance_valid(projectile_hitbox):
-			body.remove_collision_exception_with(projectile_hitbox)
+			Enemy.remove_body_exception(body, projectile_hitbox)
 		_remove_reference(hitbox_exceptions_added_to_body, body_id)
 
 	_remove_reference(hitbox_collision_exception_bodies, body_id)
@@ -299,18 +299,18 @@ func _add_player_projectile_exception(projectile_node: Node) -> void:
 	var projectile := projectile_node as PhysicsBody2D
 	if projectile == null or projectile == self or projectile == projectile_hitbox:
 		return
-	if projectile.get_collision_exceptions().has(self):
+	if has_body_exception(projectile, self):
 		return
 
 	# Player projectiles sweep physics bodies, so skip the ground body and hit the elevated body instead.
-	projectile.add_collision_exception_with(self)
+	Enemy.add_body_exception(projectile, self)
 	player_projectile_exceptions.append(projectile)
 
 
 func _restore_player_projectile_exception(projectile: PhysicsBody2D) -> void:
 	var projectile_id := projectile.get_instance_id()
 	if is_instance_valid(projectile):
-		projectile.remove_collision_exception_with(self)
+		Enemy.remove_body_exception(projectile, self)
 	_remove_reference(player_projectile_exceptions, projectile_id)
 
 
@@ -334,17 +334,17 @@ func _add_enemy_projectile_hitbox_exception(projectile_node: Node) -> void:
 	if not is_instance_valid(projectile_node) or not is_instance_valid(projectile_hitbox):
 		return
 	var projectile := projectile_node as PhysicsBody2D
-	if projectile == null or projectile.get_collision_exceptions().has(projectile_hitbox):
+	if projectile == null or has_body_exception(projectile, projectile_hitbox):
 		return
 
-	projectile.add_collision_exception_with(projectile_hitbox)
+	Enemy.add_body_exception(projectile, projectile_hitbox)
 	enemy_projectile_exceptions.append(projectile)
 
 
 func _restore_enemy_projectile_exception(projectile: PhysicsBody2D) -> void:
 	var projectile_id := projectile.get_instance_id()
 	if is_instance_valid(projectile) and is_instance_valid(projectile_hitbox):
-		projectile.remove_collision_exception_with(projectile_hitbox)
+		Enemy.remove_body_exception(projectile, projectile_hitbox)
 	_remove_reference(enemy_projectile_exceptions, projectile_id)
 
 

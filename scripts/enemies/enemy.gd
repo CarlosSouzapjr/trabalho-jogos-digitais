@@ -3,6 +3,8 @@ class_name Enemy
 
 signal died(enemy: Enemy)
 
+const CONTACT_SCRIPT := preload("res://scripts/enemies/contact_damage.gd")
+
 @export var max_health: int = 3
 @export var speed: float = 100.0
 @export var contact_damage: int = 1
@@ -17,6 +19,26 @@ var _knockback_active: bool = false
 
 func _ready() -> void:
 	current_health = max_health
+	var sensor := get_node_or_null("ContactSensor") as Area2D
+	if sensor == null:
+		sensor = Area2D.new()
+		sensor.name = "ContactSensor"
+		var body_shape := get_node("CollisionShape2D") as CollisionShape2D
+		var contact_shape := CollisionShape2D.new()
+		contact_shape.shape = body_shape.shape.duplicate()
+		contact_shape.position = body_shape.position
+		if contact_shape.shape is CircleShape2D:
+			contact_shape.shape.radius += 1.0
+		sensor.add_child(contact_shape)
+		add_child(sensor)
+	sensor.collision_layer = 0
+	sensor.collision_mask = 1
+	sensor.set_script(CONTACT_SCRIPT)
+	sensor.set_physics_process(true)
+
+
+func can_deal_contact_damage() -> bool:
+	return not is_queued_for_deletion() and current_health > 0.0
 
 
 func take_damage(amount: float) -> void:
@@ -27,6 +49,37 @@ func take_damage(amount: float) -> void:
 	if current_health <= 0:
 		die()
 	
+
+static func has_body_exception(body: PhysicsBody2D, other: PhysicsBody2D) -> bool:
+	if not is_instance_valid(body) or not is_instance_valid(other):
+		return false
+	# Consultar get_collision_exceptions() converte toda a lista em Nodes,
+	# inclusive referências físicas de corpos já destruídos naquele frame.
+	# Registramos IDs, sem manter referências aos objetos removidos.
+	var ids: Dictionary = body.get_meta("managed_collision_exceptions", {})
+	for id in ids.keys():
+		if not is_instance_id_valid(id):
+			ids.erase(id)
+	return ids.has(other.get_instance_id())
+
+
+static func add_body_exception(body: PhysicsBody2D, other: PhysicsBody2D) -> void:
+	if not is_instance_valid(body) or not is_instance_valid(other):
+		return
+	var ids: Dictionary = body.get_meta("managed_collision_exceptions", {})
+	if not ids.has(other.get_instance_id()):
+		body.add_collision_exception_with(other)
+		ids[other.get_instance_id()] = true
+		body.set_meta("managed_collision_exceptions", ids)
+
+
+static func remove_body_exception(body: PhysicsBody2D, other: PhysicsBody2D) -> void:
+	if not is_instance_valid(body) or not is_instance_valid(other):
+		return
+	body.remove_collision_exception_with(other)
+	var ids: Dictionary = body.get_meta("managed_collision_exceptions", {})
+	ids.erase(other.get_instance_id())
+
 
 func apply_knockback(direction: Vector2, source: Node2D = null) -> void:
 	var source_enemy := source as Enemy

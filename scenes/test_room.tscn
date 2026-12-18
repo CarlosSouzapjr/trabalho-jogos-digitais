@@ -17,6 +17,9 @@
 [ext_resource type="Resource" path="res://assets/items/max_health.tres" id="15"]
 [ext_resource type="Resource" path="res://assets/items/damage_up.tres" id="16"]
 [ext_resource type="Resource" path="res://assets/items/fire_rate_up.tres" id="17"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/large_room_encounter.tscn" id="18"]
+
+[ext_resource type="Resource" path="res://assets/items/range_up.tres" id="19"]
 
 [sub_resource type="RectangleShape2D" id="Shape_0"]
 size = Vector2(960, 24)
@@ -777,21 +780,28 @@ script = ExtResource("6")
 item = ExtResource("13")
 
 [node name="Consumable_heal" type="Node2D" parent="." unique_id=1536253631]
-position = Vector2(210, 112)
+position = Vector2(150, 112)
 script = ExtResource("6")
 item = ExtResource("14")
 
 [node name="Consumable_max_health" type="Node2D" parent="." unique_id=493534869]
-position = Vector2(390, 112)
+position = Vector2(315, 112)
 script = ExtResource("6")
 item = ExtResource("15")
 
 [node name="Consumable_damage_up" type="Node2D" parent="." unique_id=975067690]
-position = Vector2(570, 112)
+position = Vector2(480, 112)
 script = ExtResource("6")
 item = ExtResource("16")
 
 [node name="Consumable_fire_rate_up" type="Node2D" parent="." unique_id=1353634053]
-position = Vector2(750, 112)
+position = Vector2(645, 112)
 script = ExtResource("6")
 item = ExtResource("17")
+
+[node name="LargeRoomEncounter" parent="." unique_id=1628892554 instance=ExtResource("18")]
+
+[node name="Consumable_range_up" type="Node2D" parent="."]
+position = Vector2(810, 112)
+script = ExtResource("6")
+item = ExtResource("19")

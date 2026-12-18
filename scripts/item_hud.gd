@@ -18,7 +18,7 @@ func _process(_delta: float) -> void:
 			lines.append("Dash pronto — mire para avançar" if remaining <= 0 else "Dash: recarregando %.1f s" % remaining)
 		else:
 			lines.append(player.equipped_item.description)
-	lines.append("Dano base global: %.1f | Velocidade de ataque: %.0f%%" % [player.attack_damage(), player.attack_speed() * 100.0])
+	lines.append("Dano: %.1f | Ataque: %.0f%% | Alcance: %.1f tiles" % [player.attack_damage(), player.attack_speed() * 100.0, player.attack_range() / player.TILE_SIZE])
 	var pickup: Node2D = player.nearest_pickup()
 	if pickup != null:
 		var menu := get_node("../../PauseMenu")

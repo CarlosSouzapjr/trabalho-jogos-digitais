@@ -29,5 +29,11 @@ func run_tests() -> void:
 	player.heal(1)
 	assert(player.current_health == 1 and hud.current_health == 1)
 	await process_frame
+	# Deixa a montagem assíncrona da navegação terminar antes de destruir a cena.
+	for i in range(4):
+		await physics_frame
+	stage.queue_free()
+	await physics_frame
+	await physics_frame
 	print("PASS: três corações iniciais, meios corações, dano, cura, limites e atualização do HUD.")
 	quit()

@@ -1,0 +1,13 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/item_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"range_up"
+title = "Alcance aumentado"
+description = "+0,5 tile de alcance para todos os tiros, permanente nesta partida."
+kind = 1
+effect = "range_upgrade"
+color = Color(0.5, 0.75, 1, 1)
+range_bonus_tiles = 0.5

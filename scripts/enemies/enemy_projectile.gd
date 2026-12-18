@@ -7,6 +7,7 @@ class_name EnemyProjectile
 
 var direction: Vector2 = Vector2.ZERO
 var remaining_lifetime: float
+var room_limit := preload("res://scripts/projectile_room_limit.gd").new()
 
 
 func _ready() -> void:
@@ -15,7 +16,7 @@ func _ready() -> void:
 
 	for enemy in get_tree().get_nodes_in_group("enemies"):
 		if enemy is PhysicsBody2D:
-			add_collision_exception_with(enemy)
+			Enemy.add_body_exception(self, enemy)
 
 
 func _physics_process(delta: float) -> void:
@@ -27,9 +28,14 @@ func _physics_process(delta: float) -> void:
 	if direction.is_zero_approx():
 		return
 
-	var collision := move_and_collide(direction * speed * delta)
+	if not room_limit.initialized:
+		room_limit.bind_projectile(self)
+	var motion: Vector2 = room_limit.limit_motion(global_position, direction * speed * delta)
+	var collision := move_and_collide(motion)
 	if collision:
 		var body := collision.get_collider()
-		if body.is_in_group("player") and body.has_method("take_damage"):
-			body.take_damage(damage)
+		if body.is_in_group("player") and body.has_method("receive_enemy_hit") and room_limit.contains(body.global_position):
+			body.receive_enemy_hit(damage)
+		queue_free()
+	elif room_limit.leaving_room:
 		queue_free()

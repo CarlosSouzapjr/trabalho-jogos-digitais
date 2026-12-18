@@ -30,7 +30,7 @@ func run_tests() -> void:
 	stage.get_node("DamageZone").set_physics_process(false)
 	await physics_frame
 	assert(player.equipped_item == null)
-	assert(get_nodes_in_group("item_pickups").size() == 8)
+	assert(get_nodes_in_group("item_pickups").size() == 9)
 	player.global_position = stage.get_node("SpectralItem").global_position + Vector2(0, -40)
 	assert(player.nearest_pickup() == stage.get_node("SpectralItem"))
 	Input.action_press("interact")
@@ -41,14 +41,14 @@ func run_tests() -> void:
 	Input.action_release("interact")
 	await process_frame
 	assert(player.has_item_effect("spectral"))
-	assert(get_nodes_in_group("item_pickups").size() == 7)
+	assert(get_nodes_in_group("item_pickups").size() == 8)
 	var pickup_position: Vector2 = stage.get_node("ChargedItem").global_position
 	player.collect_pickup(stage.get_node("ChargedItem"))
 	await process_frame
 	assert(player.has_item_effect("charged"))
 	assert(dropped_item(&"spectral") != null)
 	assert(dropped_item(&"spectral").global_position == pickup_position)
-	assert(get_nodes_in_group("item_pickups").size() == 7)
+	assert(get_nodes_in_group("item_pickups").size() == 8)
 	# Segurar carrega, soltar dispara na última direção; carga completa multiplica dano e forma.
 	player.position = Vector2(800,360)
 	Input.action_press("aim_up")

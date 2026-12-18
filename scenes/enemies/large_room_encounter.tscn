@@ -1,0 +1,36 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/test_enemy_encounter.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/enemies/enemy_navigation_region.gd" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/chaser.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/shooter.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/charger.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/flyer.tscn" id="6"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/hopper.tscn" id="7"]
+
+[node name="LargeRoomEncounter" type="Node2D"]
+script = ExtResource("1")
+
+[node name="Navigation" type="NavigationRegion2D" parent="."]
+script = ExtResource("2")
+navigation_bounds_path = NodePath("../../Rooms/Large/Floor")
+geometry_root_path = NodePath("../../Rooms/Large")
+
+[node name="Enemies" type="Node2D" parent="."]
+process_mode = 4
+
+[node name="Chaser" parent="Enemies" instance=ExtResource("3")]
+position = Vector2(360, 300)
+
+[node name="Shooter" parent="Enemies" instance=ExtResource("4")]
+position = Vector2(1500, 320)
+projectile_lifetime = 2.0
+
+[node name="Charger" parent="Enemies" instance=ExtResource("5")]
+position = Vector2(960, 640)
+
+[node name="Flyer" parent="Enemies" instance=ExtResource("6")]
+position = Vector2(400, 980)
+
+[node name="Hopper" parent="Enemies" instance=ExtResource("7")]
+position = Vector2(1500, 1000)

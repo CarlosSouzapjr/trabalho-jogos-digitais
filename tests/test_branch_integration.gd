@@ -18,7 +18,7 @@ func run_tests() -> void:
 	await physics_frame
 	assert(floor.get_node("Instructions/Health").current_health == 6)
 	assert(floor.has_node("Instructions/Equipment"))
-	assert(get_nodes_in_group("item_pickups").size() == 8)
+	assert(get_nodes_in_group("item_pickups").size() == 9)
 	floor.queue_free()
 	await process_frame
 	var stage = load("res://scenes/enemies/enemy_test_room.tscn").instantiate()
@@ -61,6 +61,7 @@ func run_tests() -> void:
 	player.position = Vector2(480,320)
 	player.collect_pickup(stage.get_node("ShieldItem"))
 	for i in range(2):
+		player.update_item_timers(0.8)
 		var shot = load("res://scenes/enemies/enemy_projectile.tscn").instantiate()
 		shot.direction = Vector2.UP
 		shot.position = Vector2(480,390)

@@ -19,6 +19,11 @@ func _draw() -> void:
 	draw_circle(Vector2.ZERO, 22, Color(0.04, 0.05, 0.07, 0.9))
 	draw_arc(Vector2.ZERO, 22, 0, TAU, 32, item.color, 2)
 	match item.effect:
+		"range_upgrade":
+			draw_line(Vector2(-15,0),Vector2(15,0),item.color,3)
+			for side in [-1,1]:
+				draw_line(Vector2(side*15,0),Vector2(side*7,-8),item.color,3)
+				draw_line(Vector2(side*15,0),Vector2(side*7,8),item.color,3)
 		"heal":
 			draw_rect(Rect2(-4,-13,8,26), item.color)
 			draw_rect(Rect2(-13,-4,26,8), item.color)

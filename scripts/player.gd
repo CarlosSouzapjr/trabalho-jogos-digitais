@@ -9,6 +9,10 @@ signal item_changed(item: Resource)
 ## Vida em meios corações: 6 unidades equivalem a 3 corações completos.
 @export_range(1, 40, 1) var max_health: int = 6
 @export var base_damage: float = 1.0
+@export var enemy_hit_grace_time: float = 0.75
+@export var base_range_tiles: float = 1.5
+
+const TILE_SIZE := 160.0
 
 const PROJECTILE_SCENE := preload("res://scenes/projectile.tscn")
 const PICKUP_SCRIPT := preload("res://scripts/item_pickup.gd")
@@ -30,6 +34,8 @@ var dash_hits: Dictionary = {}
 var dash_original_mask: int = 7
 var global_damage_bonus: float = 0.0
 var weapon_speed_bonuses: Dictionary = {}
+var enemy_hit_grace_remaining: float = 0.0
+var range_bonus_tiles: float = 0.0
 
 @onready var aim_indicator: Node2D = $AimIndicator
 
@@ -56,6 +62,18 @@ func heal(amount: int = 1) -> void:
 	if amount <= 0:
 		return
 	set_health(current_health + amount)
+
+
+func receive_enemy_hit(amount: int, contact: bool = false) -> bool:
+	if amount <= 0 or current_health <= 0 or enemy_hit_grace_remaining > 0.0:
+		return false
+	if contact and dash_remaining > 0.0:
+		return false
+	# O bloqueio do escudo também conta como um hit, impedindo dano de contato
+	# no frame seguinte enquanto o jogador ainda se afasta do inimigo.
+	take_damage(amount)
+	enemy_hit_grace_remaining = enemy_hit_grace_time
+	return true
 
 
 func set_health(value: int) -> void:
@@ -115,6 +133,7 @@ func shoot(damage_multiplier: float = 1.0, size_multiplier: float = 1.0) -> void
 	projectile.damage = attack_damage(damage_multiplier)
 	projectile.radius = 6.0 * size_multiplier
 	projectile.spectral = has_item_effect("spectral")
+	projectile.max_distance = attack_range()
 	projectile.add_collision_exception_with(self)
 	get_parent().add_child(projectile)
 	projectile.global_position = global_position
@@ -135,6 +154,10 @@ func attack_damage(multiplier: float = 1.0) -> float:
 
 func attack_speed() -> float:
 	return maxf(0.1, 1.0 + weapon_speed_bonuses.get(weapon_key(), 0.0))
+
+
+func attack_range() -> float:
+	return maxf(0.0, base_range_tiles + range_bonus_tiles) * TILE_SIZE
 
 
 func charge_duration() -> float:
@@ -192,6 +215,8 @@ func advance_dash(delta: float) -> void:
 
 
 func update_item_timers(delta: float) -> void:
+	enemy_hit_grace_remaining = maxf(0.0, enemy_hit_grace_remaining - delta)
+	$Sprite2D.modulate.a = 0.45 if enemy_hit_grace_remaining > 0.0 and fmod(enemy_hit_grace_remaining, 0.15) > 0.075 else 1.0
 	# O tempo continua contando mesmo com o escudo no chão; trocar não restaura a carga.
 	for id in shield_cooldowns:
 		shield_cooldowns[id] = maxf(0.0, shield_cooldowns[id] - delta)
@@ -262,6 +287,8 @@ func consume_item(item: Resource) -> bool:
 			health_changed.emit(current_health, max_health)
 		"damage_upgrade":
 			global_damage_bonus += item.damage_bonus
+		"range_upgrade":
+			range_bonus_tiles += item.range_bonus_tiles
 		"fire_rate_upgrade":
 			var key := weapon_key()
 			var old_speed := attack_speed()

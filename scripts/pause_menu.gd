@@ -56,10 +56,10 @@ func _input(event: InputEvent) -> void:
 			finish_capture(key)
 		elif capture_family == "controller":
 			if event is InputEventJoypadButton and event.pressed:
-				var button := InputEventJoypadButton.new()
-				button.device = -1
-				button.button_index = event.button_index
-				finish_capture(button)
+				var button_event := InputEventJoypadButton.new()
+				button_event.device = -1
+				button_event.button_index = event.button_index
+				finish_capture(button_event)
 			elif event is InputEventJoypadMotion and capture_neutral and absf(event.axis_value) >= 0.65:
 				var motion := InputEventJoypadMotion.new()
 				motion.device = -1

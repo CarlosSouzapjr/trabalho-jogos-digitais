@@ -7,7 +7,7 @@ enum Kind { EQUIPPABLE, CONSUMABLE }
 @export var title: String
 @export_multiline var description: String
 @export var kind: Kind = Kind.EQUIPPABLE
-@export_enum("spectral", "charged", "shield", "stat_boost", "dash", "heal", "max_health", "damage_upgrade", "fire_rate_upgrade") var effect: String = "spectral"
+@export_enum("spectral", "charged", "shield", "stat_boost", "dash", "heal", "max_health", "damage_upgrade", "fire_rate_upgrade", "range_upgrade") var effect: String = "spectral"
 @export var color: Color = Color.WHITE
 @export var charge_time: float = 1.0
 @export var charged_damage_multiplier: float = 2.5
@@ -23,3 +23,4 @@ enum Kind { EQUIPPABLE, CONSUMABLE }
 @export var damage_bonus: float = 0.0
 @export var health_units: int = 2
 @export var attack_speed_bonus: float = 0.2
+@export var range_bonus_tiles: float = 0.0

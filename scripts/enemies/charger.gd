@@ -120,12 +120,12 @@ func _ignore_enemy_collisions() -> void:
 			continue
 
 		var added_exception := false
-		if not get_collision_exceptions().has(enemy):
-			add_collision_exception_with(enemy)
+		if not has_body_exception(self, enemy):
+			Enemy.add_body_exception(self, enemy)
 			dash_exceptions_added_to_charger.append(enemy)
 			added_exception = true
-		if not enemy.get_collision_exceptions().has(self):
-			enemy.add_collision_exception_with(self)
+		if not has_body_exception(enemy, self):
+			Enemy.add_body_exception(enemy, self)
 			dash_exceptions_added_to_enemies.append(enemy)
 			added_exception = true
 		if added_exception and not dash_collision_exception_enemies.has(enemy):
@@ -195,12 +195,12 @@ func _update_separation_exceptions(delta: float) -> void:
 func _restore_enemy_collision_pair(enemy: Enemy) -> void:
 	if dash_exceptions_added_to_charger.has(enemy):
 		if is_instance_valid(enemy):
-			remove_collision_exception_with(enemy)
+			Enemy.remove_body_exception(self, enemy)
 		dash_exceptions_added_to_charger.erase(enemy)
 
 	if dash_exceptions_added_to_enemies.has(enemy):
 		if is_instance_valid(enemy):
-			enemy.remove_collision_exception_with(self)
+			Enemy.remove_body_exception(enemy, self)
 		dash_exceptions_added_to_enemies.erase(enemy)
 
 	dash_collision_exception_enemies.erase(enemy)

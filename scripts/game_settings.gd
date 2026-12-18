@@ -154,7 +154,7 @@ func apply_display() -> void:
 	else:
 		var screen := DisplayServer.window_get_current_screen()
 		var usable := DisplayServer.screen_get_usable_rect(screen)
-		DisplayServer.window_set_position(usable.position + (usable.size - resolution) / 2)
+		DisplayServer.window_set_position(usable.position + Vector2i(Vector2(usable.size - resolution) / 2.0))
 
 
 func save_preferences() -> void:
