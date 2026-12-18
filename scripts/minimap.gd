@@ -1,0 +1,121 @@
+extends Control
+## Cada bloco da grade representa uma sala de tamanho padrão.
+
+const ROOM_UNIT := Vector2(960, 640)
+const MAP_AREA := Rect2(10, 10, 196, 150)
+const ROOM_OUTLINE := Color(0.07, 0.08, 0.10, 0.95)
+const VISITED_ROOM := Color(0.42, 0.45, 0.49)
+
+var stage: Node2D
+var room_tiles: Dictionary = {}
+var discovered: Dictionary = {}
+var grid_bounds: Rect2
+var tile_size: float
+var map_origin: Vector2
+var current_room: Node2D
+var expanded: bool = false
+
+
+func _ready() -> void:
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	stage = get_parent().get_parent()
+	build_map()
+	update_discovery()
+
+
+func build_map() -> void:
+	var rooms := stage.get_node("Rooms")
+	for room: Node2D in rooms.get_children():
+		var room_size: Vector2 = room.get_meta("size")
+		var tile := Rect2(room.position / ROOM_UNIT, room_size / ROOM_UNIT)
+		grid_bounds = tile if room_tiles.is_empty() else grid_bounds.merge(tile)
+		room_tiles[room] = tile
+	update_map_layout()
+
+
+func _physics_process(_delta: float) -> void:
+	update_discovery()
+
+
+func update_discovery() -> void:
+	if current_room == stage.active_room:
+		return
+	current_room = stage.active_room
+	if room_tiles.has(current_room):
+		discovered[current_room] = true
+	queue_redraw()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("map") and not get_tree().paused:
+		set_expanded(not expanded)
+		get_viewport().set_input_as_handled()
+
+
+func set_expanded(value: bool) -> void:
+	expanded = value
+	if expanded:
+		set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		modulate.a = 0.5
+	else:
+		set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+		offset_left = -232.0
+		offset_top = 16.0
+		offset_right = -16.0
+		offset_bottom = 186.0
+		modulate.a = 1.0
+	update_map_layout()
+	queue_redraw()
+
+
+func update_map_layout() -> void:
+	if grid_bounds.has_area():
+		var area := Rect2(Vector2(48, 48), size - Vector2(96, 96)) if expanded else MAP_AREA
+		tile_size = maxf(0.0, minf(area.size.x / grid_bounds.size.x, area.size.y / grid_bounds.size.y))
+		map_origin = area.get_center() - grid_bounds.size * tile_size / 2.0
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_RESIZED and is_node_ready():
+		update_map_layout()
+		queue_redraw()
+
+
+func _draw() -> void:
+	if expanded:
+		draw_rect(Rect2(Vector2.ZERO, size), Color(0.04, 0.05, 0.07))
+		draw_string(ThemeDB.fallback_font, Vector2(16, 28), "Use o comando de mapa para fechar",
+			HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color.WHITE)
+	else:
+		var panel := Rect2(Vector2.ZERO, size)
+		draw_rect(panel, Color(0.04, 0.05, 0.07, 0.48))
+		draw_rect(panel.grow(-2.0), Color(0.08, 0.09, 0.11, 0.92), false, 4.0)
+	if tile_size <= 0.0:
+		return
+	var inset := minf(tile_size * 0.045, 4.0)
+	for room: Node2D in discovered:
+		var tile: Rect2 = room_tiles[room]
+		var position_on_map := map_origin + (tile.position - grid_bounds.position) * tile_size
+		var rect := Rect2(position_on_map, tile.size * tile_size)
+		var color := Color(0.91, 0.92, 0.93) if room == current_room else VISITED_ROOM
+		draw_rect(rect, ROOM_OUTLINE)
+		draw_rect(rect.grow(-inset), color)
+	for room: Node2D in discovered:
+		draw_passages(room, inset)
+
+
+func draw_passages(room: Node2D, inset: float) -> void:
+	var passages: Dictionary = room.get_meta("map_passages", {})
+	var tile: Rect2 = room_tiles[room]
+	for neighbor_name: String in passages:
+		var neighbor := room.get_parent().get_node_or_null(NodePath(neighbor_name))
+		if not discovered.has(neighbor):
+			continue
+		# A posição da passagem usa as células da grade a partir do canto da sala.
+		var offset: Vector2 = passages[neighbor_name]
+		var center := map_origin + (tile.position + offset - grid_bounds.position) * tile_size
+		var horizontal := is_zero_approx(offset.x) or is_equal_approx(offset.x, tile.size.x)
+		var span := inset * 3.0
+		var width := minf(tile_size * 0.22, 20.0)
+		var dimensions := Vector2(span, width) if horizontal else Vector2(width, span)
+		draw_rect(Rect2(center - dimensions / 2.0, dimensions), VISITED_ROOM)

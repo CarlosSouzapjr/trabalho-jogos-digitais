@@ -1,117 +1,797 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene format=3 uid="uid://cwrilql0rdrnd"]
 
-[ext_resource type="PackedScene" path="res://scenes/player.tscn" id="1"]
+[ext_resource type="PackedScene" uid="uid://d0rpa18c4nm4h" path="res://scenes/player.tscn" id="1"]
+[ext_resource type="Script" uid="uid://bee145kdird1h" path="res://scripts/test_room.gd" id="2"]
+[ext_resource type="Script" uid="uid://dwqnfyjy8qbpd" path="res://scripts/pause_menu.gd" id="3"]
+[ext_resource type="Script" uid="uid://pjyjb3aj0fcv" path="res://scripts/minimap.gd" id="4"]
+[ext_resource type="Script" uid="uid://s2e2e768bui8" path="res://scripts/health_hud.gd" id="5"]
+[ext_resource type="Script" uid="uid://byxdtdh0ao3pk" path="res://scripts/item_pickup.gd" id="6"]
+[ext_resource type="Resource" path="res://assets/items/spectral.tres" id="7"]
+[ext_resource type="Resource" path="res://assets/items/charged.tres" id="8"]
+[ext_resource type="Resource" path="res://assets/items/shield.tres" id="9"]
+[ext_resource type="Script" uid="uid://6nrk031wrflb" path="res://scripts/item_hud.gd" id="10"]
+[ext_resource type="Script" uid="uid://dpcf04s8prgj7" path="res://scripts/test_target.gd" id="11"]
+[ext_resource type="Script" uid="uid://dwcgpdxb8ntp6" path="res://scripts/test_damage_zone.gd" id="12"]
+[ext_resource type="Resource" path="res://assets/items/dash.tres" id="13"]
+[ext_resource type="Resource" path="res://assets/items/heal.tres" id="14"]
+[ext_resource type="Resource" path="res://assets/items/max_health.tres" id="15"]
+[ext_resource type="Resource" path="res://assets/items/damage_up.tres" id="16"]
+[ext_resource type="Resource" path="res://assets/items/fire_rate_up.tres" id="17"]
 
-[sub_resource type="RectangleShape2D" id="Shape_TopWall"]
-size = Vector2(864, 24)
+[sub_resource type="RectangleShape2D" id="Shape_0"]
+size = Vector2(960, 24)
 
-[sub_resource type="RectangleShape2D" id="Shape_BottomWall"]
-size = Vector2(864, 24)
+[sub_resource type="RectangleShape2D" id="Shape_1"]
+size = Vector2(400, 24)
 
-[sub_resource type="RectangleShape2D" id="Shape_LeftWall"]
-size = Vector2(24, 460)
+[sub_resource type="RectangleShape2D" id="Shape_2"]
+size = Vector2(400, 24)
 
-[sub_resource type="RectangleShape2D" id="Shape_RightWall"]
-size = Vector2(24, 460)
+[sub_resource type="RectangleShape2D" id="Shape_3"]
+size = Vector2(24, 240)
 
-[sub_resource type="RectangleShape2D" id="Shape_BlockLeft"]
+[sub_resource type="RectangleShape2D" id="Shape_4"]
+size = Vector2(24, 240)
+
+[sub_resource type="RectangleShape2D" id="Shape_5"]
+size = Vector2(24, 240)
+
+[sub_resource type="RectangleShape2D" id="Shape_6"]
+size = Vector2(24, 240)
+
+[sub_resource type="RectangleShape2D" id="Shape_7"]
 size = Vector2(96, 72)
 
-[sub_resource type="RectangleShape2D" id="Shape_BlockRight"]
+[sub_resource type="RectangleShape2D" id="Shape_8"]
 size = Vector2(96, 72)
 
-[sub_resource type="RectangleShape2D" id="Shape_BlockBottom"]
+[sub_resource type="RectangleShape2D" id="Shape_9"]
 size = Vector2(144, 48)
 
-[node name="TestRoom" type="Node2D"]
+[sub_resource type="RectangleShape2D" id="Expanded_Left_top0"]
+size = Vector2(1920, 24)
 
-[node name="Floor" type="Polygon2D" parent="."]
-polygon = PackedVector2Array(48, 88, 912, 88, 912, 596, 48, 596)
+[sub_resource type="RectangleShape2D" id="Expanded_Left_bottom0"]
+size = Vector2(1920, 24)
+
+[sub_resource type="RectangleShape2D" id="Expanded_Left_left0"]
+size = Vector2(24, 640)
+
+[sub_resource type="RectangleShape2D" id="Expanded_Left_right0"]
+size = Vector2(24, 240)
+
+[sub_resource type="RectangleShape2D" id="Expanded_Left_right1"]
+size = Vector2(24, 240)
+
+[sub_resource type="RectangleShape2D" id="Expanded_Right_top0"]
+size = Vector2(960, 24)
+
+[sub_resource type="RectangleShape2D" id="Expanded_Right_bottom0"]
+size = Vector2(960, 24)
+
+[sub_resource type="RectangleShape2D" id="Expanded_Right_left0"]
+size = Vector2(24, 880)
+
+[sub_resource type="RectangleShape2D" id="Expanded_Right_left1"]
+size = Vector2(24, 240)
+
+[sub_resource type="RectangleShape2D" id="Expanded_Right_right0"]
+size = Vector2(24, 1280)
+
+[sub_resource type="RectangleShape2D" id="Shape_20"]
+size = Vector2(400, 24)
+
+[sub_resource type="RectangleShape2D" id="Shape_21"]
+size = Vector2(1360, 24)
+
+[sub_resource type="RectangleShape2D" id="Shape_22"]
+size = Vector2(1920, 24)
+
+[sub_resource type="RectangleShape2D" id="Shape_23"]
+size = Vector2(24, 1280)
+
+[sub_resource type="RectangleShape2D" id="Shape_24"]
+size = Vector2(24, 1280)
+
+[sub_resource type="CircleShape2D" id="TargetShape"]
+radius = 20.0
+
+[sub_resource type="RectangleShape2D" id="DamageZoneShape"]
+size = Vector2(64, 64)
+
+[node name="TestRoom" type="Node2D" unique_id=1034860611]
+process_physics_priority = 10
+script = ExtResource("2")
+
+[node name="Rooms" type="Node2D" parent="." unique_id=715414677]
+
+[node name="Initial" type="Node2D" parent="Rooms" unique_id=751885892]
+metadata/size = Vector2(960, 640)
+metadata/title = "SALA INICIAL"
+metadata/map_passages = {
+"Large": Vector2(0.5, 1),
+"Left": Vector2(0, 0.5),
+"Right": Vector2(1, 0.5)
+}
+
+[node name="Floor" type="Polygon2D" parent="Rooms/Initial" unique_id=1527382840]
 color = Color(0.19, 0.23, 0.28, 1)
+polygon = PackedVector2Array(0, 0, 960, 0, 960, 640, 0, 640)
 
-[node name="TopWall" type="StaticBody2D" parent="."]
-position = Vector2(480, 100)
+[node name="GridX160" type="Polygon2D" parent="Rooms/Initial" unique_id=694368671]
+position = Vector2(160, 24)
+color = Color(0.215, 0.255, 0.305, 1)
+polygon = PackedVector2Array(0, 0, 2, 0, 2, 592, 0, 592)
 
-[node name="Visual" type="Polygon2D" parent="TopWall"]
-polygon = PackedVector2Array(-432.0, -12.0, 432.0, -12.0, 432.0, 12.0, -432.0, 12.0)
+[node name="GridX320" type="Polygon2D" parent="Rooms/Initial" unique_id=1795757130]
+position = Vector2(320, 24)
+color = Color(0.215, 0.255, 0.305, 1)
+polygon = PackedVector2Array(0, 0, 2, 0, 2, 592, 0, 592)
+
+[node name="GridX480" type="Polygon2D" parent="Rooms/Initial" unique_id=1876431904]
+position = Vector2(480, 24)
+color = Color(0.215, 0.255, 0.305, 1)
+polygon = PackedVector2Array(0, 0, 2, 0, 2, 592, 0, 592)
+
+[node name="GridX640" type="Polygon2D" parent="Rooms/Initial" unique_id=1246591958]
+position = Vector2(640, 24)
+color = Color(0.215, 0.255, 0.305, 1)
+polygon = PackedVector2Array(0, 0, 2, 0, 2, 592, 0, 592)
+
+[node name="GridX800" type="Polygon2D" parent="Rooms/Initial" unique_id=564029446]
+position = Vector2(800, 24)
+color = Color(0.215, 0.255, 0.305, 1)
+polygon = PackedVector2Array(0, 0, 2, 0, 2, 592, 0, 592)
+
+[node name="GridY160" type="Polygon2D" parent="Rooms/Initial" unique_id=518827827]
+position = Vector2(24, 160)
+color = Color(0.215, 0.255, 0.305, 1)
+polygon = PackedVector2Array(0, 0, 912, 0, 912, 2, 0, 2)
+
+[node name="GridY320" type="Polygon2D" parent="Rooms/Initial" unique_id=363765419]
+position = Vector2(24, 320)
+color = Color(0.215, 0.255, 0.305, 1)
+polygon = PackedVector2Array(0, 0, 912, 0, 912, 2, 0, 2)
+
+[node name="GridY480" type="Polygon2D" parent="Rooms/Initial" unique_id=841481734]
+position = Vector2(24, 480)
+color = Color(0.215, 0.255, 0.305, 1)
+polygon = PackedVector2Array(0, 0, 912, 0, 912, 2, 0, 2)
+
+[node name="top0" type="StaticBody2D" parent="Rooms/Initial" unique_id=8328650]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Rooms/Initial/top0" unique_id=1625742534]
+position = Vector2(480, 12)
+shape = SubResource("Shape_0")
+
+[node name="Visual" type="Polygon2D" parent="Rooms/Initial/top0" unique_id=468990712]
 color = Color(0.36, 0.43, 0.51, 1)
+polygon = PackedVector2Array(0, 0, 960, 0, 960, 24, 0, 24)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="TopWall"]
-shape = SubResource("Shape_TopWall")
+[node name="bottom0" type="StaticBody2D" parent="Rooms/Initial" unique_id=1732332540]
+position = Vector2(0, 616)
 
-[node name="BottomWall" type="StaticBody2D" parent="."]
-position = Vector2(480, 584)
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Rooms/Initial/bottom0" unique_id=1283489342]
+position = Vector2(200, 12)
+shape = SubResource("Shape_1")
 
-[node name="Visual" type="Polygon2D" parent="BottomWall"]
-polygon = PackedVector2Array(-432.0, -12.0, 432.0, -12.0, 432.0, 12.0, -432.0, 12.0)
+[node name="Visual" type="Polygon2D" parent="Rooms/Initial/bottom0" unique_id=19980259]
 color = Color(0.36, 0.43, 0.51, 1)
+polygon = PackedVector2Array(0, 0, 400, 0, 400, 24, 0, 24)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="BottomWall"]
-shape = SubResource("Shape_BottomWall")
+[node name="bottom1" type="StaticBody2D" parent="Rooms/Initial" unique_id=1638682545]
+position = Vector2(560, 616)
 
-[node name="LeftWall" type="StaticBody2D" parent="."]
-position = Vector2(60, 342)
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Rooms/Initial/bottom1" unique_id=1465255648]
+position = Vector2(200, 12)
+shape = SubResource("Shape_2")
 
-[node name="Visual" type="Polygon2D" parent="LeftWall"]
-polygon = PackedVector2Array(-12.0, -230.0, 12.0, -230.0, 12.0, 230.0, -12.0, 230.0)
+[node name="Visual" type="Polygon2D" parent="Rooms/Initial/bottom1" unique_id=1289815475]
 color = Color(0.36, 0.43, 0.51, 1)
+polygon = PackedVector2Array(0, 0, 400, 0, 400, 24, 0, 24)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="LeftWall"]
-shape = SubResource("Shape_LeftWall")
+[node name="left0" type="StaticBody2D" parent="Rooms/Initial" unique_id=432767960]
 
-[node name="RightWall" type="StaticBody2D" parent="."]
-position = Vector2(900, 342)
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Rooms/Initial/left0" unique_id=165407578]
+position = Vector2(12, 120)
+shape = SubResource("Shape_3")
 
-[node name="Visual" type="Polygon2D" parent="RightWall"]
-polygon = PackedVector2Array(-12.0, -230.0, 12.0, -230.0, 12.0, 230.0, -12.0, 230.0)
+[node name="Visual" type="Polygon2D" parent="Rooms/Initial/left0" unique_id=1552849215]
 color = Color(0.36, 0.43, 0.51, 1)
+polygon = PackedVector2Array(0, 0, 24, 0, 24, 240, 0, 240)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="RightWall"]
-shape = SubResource("Shape_RightWall")
+[node name="left1" type="StaticBody2D" parent="Rooms/Initial" unique_id=1972180483]
+position = Vector2(0, 400)
 
-[node name="BlockLeft" type="StaticBody2D" parent="."]
-position = Vector2(280, 270)
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Rooms/Initial/left1" unique_id=1399251718]
+position = Vector2(12, 120)
+shape = SubResource("Shape_4")
 
-[node name="Visual" type="Polygon2D" parent="BlockLeft"]
-polygon = PackedVector2Array(-48.0, -36.0, 48.0, -36.0, 48.0, 36.0, -48.0, 36.0)
+[node name="Visual" type="Polygon2D" parent="Rooms/Initial/left1" unique_id=1878540785]
+color = Color(0.36, 0.43, 0.51, 1)
+polygon = PackedVector2Array(0, 0, 24, 0, 24, 240, 0, 240)
+
+[node name="right0" type="StaticBody2D" parent="Rooms/Initial" unique_id=662068931]
+position = Vector2(936, 0)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Rooms/Initial/right0" unique_id=570195614]
+position = Vector2(12, 120)
+shape = SubResource("Shape_5")
+
+[node name="Visual" type="Polygon2D" parent="Rooms/Initial/right0" unique_id=1507850470]
+color = Color(0.36, 0.43, 0.51, 1)
+polygon = PackedVector2Array(0, 0, 24, 0, 24, 240, 0, 240)
+
+[node name="right1" type="StaticBody2D" parent="Rooms/Initial" unique_id=512427515]
+position = Vector2(936, 400)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Rooms/Initial/right1" unique_id=1363621796]
+position = Vector2(12, 120)
+shape = SubResource("Shape_6")
+
+[node name="Visual" type="Polygon2D" parent="Rooms/Initial/right1" unique_id=2066880285]
+color = Color(0.36, 0.43, 0.51, 1)
+polygon = PackedVector2Array(0, 0, 24, 0, 24, 240, 0, 240)
+
+[node name="BlockLeft" type="StaticBody2D" parent="Rooms/Initial" unique_id=1205426928]
+position = Vector2(232, 234)
+collision_layer = 4
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Rooms/Initial/BlockLeft" unique_id=1671813549]
+position = Vector2(48, 36)
+shape = SubResource("Shape_7")
+
+[node name="Visual" type="Polygon2D" parent="Rooms/Initial/BlockLeft" unique_id=252574505]
 color = Color(0.69, 0.43, 0.25, 1)
+polygon = PackedVector2Array(0, 0, 96, 0, 96, 72, 0, 72)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="BlockLeft"]
-shape = SubResource("Shape_BlockLeft")
+[node name="BlockRight" type="StaticBody2D" parent="Rooms/Initial" unique_id=354055366]
+position = Vector2(632, 234)
+collision_layer = 4
 
-[node name="BlockRight" type="StaticBody2D" parent="."]
-position = Vector2(680, 270)
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Rooms/Initial/BlockRight" unique_id=1797917510]
+position = Vector2(48, 36)
+shape = SubResource("Shape_8")
 
-[node name="Visual" type="Polygon2D" parent="BlockRight"]
-polygon = PackedVector2Array(-48.0, -36.0, 48.0, -36.0, 48.0, 36.0, -48.0, 36.0)
+[node name="Visual" type="Polygon2D" parent="Rooms/Initial/BlockRight" unique_id=566768213]
 color = Color(0.69, 0.43, 0.25, 1)
+polygon = PackedVector2Array(0, 0, 96, 0, 96, 72, 0, 72)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="BlockRight"]
-shape = SubResource("Shape_BlockRight")
+[node name="BlockBottom" type="StaticBody2D" parent="Rooms/Initial" unique_id=333288709]
+position = Vector2(408, 436)
+collision_layer = 4
 
-[node name="BlockBottom" type="StaticBody2D" parent="."]
-position = Vector2(480, 460)
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Rooms/Initial/BlockBottom" unique_id=1864320186]
+position = Vector2(72, 24)
+shape = SubResource("Shape_9")
 
-[node name="Visual" type="Polygon2D" parent="BlockBottom"]
-polygon = PackedVector2Array(-72.0, -24.0, 72.0, -24.0, 72.0, 24.0, -72.0, 24.0)
+[node name="Visual" type="Polygon2D" parent="Rooms/Initial/BlockBottom" unique_id=4270372]
 color = Color(0.69, 0.43, 0.25, 1)
+polygon = PackedVector2Array(0, 0, 144, 0, 144, 48, 0, 48)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="BlockBottom"]
-shape = SubResource("Shape_BlockBottom")
+[node name="Left" type="Node2D" parent="Rooms" unique_id=1183370089]
+position = Vector2(-1920, 0)
+metadata/size = Vector2(1920, 640)
+metadata/title = "SALA HORIZONTAL"
 
-[node name="Player" parent="." instance=ExtResource("1")]
+[node name="Floor" type="Polygon2D" parent="Rooms/Left" unique_id=2087055716]
+color = Color(0.23, 0.28, 0.24, 1)
+polygon = PackedVector2Array(0, 0, 1920, 0, 1920, 640, 0, 640)
+
+[node name="GridX160" type="Polygon2D" parent="Rooms/Left" unique_id=391908320]
+position = Vector2(160, 24)
+color = Color(0.255, 0.305, 0.265, 1)
+polygon = PackedVector2Array(0, 0, 2, 0, 2, 592, 0, 592)
+
+[node name="GridX320" type="Polygon2D" parent="Rooms/Left" unique_id=728409617]
+position = Vector2(320, 24)
+color = Color(0.255, 0.305, 0.265, 1)
+polygon = PackedVector2Array(0, 0, 2, 0, 2, 592, 0, 592)
+
+[node name="GridX480" type="Polygon2D" parent="Rooms/Left" unique_id=2021383351]
+position = Vector2(480, 24)
+color = Color(0.255, 0.305, 0.265, 1)
+polygon = PackedVector2Array(0, 0, 2, 0, 2, 592, 0, 592)
+
+[node name="GridX640" type="Polygon2D" parent="Rooms/Left" unique_id=334749520]
+position = Vector2(640, 24)
+color = Color(0.255, 0.305, 0.265, 1)
+polygon = PackedVector2Array(0, 0, 2, 0, 2, 592, 0, 592)
+
+[node name="GridX800" type="Polygon2D" parent="Rooms/Left" unique_id=847160600]
+position = Vector2(800, 24)
+color = Color(0.255, 0.305, 0.265, 1)
+polygon = PackedVector2Array(0, 0, 2, 0, 2, 592, 0, 592)
+
+[node name="GridX960" type="Polygon2D" parent="Rooms/Left" unique_id=2000841593]
+position = Vector2(960, 24)
+color = Color(0.255, 0.305, 0.265, 1)
+polygon = PackedVector2Array(0, 0, 2, 0, 2, 592, 0, 592)
+
+[node name="GridX1120" type="Polygon2D" parent="Rooms/Left" unique_id=212560095]
+position = Vector2(1120, 24)
+color = Color(0.255, 0.305, 0.265, 1)
+polygon = PackedVector2Array(0, 0, 2, 0, 2, 592, 0, 592)
+
+[node name="GridX1280" type="Polygon2D" parent="Rooms/Left" unique_id=1732762367]
+position = Vector2(1280, 24)
+color = Color(0.255, 0.305, 0.265, 1)
+polygon = PackedVector2Array(0, 0, 2, 0, 2, 592, 0, 592)
+
+[node name="GridX1440" type="Polygon2D" parent="Rooms/Left" unique_id=802813558]
+position = Vector2(1440, 24)
+color = Color(0.255, 0.305, 0.265, 1)
+polygon = PackedVector2Array(0, 0, 2, 0, 2, 592, 0, 592)
+
+[node name="GridX1600" type="Polygon2D" parent="Rooms/Left" unique_id=742796552]
+position = Vector2(1600, 24)
+color = Color(0.255, 0.305, 0.265, 1)
+polygon = PackedVector2Array(0, 0, 2, 0, 2, 592, 0, 592)
+
+[node name="GridX1760" type="Polygon2D" parent="Rooms/Left" unique_id=949716693]
+position = Vector2(1760, 24)
+color = Color(0.255, 0.305, 0.265, 1)
+polygon = PackedVector2Array(0, 0, 2, 0, 2, 592, 0, 592)
+
+[node name="GridY160" type="Polygon2D" parent="Rooms/Left" unique_id=660637568]
+position = Vector2(24, 160)
+color = Color(0.255, 0.305, 0.265, 1)
+polygon = PackedVector2Array(0, 0, 1872, 0, 1872, 2, 0, 2)
+
+[node name="GridY320" type="Polygon2D" parent="Rooms/Left" unique_id=370456915]
+position = Vector2(24, 320)
+color = Color(0.255, 0.305, 0.265, 1)
+polygon = PackedVector2Array(0, 0, 1872, 0, 1872, 2, 0, 2)
+
+[node name="GridY480" type="Polygon2D" parent="Rooms/Left" unique_id=1866608786]
+position = Vector2(24, 480)
+color = Color(0.255, 0.305, 0.265, 1)
+polygon = PackedVector2Array(0, 0, 1872, 0, 1872, 2, 0, 2)
+
+[node name="top0" type="StaticBody2D" parent="Rooms/Left" unique_id=659120705]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Rooms/Left/top0" unique_id=1374101167]
+position = Vector2(960, 12)
+shape = SubResource("Expanded_Left_top0")
+
+[node name="Visual" type="Polygon2D" parent="Rooms/Left/top0" unique_id=527883636]
+color = Color(0.36, 0.43, 0.51, 1)
+polygon = PackedVector2Array(0, 0, 1920, 0, 1920, 24, 0, 24)
+
+[node name="bottom0" type="StaticBody2D" parent="Rooms/Left" unique_id=1935967561]
+position = Vector2(0, 616)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Rooms/Left/bottom0" unique_id=1155946253]
+position = Vector2(960, 12)
+shape = SubResource("Expanded_Left_bottom0")
+
+[node name="Visual" type="Polygon2D" parent="Rooms/Left/bottom0" unique_id=2107314432]
+color = Color(0.36, 0.43, 0.51, 1)
+polygon = PackedVector2Array(0, 0, 1920, 0, 1920, 24, 0, 24)
+
+[node name="left0" type="StaticBody2D" parent="Rooms/Left" unique_id=488266610]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Rooms/Left/left0" unique_id=1084030135]
+position = Vector2(12, 320)
+shape = SubResource("Expanded_Left_left0")
+
+[node name="Visual" type="Polygon2D" parent="Rooms/Left/left0" unique_id=1248185951]
+color = Color(0.36, 0.43, 0.51, 1)
+polygon = PackedVector2Array(0, 0, 24, 0, 24, 640, 0, 640)
+
+[node name="right0" type="StaticBody2D" parent="Rooms/Left" unique_id=1810937492]
+position = Vector2(1896, 0)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Rooms/Left/right0" unique_id=1545242946]
+position = Vector2(12, 120)
+shape = SubResource("Expanded_Left_right0")
+
+[node name="Visual" type="Polygon2D" parent="Rooms/Left/right0" unique_id=1499004261]
+color = Color(0.36, 0.43, 0.51, 1)
+polygon = PackedVector2Array(0, 0, 24, 0, 24, 240, 0, 240)
+
+[node name="right1" type="StaticBody2D" parent="Rooms/Left" unique_id=565427711]
+position = Vector2(1896, 400)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Rooms/Left/right1" unique_id=1638565553]
+position = Vector2(12, 120)
+shape = SubResource("Expanded_Left_right1")
+
+[node name="Visual" type="Polygon2D" parent="Rooms/Left/right1" unique_id=1029627212]
+color = Color(0.36, 0.43, 0.51, 1)
+polygon = PackedVector2Array(0, 0, 24, 0, 24, 240, 0, 240)
+
+[node name="Right" type="Node2D" parent="Rooms" unique_id=334251320]
+position = Vector2(960, -640)
+metadata/size = Vector2(960, 1280)
+metadata/title = "SALA VERTICAL"
+
+[node name="Floor" type="Polygon2D" parent="Rooms/Right" unique_id=664736322]
+color = Color(0.28, 0.23, 0.25, 1)
+polygon = PackedVector2Array(0, 0, 960, 0, 960, 1280, 0, 1280)
+
+[node name="GridX160" type="Polygon2D" parent="Rooms/Right" unique_id=1963764930]
+position = Vector2(160, 24)
+color = Color(0.305, 0.255, 0.275, 1)
+polygon = PackedVector2Array(0, 0, 2, 0, 2, 1232, 0, 1232)
+
+[node name="GridX320" type="Polygon2D" parent="Rooms/Right" unique_id=346825608]
+position = Vector2(320, 24)
+color = Color(0.305, 0.255, 0.275, 1)
+polygon = PackedVector2Array(0, 0, 2, 0, 2, 1232, 0, 1232)
+
+[node name="GridX480" type="Polygon2D" parent="Rooms/Right" unique_id=1784049194]
+position = Vector2(480, 24)
+color = Color(0.305, 0.255, 0.275, 1)
+polygon = PackedVector2Array(0, 0, 2, 0, 2, 1232, 0, 1232)
+
+[node name="GridX640" type="Polygon2D" parent="Rooms/Right" unique_id=1083523367]
+position = Vector2(640, 24)
+color = Color(0.305, 0.255, 0.275, 1)
+polygon = PackedVector2Array(0, 0, 2, 0, 2, 1232, 0, 1232)
+
+[node name="GridX800" type="Polygon2D" parent="Rooms/Right" unique_id=1614536720]
+position = Vector2(800, 24)
+color = Color(0.305, 0.255, 0.275, 1)
+polygon = PackedVector2Array(0, 0, 2, 0, 2, 1232, 0, 1232)
+
+[node name="GridY160" type="Polygon2D" parent="Rooms/Right" unique_id=1170428402]
+position = Vector2(24, 160)
+color = Color(0.305, 0.255, 0.275, 1)
+polygon = PackedVector2Array(0, 0, 912, 0, 912, 2, 0, 2)
+
+[node name="GridY320" type="Polygon2D" parent="Rooms/Right" unique_id=415111911]
+position = Vector2(24, 320)
+color = Color(0.305, 0.255, 0.275, 1)
+polygon = PackedVector2Array(0, 0, 912, 0, 912, 2, 0, 2)
+
+[node name="GridY480" type="Polygon2D" parent="Rooms/Right" unique_id=1792168420]
+position = Vector2(24, 480)
+color = Color(0.305, 0.255, 0.275, 1)
+polygon = PackedVector2Array(0, 0, 912, 0, 912, 2, 0, 2)
+
+[node name="GridY640" type="Polygon2D" parent="Rooms/Right" unique_id=1955889397]
+position = Vector2(24, 640)
+color = Color(0.305, 0.255, 0.275, 1)
+polygon = PackedVector2Array(0, 0, 912, 0, 912, 2, 0, 2)
+
+[node name="GridY800" type="Polygon2D" parent="Rooms/Right" unique_id=732507671]
+position = Vector2(24, 800)
+color = Color(0.305, 0.255, 0.275, 1)
+polygon = PackedVector2Array(0, 0, 912, 0, 912, 2, 0, 2)
+
+[node name="GridY960" type="Polygon2D" parent="Rooms/Right" unique_id=1566015027]
+position = Vector2(24, 960)
+color = Color(0.305, 0.255, 0.275, 1)
+polygon = PackedVector2Array(0, 0, 912, 0, 912, 2, 0, 2)
+
+[node name="GridY1120" type="Polygon2D" parent="Rooms/Right" unique_id=184063103]
+position = Vector2(24, 1120)
+color = Color(0.305, 0.255, 0.275, 1)
+polygon = PackedVector2Array(0, 0, 912, 0, 912, 2, 0, 2)
+
+[node name="top0" type="StaticBody2D" parent="Rooms/Right" unique_id=393475968]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Rooms/Right/top0" unique_id=1705160157]
+position = Vector2(480, 12)
+shape = SubResource("Expanded_Right_top0")
+
+[node name="Visual" type="Polygon2D" parent="Rooms/Right/top0" unique_id=765909978]
+color = Color(0.36, 0.43, 0.51, 1)
+polygon = PackedVector2Array(0, 0, 960, 0, 960, 24, 0, 24)
+
+[node name="bottom0" type="StaticBody2D" parent="Rooms/Right" unique_id=611448103]
+position = Vector2(0, 1256)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Rooms/Right/bottom0" unique_id=1654811009]
+position = Vector2(480, 12)
+shape = SubResource("Expanded_Right_bottom0")
+
+[node name="Visual" type="Polygon2D" parent="Rooms/Right/bottom0" unique_id=291437909]
+color = Color(0.36, 0.43, 0.51, 1)
+polygon = PackedVector2Array(0, 0, 960, 0, 960, 24, 0, 24)
+
+[node name="left0" type="StaticBody2D" parent="Rooms/Right" unique_id=2075585567]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Rooms/Right/left0" unique_id=1337452884]
+position = Vector2(12, 440)
+shape = SubResource("Expanded_Right_left0")
+
+[node name="Visual" type="Polygon2D" parent="Rooms/Right/left0" unique_id=1535847506]
+color = Color(0.36, 0.43, 0.51, 1)
+polygon = PackedVector2Array(0, 0, 24, 0, 24, 880, 0, 880)
+
+[node name="left1" type="StaticBody2D" parent="Rooms/Right" unique_id=1761958960]
+position = Vector2(0, 1040)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Rooms/Right/left1" unique_id=732159795]
+position = Vector2(12, 120)
+shape = SubResource("Expanded_Right_left1")
+
+[node name="Visual" type="Polygon2D" parent="Rooms/Right/left1" unique_id=685240766]
+color = Color(0.36, 0.43, 0.51, 1)
+polygon = PackedVector2Array(0, 0, 24, 0, 24, 240, 0, 240)
+
+[node name="right0" type="StaticBody2D" parent="Rooms/Right" unique_id=1694377474]
+position = Vector2(936, 0)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Rooms/Right/right0" unique_id=1416566408]
+position = Vector2(12, 640)
+shape = SubResource("Expanded_Right_right0")
+
+[node name="Visual" type="Polygon2D" parent="Rooms/Right/right0" unique_id=510741340]
+color = Color(0.36, 0.43, 0.51, 1)
+polygon = PackedVector2Array(0, 0, 24, 0, 24, 1280, 0, 1280)
+
+[node name="Large" type="Node2D" parent="Rooms" unique_id=64257974]
+position = Vector2(0, 640)
+metadata/size = Vector2(1920, 1280)
+metadata/title = "SALA GRANDE"
+
+[node name="Floor" type="Polygon2D" parent="Rooms/Large" unique_id=830321613]
+color = Color(0.25, 0.24, 0.19, 1)
+polygon = PackedVector2Array(0, 0, 1920, 0, 1920, 1280, 0, 1280)
+
+[node name="GridX160" type="Polygon2D" parent="Rooms/Large" unique_id=1123978000]
+position = Vector2(160, 24)
+color = Color(0.275, 0.265, 0.215, 1)
+polygon = PackedVector2Array(0, 0, 2, 0, 2, 1232, 0, 1232)
+
+[node name="GridX320" type="Polygon2D" parent="Rooms/Large" unique_id=308759968]
+position = Vector2(320, 24)
+color = Color(0.275, 0.265, 0.215, 1)
+polygon = PackedVector2Array(0, 0, 2, 0, 2, 1232, 0, 1232)
+
+[node name="GridX480" type="Polygon2D" parent="Rooms/Large" unique_id=1811849424]
+position = Vector2(480, 24)
+color = Color(0.275, 0.265, 0.215, 1)
+polygon = PackedVector2Array(0, 0, 2, 0, 2, 1232, 0, 1232)
+
+[node name="GridX640" type="Polygon2D" parent="Rooms/Large" unique_id=2105791507]
+position = Vector2(640, 24)
+color = Color(0.275, 0.265, 0.215, 1)
+polygon = PackedVector2Array(0, 0, 2, 0, 2, 1232, 0, 1232)
+
+[node name="GridX800" type="Polygon2D" parent="Rooms/Large" unique_id=619729593]
+position = Vector2(800, 24)
+color = Color(0.275, 0.265, 0.215, 1)
+polygon = PackedVector2Array(0, 0, 2, 0, 2, 1232, 0, 1232)
+
+[node name="GridX960" type="Polygon2D" parent="Rooms/Large" unique_id=1117027845]
+position = Vector2(960, 24)
+color = Color(0.275, 0.265, 0.215, 1)
+polygon = PackedVector2Array(0, 0, 2, 0, 2, 1232, 0, 1232)
+
+[node name="GridX1120" type="Polygon2D" parent="Rooms/Large" unique_id=1259617717]
+position = Vector2(1120, 24)
+color = Color(0.275, 0.265, 0.215, 1)
+polygon = PackedVector2Array(0, 0, 2, 0, 2, 1232, 0, 1232)
+
+[node name="GridX1280" type="Polygon2D" parent="Rooms/Large" unique_id=1813261747]
+position = Vector2(1280, 24)
+color = Color(0.275, 0.265, 0.215, 1)
+polygon = PackedVector2Array(0, 0, 2, 0, 2, 1232, 0, 1232)
+
+[node name="GridX1440" type="Polygon2D" parent="Rooms/Large" unique_id=2123776678]
+position = Vector2(1440, 24)
+color = Color(0.275, 0.265, 0.215, 1)
+polygon = PackedVector2Array(0, 0, 2, 0, 2, 1232, 0, 1232)
+
+[node name="GridX1600" type="Polygon2D" parent="Rooms/Large" unique_id=641434780]
+position = Vector2(1600, 24)
+color = Color(0.275, 0.265, 0.215, 1)
+polygon = PackedVector2Array(0, 0, 2, 0, 2, 1232, 0, 1232)
+
+[node name="GridX1760" type="Polygon2D" parent="Rooms/Large" unique_id=1333221266]
+position = Vector2(1760, 24)
+color = Color(0.275, 0.265, 0.215, 1)
+polygon = PackedVector2Array(0, 0, 2, 0, 2, 1232, 0, 1232)
+
+[node name="GridY160" type="Polygon2D" parent="Rooms/Large" unique_id=301607814]
+position = Vector2(24, 160)
+color = Color(0.275, 0.265, 0.215, 1)
+polygon = PackedVector2Array(0, 0, 1872, 0, 1872, 2, 0, 2)
+
+[node name="GridY320" type="Polygon2D" parent="Rooms/Large" unique_id=613040115]
+position = Vector2(24, 320)
+color = Color(0.275, 0.265, 0.215, 1)
+polygon = PackedVector2Array(0, 0, 1872, 0, 1872, 2, 0, 2)
+
+[node name="GridY480" type="Polygon2D" parent="Rooms/Large" unique_id=1551346244]
+position = Vector2(24, 480)
+color = Color(0.275, 0.265, 0.215, 1)
+polygon = PackedVector2Array(0, 0, 1872, 0, 1872, 2, 0, 2)
+
+[node name="GridY640" type="Polygon2D" parent="Rooms/Large" unique_id=191938920]
+position = Vector2(24, 640)
+color = Color(0.275, 0.265, 0.215, 1)
+polygon = PackedVector2Array(0, 0, 1872, 0, 1872, 2, 0, 2)
+
+[node name="GridY800" type="Polygon2D" parent="Rooms/Large" unique_id=1189767904]
+position = Vector2(24, 800)
+color = Color(0.275, 0.265, 0.215, 1)
+polygon = PackedVector2Array(0, 0, 1872, 0, 1872, 2, 0, 2)
+
+[node name="GridY960" type="Polygon2D" parent="Rooms/Large" unique_id=1193026676]
+position = Vector2(24, 960)
+color = Color(0.275, 0.265, 0.215, 1)
+polygon = PackedVector2Array(0, 0, 1872, 0, 1872, 2, 0, 2)
+
+[node name="GridY1120" type="Polygon2D" parent="Rooms/Large" unique_id=1171767150]
+position = Vector2(24, 1120)
+color = Color(0.275, 0.265, 0.215, 1)
+polygon = PackedVector2Array(0, 0, 1872, 0, 1872, 2, 0, 2)
+
+[node name="top0" type="StaticBody2D" parent="Rooms/Large" unique_id=1548200167]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Rooms/Large/top0" unique_id=1812277853]
+position = Vector2(200, 12)
+shape = SubResource("Shape_20")
+
+[node name="Visual" type="Polygon2D" parent="Rooms/Large/top0" unique_id=1554031740]
+color = Color(0.36, 0.43, 0.51, 1)
+polygon = PackedVector2Array(0, 0, 400, 0, 400, 24, 0, 24)
+
+[node name="top1" type="StaticBody2D" parent="Rooms/Large" unique_id=751486797]
+position = Vector2(560, 0)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Rooms/Large/top1" unique_id=1064838369]
+position = Vector2(680, 12)
+shape = SubResource("Shape_21")
+
+[node name="Visual" type="Polygon2D" parent="Rooms/Large/top1" unique_id=1562955807]
+color = Color(0.36, 0.43, 0.51, 1)
+polygon = PackedVector2Array(0, 0, 1360, 0, 1360, 24, 0, 24)
+
+[node name="bottom0" type="StaticBody2D" parent="Rooms/Large" unique_id=1520323155]
+position = Vector2(0, 1256)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Rooms/Large/bottom0" unique_id=33665322]
+position = Vector2(960, 12)
+shape = SubResource("Shape_22")
+
+[node name="Visual" type="Polygon2D" parent="Rooms/Large/bottom0" unique_id=1919498905]
+color = Color(0.36, 0.43, 0.51, 1)
+polygon = PackedVector2Array(0, 0, 1920, 0, 1920, 24, 0, 24)
+
+[node name="left0" type="StaticBody2D" parent="Rooms/Large" unique_id=603112342]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Rooms/Large/left0" unique_id=1770851705]
+position = Vector2(12, 640)
+shape = SubResource("Shape_23")
+
+[node name="Visual" type="Polygon2D" parent="Rooms/Large/left0" unique_id=962766656]
+color = Color(0.36, 0.43, 0.51, 1)
+polygon = PackedVector2Array(0, 0, 24, 0, 24, 1280, 0, 1280)
+
+[node name="right0" type="StaticBody2D" parent="Rooms/Large" unique_id=678933191]
+position = Vector2(1896, 0)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Rooms/Large/right0" unique_id=1679411585]
+position = Vector2(12, 640)
+shape = SubResource("Shape_24")
+
+[node name="Visual" type="Polygon2D" parent="Rooms/Large/right0" unique_id=1864975910]
+color = Color(0.36, 0.43, 0.51, 1)
+polygon = PackedVector2Array(0, 0, 24, 0, 24, 1280, 0, 1280)
+
+[node name="Player" parent="." unique_id=1182488935 instance=ExtResource("1")]
 position = Vector2(480, 320)
 
-[node name="Instructions" type="CanvasLayer" parent="."]
+[node name="Camera2D" type="Camera2D" parent="." unique_id=711949484]
+position = Vector2(480, 320)
 
-[node name="Title" type="Label" parent="Instructions"]
-offset_left = 48.0
-offset_top = 18.0
-text = "SALA DE TESTE"
+[node name="Instructions" type="CanvasLayer" parent="." unique_id=1970240518]
+
+[node name="Title" type="Label" parent="Instructions" unique_id=2075714851]
+offset_left = 40.0
+offset_top = 70.0
 theme_override_font_sizes/font_size = 24
+text = "SALA INICIAL"
 
-[node name="Controls" type="Label" parent="Instructions"]
-offset_left = 48.0
-offset_top = 52.0
-text = "Mover: WASD / analógico E / D-pad\nMirar e atirar: segure as setas / analógico D (8 direções)"
-theme_override_font_sizes/font_size = 14
+[node name="Health" type="Control" parent="Instructions" unique_id=1653335155]
+layout_mode = 3
+anchors_preset = 0
+offset_left = 40.0
+offset_top = 24.0
+offset_right = 148.0
+offset_bottom = 64.0
+mouse_filter = 2
+script = ExtResource("5")
+
+[node name="Equipment" type="Label" parent="Instructions" unique_id=929851028]
+offset_left = 40.0
+offset_top = 134.0
+offset_right = 41.0
+offset_bottom = 152.0
+theme_override_font_sizes/font_size = 13
+script = ExtResource("10")
+
+[node name="Minimap" type="Control" parent="Instructions" unique_id=567587109]
+layout_mode = 3
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -232.0
+offset_top = 16.0
+offset_right = -16.0
+offset_bottom = 186.0
+grow_horizontal = 0
+mouse_filter = 2
+script = ExtResource("4")
+
+[node name="PauseMenu" type="CanvasLayer" parent="." unique_id=604237204]
+script = ExtResource("3")
+
+[node name="SpectralItem" type="Node2D" parent="." unique_id=685729381]
+position = Vector2(210, 550)
+script = ExtResource("6")
+item = ExtResource("7")
+
+[node name="ChargedItem" type="Node2D" parent="." unique_id=163194075]
+position = Vector2(390, 550)
+script = ExtResource("6")
+item = ExtResource("8")
+
+[node name="ShieldItem" type="Node2D" parent="." unique_id=240611346]
+position = Vector2(570, 550)
+script = ExtResource("6")
+item = ExtResource("9")
+
+[node name="TestTarget" type="StaticBody2D" parent="." unique_id=175244355]
+position = Vector2(800, 270)
+collision_layer = 2
+script = ExtResource("11")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="TestTarget" unique_id=1956533762]
+shape = SubResource("TargetShape")
+
+[node name="Label" type="Label" parent="TestTarget" unique_id=1552092421]
+offset_left = -95.0
+offset_top = -62.0
+offset_right = 95.0
+theme_override_font_sizes/font_size = 12
+horizontal_alignment = 1
+
+[node name="DamageZone" type="Area2D" parent="." unique_id=1451881210]
+position = Vector2(780, 427)
+collision_layer = 0
+script = ExtResource("12")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="DamageZone" unique_id=1481183694]
+shape = SubResource("DamageZoneShape")
+
+[node name="Label" type="Label" parent="DamageZone" unique_id=1501774544]
+offset_left = -95.0
+offset_top = 38.0
+offset_right = 95.0
+theme_override_font_sizes/font_size = 12
+text = "DANO DE TESTE
+Meio coração / segundo"
+horizontal_alignment = 1
+metadata/_edit_use_anchors_ = true
+
+[node name="DashItem" type="Node2D" parent="." unique_id=381049399]
+position = Vector2(750, 550)
+script = ExtResource("6")
+item = ExtResource("13")
+
+[node name="Consumable_heal" type="Node2D" parent="." unique_id=1536253631]
+position = Vector2(210, 112)
+script = ExtResource("6")
+item = ExtResource("14")
+
+[node name="Consumable_max_health" type="Node2D" parent="." unique_id=493534869]
+position = Vector2(390, 112)
+script = ExtResource("6")
+item = ExtResource("15")
+
+[node name="Consumable_damage_up" type="Node2D" parent="." unique_id=975067690]
+position = Vector2(570, 112)
+script = ExtResource("6")
+item = ExtResource("16")
+
+[node name="Consumable_fire_rate_up" type="Node2D" parent="." unique_id=1353634053]
+position = Vector2(750, 112)
+script = ExtResource("6")
+item = ExtResource("17")

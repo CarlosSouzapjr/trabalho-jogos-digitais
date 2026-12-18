@@ -1,0 +1,13 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/item_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"max_health"
+title = "Vida máxima"
+description = "Adiciona um coração de capacidade e recupera um coração."
+kind = 1
+effect = "max_health"
+color = Color(0.5, 1, 0.55, 1)
+health_units = 2

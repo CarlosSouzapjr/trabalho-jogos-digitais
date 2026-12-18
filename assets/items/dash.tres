@@ -1,0 +1,13 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/item_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"dash"
+title = "Dash ofensivo"
+description = "Mire para avançar e atravessar inimigos. Dano 2×; recarga de 1 s."
+effect = "dash"
+color = Color(0.8, 0.55, 1, 1)
+dash_damage_multiplier = 2.0
+dash_cooldown = 1.0

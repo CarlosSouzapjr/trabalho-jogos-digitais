@@ -1,0 +1,13 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/item_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"fire_rate_up"
+title = "Velocidade de ataque"
+description = "+20% de velocidade de ataque para a arma equipada, permanente nesta partida."
+kind = 1
+effect = "fire_rate_upgrade"
+color = Color(1, 0.9, 0.35, 1)
+attack_speed_bonus = 0.2

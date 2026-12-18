@@ -1,0 +1,13 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/item_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"heal"
+title = "Cura"
+description = "Recupera um coração. Não é consumida com a vida cheia."
+kind = 1
+effect = "heal"
+color = Color(1, 0.35, 0.45, 1)
+health_units = 2
