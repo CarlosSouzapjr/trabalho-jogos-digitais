@@ -3,8 +3,8 @@ extends Node
 
 signal settings_changed
 
-const ACTIONS := [&"move_up", &"move_down", &"move_left", &"move_right", &"aim_up", &"aim_down", &"aim_left", &"aim_right", &"pause", &"map"]
-const ACTION_LABELS := ["Mover para cima", "Mover para baixo", "Mover para esquerda", "Mover para direita", "Mirar para cima", "Mirar para baixo", "Mirar para esquerda", "Mirar para direita", "Pausar", "Abrir / fechar mapa"]
+const ACTIONS := [&"move_up", &"move_down", &"move_left", &"move_right", &"aim_up", &"aim_down", &"aim_left", &"aim_right", &"pause", &"map", &"interact"]
+const ACTION_LABELS := ["Mover para cima", "Mover para baixo", "Mover para esquerda", "Mover para direita", "Mirar para cima", "Mirar para baixo", "Mirar para esquerda", "Mirar para direita", "Pausar", "Abrir / fechar mapa", "Coletar / trocar item"]
 const RESOLUTIONS := [Vector2i(960, 640), Vector2i(1280, 720), Vector2i(1600, 900), Vector2i(1920, 1080)]
 
 var save_path: String = "user://preferences.cfg"

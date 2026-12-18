@@ -5,6 +5,18 @@
 [ext_resource type="Script" uid="uid://dwqnfyjy8qbpd" path="res://scripts/pause_menu.gd" id="3"]
 [ext_resource type="Script" uid="uid://pjyjb3aj0fcv" path="res://scripts/minimap.gd" id="4"]
 [ext_resource type="Script" uid="uid://s2e2e768bui8" path="res://scripts/health_hud.gd" id="5"]
+[ext_resource type="Script" uid="uid://byxdtdh0ao3pk" path="res://scripts/item_pickup.gd" id="6"]
+[ext_resource type="Resource" path="res://assets/items/spectral.tres" id="7"]
+[ext_resource type="Resource" path="res://assets/items/charged.tres" id="8"]
+[ext_resource type="Resource" path="res://assets/items/shield.tres" id="9"]
+[ext_resource type="Script" uid="uid://6nrk031wrflb" path="res://scripts/item_hud.gd" id="10"]
+[ext_resource type="Script" uid="uid://dpcf04s8prgj7" path="res://scripts/test_target.gd" id="11"]
+[ext_resource type="Script" uid="uid://dwcgpdxb8ntp6" path="res://scripts/test_damage_zone.gd" id="12"]
+[ext_resource type="Resource" path="res://assets/items/dash.tres" id="13"]
+[ext_resource type="Resource" path="res://assets/items/heal.tres" id="14"]
+[ext_resource type="Resource" path="res://assets/items/max_health.tres" id="15"]
+[ext_resource type="Resource" path="res://assets/items/damage_up.tres" id="16"]
+[ext_resource type="Resource" path="res://assets/items/fire_rate_up.tres" id="17"]
 
 [sub_resource type="RectangleShape2D" id="Shape_0"]
 size = Vector2(960, 24)
@@ -81,6 +93,12 @@ size = Vector2(24, 1280)
 [sub_resource type="RectangleShape2D" id="Shape_24"]
 size = Vector2(24, 1280)
 
+[sub_resource type="CircleShape2D" id="TargetShape"]
+radius = 20.0
+
+[sub_resource type="RectangleShape2D" id="DamageZoneShape"]
+size = Vector2(64, 64)
+
 [node name="TestRoom" type="Node2D" unique_id=1034860611]
 process_physics_priority = 10
 script = ExtResource("2")
@@ -91,9 +109,9 @@ script = ExtResource("2")
 metadata/size = Vector2(960, 640)
 metadata/title = "SALA INICIAL"
 metadata/map_passages = {
+"Large": Vector2(0.5, 1),
 "Left": Vector2(0, 0.5),
-"Right": Vector2(1, 0.5),
-"Large": Vector2(0.5, 1)
+"Right": Vector2(1, 0.5)
 }
 
 [node name="Floor" type="Polygon2D" parent="Rooms/Initial" unique_id=1527382840]
@@ -217,6 +235,7 @@ polygon = PackedVector2Array(0, 0, 24, 0, 24, 240, 0, 240)
 
 [node name="BlockLeft" type="StaticBody2D" parent="Rooms/Initial" unique_id=1205426928]
 position = Vector2(232, 234)
+collision_layer = 4
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Rooms/Initial/BlockLeft" unique_id=1671813549]
 position = Vector2(48, 36)
@@ -228,6 +247,7 @@ polygon = PackedVector2Array(0, 0, 96, 0, 96, 72, 0, 72)
 
 [node name="BlockRight" type="StaticBody2D" parent="Rooms/Initial" unique_id=354055366]
 position = Vector2(632, 234)
+collision_layer = 4
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Rooms/Initial/BlockRight" unique_id=1797917510]
 position = Vector2(48, 36)
@@ -239,6 +259,7 @@ polygon = PackedVector2Array(0, 0, 96, 0, 96, 72, 0, 72)
 
 [node name="BlockBottom" type="StaticBody2D" parent="Rooms/Initial" unique_id=333288709]
 position = Vector2(408, 436)
+collision_layer = 4
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Rooms/Initial/BlockBottom" unique_id=1864320186]
 position = Vector2(72, 24)
@@ -668,13 +689,6 @@ offset_top = 70.0
 theme_override_font_sizes/font_size = 24
 text = "SALA INICIAL"
 
-[node name="Controls" type="Label" parent="Instructions" unique_id=1324267827]
-offset_left = 40.0
-offset_top = 102.0
-theme_override_font_sizes/font_size = 14
-text = "Mover: WASD / analógico E / D-pad  •  Mirar e atirar: setas / analógico D
-Esc / Start: pausa e opções • Tab / Select: mapa • Explore as salas."
-
 [node name="Health" type="Control" parent="Instructions" unique_id=1653335155]
 layout_mode = 3
 anchors_preset = 0
@@ -684,6 +698,14 @@ offset_right = 148.0
 offset_bottom = 64.0
 mouse_filter = 2
 script = ExtResource("5")
+
+[node name="Equipment" type="Label" parent="Instructions" unique_id=929851028]
+offset_left = 40.0
+offset_top = 134.0
+offset_right = 41.0
+offset_bottom = 152.0
+theme_override_font_sizes/font_size = 13
+script = ExtResource("10")
 
 [node name="Minimap" type="Control" parent="Instructions" unique_id=567587109]
 layout_mode = 3
@@ -700,3 +722,76 @@ script = ExtResource("4")
 
 [node name="PauseMenu" type="CanvasLayer" parent="." unique_id=604237204]
 script = ExtResource("3")
+
+[node name="SpectralItem" type="Node2D" parent="." unique_id=685729381]
+position = Vector2(210, 550)
+script = ExtResource("6")
+item = ExtResource("7")
+
+[node name="ChargedItem" type="Node2D" parent="." unique_id=163194075]
+position = Vector2(390, 550)
+script = ExtResource("6")
+item = ExtResource("8")
+
+[node name="ShieldItem" type="Node2D" parent="." unique_id=240611346]
+position = Vector2(570, 550)
+script = ExtResource("6")
+item = ExtResource("9")
+
+[node name="TestTarget" type="StaticBody2D" parent="." unique_id=175244355]
+position = Vector2(800, 270)
+collision_layer = 2
+script = ExtResource("11")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="TestTarget" unique_id=1956533762]
+shape = SubResource("TargetShape")
+
+[node name="Label" type="Label" parent="TestTarget" unique_id=1552092421]
+offset_left = -95.0
+offset_top = -62.0
+offset_right = 95.0
+theme_override_font_sizes/font_size = 12
+horizontal_alignment = 1
+
+[node name="DamageZone" type="Area2D" parent="." unique_id=1451881210]
+position = Vector2(780, 427)
+collision_layer = 0
+script = ExtResource("12")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="DamageZone" unique_id=1481183694]
+shape = SubResource("DamageZoneShape")
+
+[node name="Label" type="Label" parent="DamageZone" unique_id=1501774544]
+offset_left = -95.0
+offset_top = 38.0
+offset_right = 95.0
+theme_override_font_sizes/font_size = 12
+text = "DANO DE TESTE
+Meio coração / segundo"
+horizontal_alignment = 1
+metadata/_edit_use_anchors_ = true
+
+[node name="DashItem" type="Node2D" parent="." unique_id=381049399]
+position = Vector2(750, 550)
+script = ExtResource("6")
+item = ExtResource("13")
+
+[node name="Consumable_heal" type="Node2D" parent="." unique_id=1536253631]
+position = Vector2(210, 112)
+script = ExtResource("6")
+item = ExtResource("14")
+
+[node name="Consumable_max_health" type="Node2D" parent="." unique_id=493534869]
+position = Vector2(390, 112)
+script = ExtResource("6")
+item = ExtResource("15")
+
+[node name="Consumable_damage_up" type="Node2D" parent="." unique_id=975067690]
+position = Vector2(570, 112)
+script = ExtResource("6")
+item = ExtResource("16")
+
+[node name="Consumable_fire_rate_up" type="Node2D" parent="." unique_id=1353634053]
+position = Vector2(750, 112)
+script = ExtResource("6")
+item = ExtResource("17")

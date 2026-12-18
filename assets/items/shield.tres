@@ -1,0 +1,11 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/item_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"shield"
+title = "Escudo recarregável"
+description = "Bloqueia um hit inteiro e recarrega em 5 s."
+effect = "shield"
+color = Color(0.4, 1, 0.65, 1)
