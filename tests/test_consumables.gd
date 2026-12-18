@@ -32,9 +32,12 @@ func run_tests() -> void:
 	var heal_pickup = stage.get_node("Consumable_heal")
 	player.collect_pickup(heal_pickup)
 	assert(not heal_pickup.is_queued_for_deletion() and player.current_health == 6)
+	assert(get_nodes_in_group("player_effects").is_empty())
 	player.take_damage(4)
 	player.collect_pickup(heal_pickup)
 	assert(heal_pickup.is_queued_for_deletion() and player.current_health == 4)
+	var particles := get_nodes_in_group("player_effects")
+	assert(particles.size() == 1 and particles[0].animation == &"HealParticles")
 	assert(player.equipped_item == null)
 	await process_frame
 	assert(get_nodes_in_group("item_pickups").size() == count - 1)

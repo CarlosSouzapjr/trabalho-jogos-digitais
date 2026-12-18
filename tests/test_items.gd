@@ -77,8 +77,16 @@ func run_tests() -> void:
 	# Escudo bloqueia um hit completo, recebe dano durante recarga e volta a bloquear.
 	player.collect_pickup(stage.get_node("ShieldItem"))
 	await process_frame
+	var shield_visual = player.get_node("ShieldVisual")
+	shield_visual._process(0.0)
+	assert(shield_visual.visible and shield_visual.animation == &"start")
+	shield_visual.on_animation_finished()
+	assert(shield_visual.animation == &"loop")
 	player.take_damage(2)
 	assert(player.current_health == 6 and player.shield_remaining() == 5)
+	assert(shield_visual.visible and shield_visual.animation == &"break")
+	shield_visual.on_animation_finished()
+	assert(not shield_visual.visible)
 	player.take_damage(1)
 	assert(player.current_health == 5)
 	player.collect_pickup(dropped_item(&"charged"))
@@ -88,6 +96,8 @@ func run_tests() -> void:
 	await process_frame
 	assert(player.shield_remaining() == 5, "Troca não deve restaurar o escudo")
 	player.update_item_timers(5)
+	shield_visual._process(0.0)
+	assert(shield_visual.visible and shield_visual.animation == &"start")
 	player.take_damage(1)
 	assert(player.current_health == 5 and player.shield_remaining() == 5)
 	# Projétil normal para no obstáculo; espectral atinge o alvo atrás dele.

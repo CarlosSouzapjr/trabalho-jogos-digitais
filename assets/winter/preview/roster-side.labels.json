@@ -1,0 +1,338 @@
+[
+  {
+    "asset": "rime_troll",
+    "text": "RIME TROLL",
+    "x": 80,
+    "y": 274,
+    "w": 118,
+    "h": 14,
+    "card": [
+      12,
+      44,
+      256,
+      418
+    ]
+  },
+  {
+    "asset": "glacier_troll",
+    "text": "GLACIER TROLL",
+    "x": 318,
+    "y": 274,
+    "w": 154,
+    "h": 14,
+    "card": [
+      268,
+      44,
+      256,
+      418
+    ]
+  },
+  {
+    "asset": "frost_goblin",
+    "text": "FROST GOBLIN",
+    "x": 580,
+    "y": 274,
+    "w": 142,
+    "h": 14,
+    "card": [
+      524,
+      44,
+      256,
+      418
+    ]
+  },
+  {
+    "asset": "tundra_goblin",
+    "text": "TUNDRA GOBLIN",
+    "x": 830,
+    "y": 274,
+    "w": 154,
+    "h": 14,
+    "card": [
+      780,
+      44,
+      256,
+      418
+    ]
+  },
+  {
+    "asset": "frost_shaman",
+    "text": "FROST SHAMAN",
+    "x": 68,
+    "y": 692,
+    "w": 142,
+    "h": 14,
+    "card": [
+      12,
+      462,
+      256,
+      418
+    ]
+  },
+  {
+    "asset": "aurora_shaman",
+    "text": "AURORA SHAMAN",
+    "x": 318,
+    "y": 692,
+    "w": 154,
+    "h": 14,
+    "card": [
+      268,
+      462,
+      256,
+      418
+    ]
+  },
+  {
+    "asset": "frozen_skeleton",
+    "text": "FROZEN SKELETON",
+    "x": 562,
+    "y": 692,
+    "w": 178,
+    "h": 14,
+    "card": [
+      524,
+      462,
+      256,
+      418
+    ]
+  },
+  {
+    "asset": "rimebound_skeleton",
+    "text": "RIMEBOUND SKELETON",
+    "x": 800,
+    "y": 692,
+    "w": 214,
+    "h": 14,
+    "card": [
+      780,
+      462,
+      256,
+      418
+    ]
+  },
+  {
+    "asset": "frostguard_knight",
+    "text": "FROSTGUARD KNIGHT",
+    "x": 38,
+    "y": 1110,
+    "w": 202,
+    "h": 14,
+    "card": [
+      12,
+      880,
+      256,
+      418
+    ]
+  },
+  {
+    "asset": "winter_warden",
+    "text": "WINTER WARDEN",
+    "x": 318,
+    "y": 1110,
+    "w": 154,
+    "h": 14,
+    "card": [
+      268,
+      880,
+      256,
+      418
+    ]
+  },
+  {
+    "asset": "snow_vole",
+    "text": "SNOW VOLE",
+    "x": 598,
+    "y": 1110,
+    "w": 106,
+    "h": 14,
+    "card": [
+      524,
+      880,
+      256,
+      418
+    ]
+  },
+  {
+    "asset": "ermine",
+    "text": "ERMINE",
+    "x": 872,
+    "y": 1110,
+    "w": 70,
+    "h": 14,
+    "card": [
+      780,
+      880,
+      256,
+      418
+    ]
+  },
+  {
+    "asset": "ice_spider",
+    "text": "ICE SPIDER",
+    "x": 80,
+    "y": 1528,
+    "w": 118,
+    "h": 14,
+    "card": [
+      12,
+      1298,
+      256,
+      418
+    ]
+  },
+  {
+    "asset": "frost_spider",
+    "text": "FROST SPIDER",
+    "x": 324,
+    "y": 1528,
+    "w": 142,
+    "h": 14,
+    "card": [
+      268,
+      1298,
+      256,
+      418
+    ]
+  },
+  {
+    "asset": "frost_bat",
+    "text": "FROST BAT",
+    "x": 598,
+    "y": 1528,
+    "w": 106,
+    "h": 14,
+    "card": [
+      524,
+      1298,
+      256,
+      418
+    ]
+  },
+  {
+    "asset": "snow_bat",
+    "text": "SNOW BAT",
+    "x": 860,
+    "y": 1528,
+    "w": 94,
+    "h": 14,
+    "card": [
+      780,
+      1298,
+      256,
+      418
+    ]
+  },
+  {
+    "asset": "blizzard_wraith",
+    "text": "BLIZZARD WRAITH",
+    "x": 50,
+    "y": 1946,
+    "w": 178,
+    "h": 14,
+    "card": [
+      12,
+      1716,
+      256,
+      418
+    ]
+  },
+  {
+    "asset": "aurora_wraith",
+    "text": "AURORA WRAITH",
+    "x": 318,
+    "y": 1946,
+    "w": 154,
+    "h": 14,
+    "card": [
+      268,
+      1716,
+      256,
+      418
+    ]
+  },
+  {
+    "asset": "rime_slime",
+    "text": "RIME SLIME",
+    "x": 592,
+    "y": 1946,
+    "w": 118,
+    "h": 14,
+    "card": [
+      524,
+      1716,
+      256,
+      418
+    ]
+  },
+  {
+    "asset": "slush_slime",
+    "text": "SLUSH SLIME",
+    "x": 842,
+    "y": 1946,
+    "w": 130,
+    "h": 14,
+    "card": [
+      780,
+      1716,
+      256,
+      418
+    ]
+  },
+  {
+    "asset": "frozen_mimic",
+    "text": "FROZEN MIMIC",
+    "x": 68,
+    "y": 2364,
+    "w": 142,
+    "h": 14,
+    "card": [
+      12,
+      2134,
+      256,
+      418
+    ]
+  },
+  {
+    "asset": "icebound_mimic",
+    "text": "ICEBOUND MIMIC",
+    "x": 312,
+    "y": 2364,
+    "w": 166,
+    "h": 14,
+    "card": [
+      268,
+      2134,
+      256,
+      418
+    ]
+  },
+  {
+    "asset": "ice_golem",
+    "text": "ICE GOLEM",
+    "x": 598,
+    "y": 2364,
+    "w": 106,
+    "h": 14,
+    "card": [
+      524,
+      2134,
+      256,
+      418
+    ]
+  },
+  {
+    "asset": "frostbitten_golem",
+    "text": "FROSTBITTEN GOLEM",
+    "x": 806,
+    "y": 2364,
+    "w": 202,
+    "h": 14,
+    "card": [
+      780,
+      2134,
+      256,
+      418
+    ]
+  }
+]

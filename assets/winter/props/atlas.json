@@ -1,0 +1,572 @@
+{
+  "image": "atlas.png",
+  "pages": [
+    "atlas.png"
+  ],
+  "facings": {
+    "down": "toward the viewer",
+    "up": "away from the viewer",
+    "side": "facing right; flip for left"
+  },
+  "animations": {
+    "snow_pillar_still": {
+      "asset": "snow_pillar",
+      "animation": "still",
+      "page": "atlas.png",
+      "w": 70,
+      "h": 70,
+      "frameCount": 1,
+      "frameMs": 120,
+      "frameDurationsMs": [
+        120
+      ],
+      "rects": [
+        [
+          0,
+          0,
+          70,
+          70
+        ]
+      ]
+    },
+    "snow_pine_still": {
+      "asset": "snow_pine",
+      "animation": "still",
+      "page": "atlas.png",
+      "w": 66,
+      "h": 66,
+      "frameCount": 1,
+      "frameMs": 120,
+      "frameDurationsMs": [
+        120
+      ],
+      "rects": [
+        [
+          0,
+          70,
+          66,
+          66
+        ]
+      ]
+    },
+    "snow_pine_small_still": {
+      "asset": "snow_pine_small",
+      "animation": "still",
+      "page": "atlas.png",
+      "w": 64,
+      "h": 64,
+      "frameCount": 1,
+      "frameMs": 120,
+      "frameDurationsMs": [
+        120
+      ],
+      "rects": [
+        [
+          0,
+          136,
+          64,
+          64
+        ]
+      ]
+    },
+    "snowman_still": {
+      "asset": "snowman",
+      "animation": "still",
+      "page": "atlas.png",
+      "w": 64,
+      "h": 64,
+      "frameCount": 1,
+      "frameMs": 120,
+      "frameDurationsMs": [
+        120
+      ],
+      "rects": [
+        [
+          0,
+          200,
+          64,
+          64
+        ]
+      ]
+    },
+    "ice_spikes_still": {
+      "asset": "ice_spikes",
+      "animation": "still",
+      "page": "atlas.png",
+      "w": 64,
+      "h": 64,
+      "frameCount": 1,
+      "frameMs": 120,
+      "frameDurationsMs": [
+        120
+      ],
+      "rects": [
+        [
+          0,
+          264,
+          64,
+          64
+        ]
+      ]
+    },
+    "ice_crystal_still": {
+      "asset": "ice_crystal",
+      "animation": "still",
+      "page": "atlas.png",
+      "w": 64,
+      "h": 64,
+      "frameCount": 1,
+      "frameMs": 120,
+      "frameDurationsMs": [
+        120
+      ],
+      "rects": [
+        [
+          0,
+          328,
+          64,
+          64
+        ]
+      ]
+    },
+    "ice_crystal_shimmer": {
+      "asset": "ice_crystal",
+      "animation": "shimmer",
+      "page": "atlas.png",
+      "w": 64,
+      "h": 64,
+      "frameCount": 8,
+      "frameMs": 120,
+      "frameDurationsMs": [
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120,
+        120
+      ],
+      "loop": true,
+      "rects": [
+        [
+          0,
+          392,
+          64,
+          64
+        ],
+        [
+          64,
+          392,
+          64,
+          64
+        ],
+        [
+          128,
+          392,
+          64,
+          64
+        ],
+        [
+          192,
+          392,
+          64,
+          64
+        ],
+        [
+          256,
+          392,
+          64,
+          64
+        ],
+        [
+          320,
+          392,
+          64,
+          64
+        ],
+        [
+          384,
+          392,
+          64,
+          64
+        ],
+        [
+          448,
+          392,
+          64,
+          64
+        ]
+      ]
+    },
+    "frost_brazier_flicker": {
+      "asset": "frost_brazier",
+      "animation": "flicker",
+      "page": "atlas.png",
+      "w": 64,
+      "h": 64,
+      "frameCount": 8,
+      "frameMs": 90,
+      "frameDurationsMs": [
+        90,
+        90,
+        90,
+        90,
+        90,
+        90,
+        90,
+        90
+      ],
+      "loop": true,
+      "rects": [
+        [
+          0,
+          456,
+          64,
+          64
+        ],
+        [
+          64,
+          456,
+          64,
+          64
+        ],
+        [
+          128,
+          456,
+          64,
+          64
+        ],
+        [
+          192,
+          456,
+          64,
+          64
+        ],
+        [
+          256,
+          456,
+          64,
+          64
+        ],
+        [
+          320,
+          456,
+          64,
+          64
+        ],
+        [
+          384,
+          456,
+          64,
+          64
+        ],
+        [
+          448,
+          456,
+          64,
+          64
+        ]
+      ]
+    },
+    "cold_rubble_still": {
+      "asset": "cold_rubble",
+      "animation": "still",
+      "page": "atlas.png",
+      "w": 64,
+      "h": 64,
+      "frameCount": 1,
+      "frameMs": 120,
+      "frameDurationsMs": [
+        120
+      ],
+      "rects": [
+        [
+          0,
+          520,
+          64,
+          64
+        ]
+      ]
+    },
+    "frozen_chest_still": {
+      "asset": "frozen_chest",
+      "animation": "still",
+      "page": "atlas.png",
+      "w": 64,
+      "h": 64,
+      "frameCount": 1,
+      "frameMs": 120,
+      "frameDurationsMs": [
+        120
+      ],
+      "rects": [
+        [
+          0,
+          584,
+          64,
+          64
+        ]
+      ]
+    },
+    "frozen_chest_open": {
+      "asset": "frozen_chest",
+      "animation": "open",
+      "page": "atlas.png",
+      "w": 64,
+      "h": 64,
+      "frameCount": 8,
+      "frameMs": 120,
+      "frameDurationsMs": [
+        120,
+        110,
+        60,
+        50,
+        50,
+        90,
+        80,
+        160
+      ],
+      "loop": false,
+      "rects": [
+        [
+          0,
+          648,
+          64,
+          64
+        ],
+        [
+          64,
+          648,
+          64,
+          64
+        ],
+        [
+          128,
+          648,
+          64,
+          64
+        ],
+        [
+          192,
+          648,
+          64,
+          64
+        ],
+        [
+          256,
+          648,
+          64,
+          64
+        ],
+        [
+          320,
+          648,
+          64,
+          64
+        ],
+        [
+          384,
+          648,
+          64,
+          64
+        ],
+        [
+          448,
+          648,
+          64,
+          64
+        ]
+      ]
+    },
+    "frozen_chest_close": {
+      "asset": "frozen_chest",
+      "animation": "close",
+      "page": "atlas.png",
+      "w": 64,
+      "h": 64,
+      "frameCount": 7,
+      "frameMs": 120,
+      "frameDurationsMs": [
+        100,
+        80,
+        60,
+        50,
+        80,
+        60,
+        160
+      ],
+      "loop": false,
+      "rects": [
+        [
+          0,
+          712,
+          64,
+          64
+        ],
+        [
+          64,
+          712,
+          64,
+          64
+        ],
+        [
+          128,
+          712,
+          64,
+          64
+        ],
+        [
+          192,
+          712,
+          64,
+          64
+        ],
+        [
+          256,
+          712,
+          64,
+          64
+        ],
+        [
+          320,
+          712,
+          64,
+          64
+        ],
+        [
+          384,
+          712,
+          64,
+          64
+        ]
+      ]
+    },
+    "ruin_door_open": {
+      "asset": "ruin_door",
+      "animation": "open",
+      "page": "atlas.png",
+      "w": 72,
+      "h": 72,
+      "frameCount": 8,
+      "frameMs": 120,
+      "frameDurationsMs": [
+        120,
+        110,
+        60,
+        50,
+        50,
+        90,
+        80,
+        160
+      ],
+      "loop": false,
+      "rects": [
+        [
+          0,
+          776,
+          72,
+          72
+        ],
+        [
+          72,
+          776,
+          72,
+          72
+        ],
+        [
+          144,
+          776,
+          72,
+          72
+        ],
+        [
+          216,
+          776,
+          72,
+          72
+        ],
+        [
+          288,
+          776,
+          72,
+          72
+        ],
+        [
+          360,
+          776,
+          72,
+          72
+        ],
+        [
+          432,
+          776,
+          72,
+          72
+        ],
+        [
+          504,
+          776,
+          72,
+          72
+        ]
+      ]
+    },
+    "ruin_door_close": {
+      "asset": "ruin_door",
+      "animation": "close",
+      "page": "atlas.png",
+      "w": 72,
+      "h": 72,
+      "frameCount": 6,
+      "frameMs": 120,
+      "frameDurationsMs": [
+        100,
+        80,
+        60,
+        50,
+        40,
+        200
+      ],
+      "loop": false,
+      "rects": [
+        [
+          0,
+          848,
+          72,
+          72
+        ],
+        [
+          72,
+          848,
+          72,
+          72
+        ],
+        [
+          144,
+          848,
+          72,
+          72
+        ],
+        [
+          216,
+          848,
+          72,
+          72
+        ],
+        [
+          288,
+          848,
+          72,
+          72
+        ],
+        [
+          360,
+          848,
+          72,
+          72
+        ]
+      ]
+    }
+  }
+}

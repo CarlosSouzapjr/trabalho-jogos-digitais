@@ -1,7 +1,7 @@
 [gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://scripts/dungeon_sprite.gd" id="skin_script"]
-[ext_resource type="Resource" path="res://assets/skins/eye.tres" id="skin_art"]
+[ext_resource type="Resource" path="res://assets/dungeon/skins/eye.tres" id="skin_art"]
 [ext_resource type="Script" path="res://scripts/enemies/shooter.gd" id="1"]
 
 [sub_resource type="CircleShape2D" id="CircleShape_shooter"]

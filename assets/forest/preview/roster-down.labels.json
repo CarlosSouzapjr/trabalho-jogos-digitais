@@ -1,0 +1,338 @@
+[
+  {
+    "asset": "oak_treant",
+    "text": "OAK TREANT",
+    "x": 80,
+    "y": 250,
+    "w": 118,
+    "h": 14,
+    "card": [
+      12,
+      44,
+      256,
+      394
+    ]
+  },
+  {
+    "asset": "autumn_treant",
+    "text": "AUTUMN TREANT",
+    "x": 318,
+    "y": 250,
+    "w": 154,
+    "h": 14,
+    "card": [
+      268,
+      44,
+      256,
+      394
+    ]
+  },
+  {
+    "asset": "ivy_sentinel",
+    "text": "IVY SENTINEL",
+    "x": 580,
+    "y": 250,
+    "w": 142,
+    "h": 14,
+    "card": [
+      524,
+      44,
+      256,
+      394
+    ]
+  },
+  {
+    "asset": "flowering_sentinel",
+    "text": "FLOWERING SENTINEL",
+    "x": 800,
+    "y": 250,
+    "w": 214,
+    "h": 14,
+    "card": [
+      780,
+      44,
+      256,
+      394
+    ]
+  },
+  {
+    "asset": "grove_stag",
+    "text": "GROVE STAG",
+    "x": 80,
+    "y": 644,
+    "w": 118,
+    "h": 14,
+    "card": [
+      12,
+      438,
+      256,
+      394
+    ]
+  },
+  {
+    "asset": "silver_grove_stag",
+    "text": "SILVER GROVE STAG",
+    "x": 294,
+    "y": 644,
+    "w": 202,
+    "h": 14,
+    "card": [
+      268,
+      438,
+      256,
+      394
+    ]
+  },
+  {
+    "asset": "stag_beetle",
+    "text": "STAG BEETLE",
+    "x": 586,
+    "y": 644,
+    "w": 130,
+    "h": 14,
+    "card": [
+      524,
+      438,
+      256,
+      394
+    ]
+  },
+  {
+    "asset": "amber_beetle",
+    "text": "AMBER BEETLE",
+    "x": 836,
+    "y": 644,
+    "w": 142,
+    "h": 14,
+    "card": [
+      780,
+      438,
+      256,
+      394
+    ]
+  },
+  {
+    "asset": "fly_agaric",
+    "text": "FLY AGARIC",
+    "x": 80,
+    "y": 1038,
+    "w": 118,
+    "h": 14,
+    "card": [
+      12,
+      832,
+      256,
+      394
+    ]
+  },
+  {
+    "asset": "violet_toadstool",
+    "text": "VIOLET TOADSTOOL",
+    "x": 300,
+    "y": 1038,
+    "w": 190,
+    "h": 14,
+    "card": [
+      268,
+      832,
+      256,
+      394
+    ]
+  },
+  {
+    "asset": "moss_slime",
+    "text": "MOSS SLIME",
+    "x": 592,
+    "y": 1038,
+    "w": 118,
+    "h": 14,
+    "card": [
+      524,
+      832,
+      256,
+      394
+    ]
+  },
+  {
+    "asset": "sap_slime",
+    "text": "SAP SLIME",
+    "x": 854,
+    "y": 1038,
+    "w": 106,
+    "h": 14,
+    "card": [
+      780,
+      832,
+      256,
+      394
+    ]
+  },
+  {
+    "asset": "canopy_spider",
+    "text": "CANOPY SPIDER",
+    "x": 62,
+    "y": 1432,
+    "w": 154,
+    "h": 14,
+    "card": [
+      12,
+      1226,
+      256,
+      394
+    ]
+  },
+  {
+    "asset": "birch_spider",
+    "text": "BIRCH SPIDER",
+    "x": 324,
+    "y": 1432,
+    "w": 142,
+    "h": 14,
+    "card": [
+      268,
+      1226,
+      256,
+      394
+    ]
+  },
+  {
+    "asset": "orchard_bat",
+    "text": "ORCHARD BAT",
+    "x": 586,
+    "y": 1432,
+    "w": 130,
+    "h": 14,
+    "card": [
+      524,
+      1226,
+      256,
+      394
+    ]
+  },
+  {
+    "asset": "dusk_bat",
+    "text": "DUSK BAT",
+    "x": 860,
+    "y": 1432,
+    "w": 94,
+    "h": 14,
+    "card": [
+      780,
+      1226,
+      256,
+      394
+    ]
+  },
+  {
+    "asset": "woodland_rat",
+    "text": "WOODLAND RAT",
+    "x": 68,
+    "y": 1826,
+    "w": 142,
+    "h": 14,
+    "card": [
+      12,
+      1620,
+      256,
+      394
+    ]
+  },
+  {
+    "asset": "hazel_rat",
+    "text": "HAZEL RAT",
+    "x": 342,
+    "y": 1826,
+    "w": 106,
+    "h": 14,
+    "card": [
+      268,
+      1620,
+      256,
+      394
+    ]
+  },
+  {
+    "asset": "ruin_golem",
+    "text": "RUIN GOLEM",
+    "x": 592,
+    "y": 1826,
+    "w": 118,
+    "h": 14,
+    "card": [
+      524,
+      1620,
+      256,
+      394
+    ]
+  },
+  {
+    "asset": "autumn_ruin_golem",
+    "text": "AUTUMN RUIN GOLEM",
+    "x": 806,
+    "y": 1826,
+    "w": 202,
+    "h": 14,
+    "card": [
+      780,
+      1620,
+      256,
+      394
+    ]
+  },
+  {
+    "asset": "rootbound_mimic",
+    "text": "ROOTBOUND MIMIC",
+    "x": 50,
+    "y": 2220,
+    "w": 178,
+    "h": 14,
+    "card": [
+      12,
+      2014,
+      256,
+      394
+    ]
+  },
+  {
+    "asset": "blossom_mimic",
+    "text": "BLOSSOM MIMIC",
+    "x": 318,
+    "y": 2220,
+    "w": 154,
+    "h": 14,
+    "card": [
+      268,
+      2014,
+      256,
+      394
+    ]
+  },
+  {
+    "asset": "grove_watcher",
+    "text": "GROVE WATCHER",
+    "x": 574,
+    "y": 2220,
+    "w": 154,
+    "h": 14,
+    "card": [
+      524,
+      2014,
+      256,
+      394
+    ]
+  },
+  {
+    "asset": "autumn_watcher",
+    "text": "AUTUMN WATCHER",
+    "x": 824,
+    "y": 2220,
+    "w": 166,
+    "h": 14,
+    "card": [
+      780,
+      2014,
+      256,
+      394
+    ]
+  }
+]

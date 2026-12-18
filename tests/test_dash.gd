@@ -31,6 +31,9 @@ func run_tests() -> void:
 	for i in range(12): player._physics_process(1.0 / 60.0)
 	assert(player.position.y < 220, "Deve atravessar os dois alvos")
 	assert(is_equal_approx(target.total_damage, 2.0) and is_equal_approx(second.total_damage, 2.0))
+	var effects := get_nodes_in_group("player_effects")
+	assert(effects.filter(func(effect: AnimatedSprite2D) -> bool: return effect.animation == &"DashDust").size() == 2)
+	assert(effects.filter(func(effect: AnimatedSprite2D) -> bool: return effect.animation == &"DashImpact").size() == 2)
 	assert(get_nodes_in_group("projectiles").is_empty())
 	assert(player.collision_mask == 7 and player.dash_remaining == 0)
 	var end: Vector2 = player.position

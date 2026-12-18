@@ -59,7 +59,7 @@ const ERUPTION_COLOR := Color(0.86, 0.28, 0.53)
 @onready var body_visual: Polygon2D = $Visual/Body
 @onready var canopy_visual: Polygon2D = $Visual/Canopy
 @onready var boss_hud: CanvasLayer = $BossHUD
-@onready var health_bar: ProgressBar = $BossHUD/HealthBar
+@onready var health_bar: TextureProgressBar = $BossHUD/HealthBar
 @onready var leaves: Node2D = $Leaves
 
 var state := State.MOVE

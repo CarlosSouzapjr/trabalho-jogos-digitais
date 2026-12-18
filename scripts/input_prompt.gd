@@ -6,16 +6,19 @@ const FONT = preload("res://assets/ui/hearthmark/font/hearthmark5x7.ttf")
 var elapsed := 0.0
 var visual: Dictionary
 
+@onready var input_prompts: Node = get_node("/root/InputPrompts")
+@onready var game_settings: Node = get_node("/root/GameSettings")
+
 func _ready() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	custom_minimum_size = Vector2(64, 36)
-	InputPrompts.device_changed.connect(refresh)
-	GameSettings.settings_changed.connect(refresh)
+	input_prompts.device_changed.connect(refresh)
+	game_settings.settings_changed.connect(refresh)
 	refresh()
 
 func refresh() -> void:
-	visual = InputPrompts.visual(action, int(elapsed * 6.0) if animated else 0)
+	visual = input_prompts.visual(action, int(elapsed * 6.0) if animated else 0)
 	queue_redraw()
 
 func _process(delta: float) -> void:

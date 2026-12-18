@@ -1,5 +1,7 @@
 extends RefCounted
 
+const VfxStrip := preload("res://scripts/vfx_strip.gd")
+
 enum Style { EMBER, ARCANE, NOVA, LEAF, PLAYER_FIRE, PLAYER_SPECTRAL }
 
 const CLIPS := {
@@ -28,7 +30,6 @@ const CLIPS := {
 		preload("res://assets/impact-vfx-v2/sheets/magic_orb_impact_c.png"),
 		[70, 50, 80, 60, 70, 80, 90, 110, 220], Color(0.65, 1.45, 1.25, 0.9)],
 }
-const CELL := 48
 
 static var frames_cache: Dictionary
 
@@ -37,8 +38,8 @@ static func create(style: Style, impact: bool) -> AnimatedSprite2D:
 	if not frames_cache.has(style):
 		var clip: Array = CLIPS[style]
 		var frames := SpriteFrames.new()
-		add_strip(frames, &"flight", clip[0], [clip[1]], true)
-		add_strip(frames, &"impact", clip[2], clip[3], false)
+		VfxStrip.add_animation(frames, &"flight", clip[0], [clip[1]], true)
+		VfxStrip.add_animation(frames, &"impact", clip[2], clip[3], false)
 		frames_cache[style] = frames
 	var sprite := AnimatedSprite2D.new()
 	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -62,15 +63,3 @@ static func show_impact(projectile: Node2D, style: Style, direction: Vector2, si
 	impact.rotation = direction.angle()
 	impact.scale *= size_multiplier
 	effect_parent.add_child(impact)
-
-
-static func add_strip(frames: SpriteFrames, name: StringName, sheet: Texture2D, durations: Array, loop: bool) -> void:
-	frames.add_animation(name)
-	frames.set_animation_speed(name, 10.0)
-	frames.set_animation_loop(name, loop)
-	for i in range(sheet.get_width() / CELL):
-		var region := AtlasTexture.new()
-		region.atlas = sheet
-		region.region = Rect2(i * CELL, 0, CELL, CELL)
-		region.filter_clip = true
-		frames.add_frame(name, region, durations[i % durations.size()] / 100.0)

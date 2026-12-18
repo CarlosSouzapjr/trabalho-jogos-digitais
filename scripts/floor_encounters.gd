@@ -10,6 +10,7 @@ const ENEMIES: Array[PackedScene] = [
 ]
 const ENEMY_WEIGHTS := [35.0, 25.0, 18.0, 13.0, 9.0]
 const CHASER := 0
+const SHOOTER := 2
 const GRID := 80
 const BORDER := 96
 const SPACING := 96.0

@@ -19,6 +19,8 @@ const TILE_SIZE := 160.0
 
 const PROJECTILE_SCENE := preload("res://scenes/projectile.tscn")
 const PICKUP_SCRIPT := preload("res://scripts/item_pickup.gd")
+const ActorShadow := preload("res://scripts/actor_shadow.gd")
+const PlayerEffects := preload("res://scripts/player_effects.gd")
 
 var facing_direction: Vector2 = Vector2.DOWN
 var shot_cooldown: float = 0.0
@@ -42,8 +44,11 @@ var range_bonus_tiles: float = 0.0
 var knockback_remaining: float = 0.0
 var knockback_direction := Vector2.ZERO
 var pickup_prompt: Control
+var interact_with_environment: Callable
 
 @onready var aim_indicator: Node2D = $AimIndicator
+@onready var shield_visual: AnimatedSprite2D = $ShieldVisual
+@onready var player_sprite := $Sprite2D
 
 
 func _ready() -> void:
@@ -56,6 +61,8 @@ func _ready() -> void:
 	pickup_prompt.z_index = 10
 	pickup_prompt.hide()
 	add_child(pickup_prompt)
+	ActorShadow.ensure(self, $CollisionShape2D)
+	player_sprite.one_shot_finished.connect(on_player_animation_finished)
 	current_health = max_health
 	aim_indicator.rotation = facing_direction.angle()
 	health_changed.emit(current_health, max_health)
@@ -72,6 +79,7 @@ func take_damage(amount: int = 1, hit_direction: Vector2 = Vector2.ZERO) -> void
 		return
 	if has_item_effect("shield") and shield_remaining() <= 0.0:
 		shield_cooldowns[equipped_item.id] = equipped_item.shield_cooldown / attack_speed()
+		shield_visual.show_break()
 		queue_redraw()
 		return
 	start_knockback(hit_direction)
@@ -109,9 +117,24 @@ func set_health(value: int) -> void:
 	var new_health := clampi(value, 0, max_health)
 	if new_health == current_health:
 		return
+	var previous := current_health
 	current_health = new_health
 	health_changed.emit(current_health, max_health)
 	if current_health == 0:
+		player_sprite.modulate.a = 1.0
+		aim_indicator.hide()
+		player_sprite.play_once("death", facing_direction, 0.95)
+	elif previous == 0:
+		player_sprite.clear_one_shot()
+		player_sprite.set_process(true)
+		aim_indicator.show()
+	elif current_health < previous:
+		player_sprite.play_once("hurt", facing_direction, 0.28)
+
+
+func on_player_animation_finished(animation: String) -> void:
+	if animation == "death" and current_health == 0:
+		player_sprite.set_process(false)
 		died.emit()
 
 
@@ -144,8 +167,9 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 	if Input.is_action_just_pressed("interact"):
 		var pickup := nearest_pickup()
-		if pickup != null:
-			collect_pickup(pickup)
+		var collected := pickup != null and collect_pickup(pickup)
+		if not collected and interact_with_environment.is_valid() and interact_with_environment.call():
+			return
 	shot_cooldown = maxf(0.0, shot_cooldown - delta)
 	if has_item_effect("dash"):
 		pass # A mira ativa o dash; este equipamento substitui os projéteis.
@@ -221,6 +245,7 @@ func start_dash() -> void:
 	dash_hits.clear()
 	dash_original_mask = collision_mask
 	set_collision_mask_value(2, false)
+	PlayerEffects.spawn(get_parent(), &"DashDust", global_position + Vector2.DOWN * 10.0)
 
 
 func advance_dash(delta: float) -> void:
@@ -240,23 +265,29 @@ func advance_dash(delta: float) -> void:
 	query.exclude = [get_rid()]
 	for hit in get_world_2d().direct_space_state.intersect_shape(query, 64):
 		var target: Object = hit.collider
+		var hit_position: Vector2 = hit.collider.global_position
 		if target.is_in_group("enemy_projectile_hitboxes"):
 			target = target.get_parent()
 		var id := target.get_instance_id()
 		if not dash_hits.has(id) and target.has_method("take_damage"):
 			dash_hits[id] = true
 			target.take_damage(dash_damage)
+			PlayerEffects.spawn(get_parent(), &"DashImpact", hit_position)
 	dash_remaining = maxf(0.0, dash_remaining - step)
 	if collision != null or dash_remaining <= 0.0:
+		PlayerEffects.spawn(get_parent(), &"DashDust", global_position + Vector2.DOWN * 10.0)
+		if collision != null:
+			PlayerEffects.spawn(get_parent(), &"DashImpact", collision.get_position())
 		dash_remaining = 0.0
 		collision_mask = dash_original_mask
 		velocity = Vector2.ZERO
-	queue_redraw()
 
 
 func update_item_timers(delta: float) -> void:
 	enemy_hit_grace_remaining = maxf(0.0, enemy_hit_grace_remaining - delta)
-	$Sprite2D.modulate.a = 0.45 if enemy_hit_grace_remaining > 0.0 and fmod(enemy_hit_grace_remaining, 0.15) > 0.075 else 1.0
+	var grace_blink := enemy_hit_grace_remaining > 0.0 and fmod(enemy_hit_grace_remaining, 0.15) > 0.075
+	var blink: bool = player_sprite.one_shot != "hurt" and grace_blink
+	player_sprite.modulate.a = 0.45 if blink else 1.0
 	# O tempo continua contando mesmo com o escudo no chão; trocar não restaura a carga.
 	for id in shield_cooldowns:
 		shield_cooldowns[id] = maxf(0.0, shield_cooldowns[id] - delta)
@@ -294,13 +325,13 @@ func nearest_pickup() -> Node2D:
 	return nearest
 
 
-func collect_pickup(pickup: Node2D) -> void:
+func collect_pickup(pickup: Node2D) -> bool:
 	if pickup.is_queued_for_deletion():
-		return
+		return false
 	var item: Resource = pickup.item
 	if item.kind == 1:
 		if not consume_item(item):
-			return
+			return false
 	else:
 		if equipped_item != null:
 			var dropped := PICKUP_SCRIPT.new()
@@ -313,6 +344,7 @@ func collect_pickup(pickup: Node2D) -> void:
 		item_changed.emit(equipped_item)
 	pickup.queue_free()
 	queue_redraw()
+	return true
 
 
 func consume_item(item: Resource) -> bool:
@@ -321,6 +353,7 @@ func consume_item(item: Resource) -> bool:
 			if current_health >= max_health:
 				return false
 			heal(item.health_units)
+			PlayerEffects.spawn(get_parent(), &"HealParticles", global_position + Vector2.DOWN * 9.0)
 		"max_health":
 			max_health += item.health_units
 			current_health = mini(current_health + item.health_units, max_health)
@@ -347,11 +380,6 @@ func consume_item(item: Resource) -> bool:
 
 
 func _draw() -> void:
-	if dash_remaining > 0.0:
-		draw_line(-dash_direction * 24, -dash_direction * 55, Color(0.8, 0.55, 1, 0.7), 12)
-	elif has_item_effect("shield"):
-		draw_arc(Vector2.ZERO, 29, 0, TAU, 48,
-			Color(0.4, 1, 0.65, 0.9) if shield_remaining() <= 0.0 else Color(0.4, 1, 0.65, 0.15), 2.5)
-	elif has_item_effect("charged") and charge_elapsed > 0.0:
+	if has_item_effect("charged") and charge_elapsed > 0.0:
 		var fraction := clampf(charge_elapsed / charge_duration(), 0.0, 1.0)
 		draw_arc(Vector2.ZERO, 29, -PI / 2.0, -PI / 2.0 + TAU * fraction, 48, Color(1, 0.65, 0.25), 3)

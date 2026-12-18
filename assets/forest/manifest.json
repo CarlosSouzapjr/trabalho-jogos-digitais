@@ -1,0 +1,463 @@
+{
+  "slug": "forest",
+  "title": "Voxel Forest & Overgrown Ruins Pack",
+  "description": "CC0 woodland creatures and reclaimed stone ruins. Branching treants, antlered grove stags, stag beetles, ivy sentinels and mossy ruin inhabitants; twelve geometries plus twelve explicit palette variants.",
+  "license": "CC0-1.0",
+  "counts": {
+    "creatures": 24,
+    "props": 6,
+    "modelFamilies": 12,
+    "animationStrips": 350,
+    "frames": 2248,
+    "distinctTiles": 283,
+    "tileImages": 1269
+  },
+  "modelNote": "Procedural voxel models; named material and equipment variants share model programs.",
+  "assets": [
+    {
+      "set": "creatures",
+      "names": [
+        "oak_treant",
+        "autumn_treant",
+        "ivy_sentinel",
+        "flowering_sentinel",
+        "grove_stag",
+        "silver_grove_stag",
+        "stag_beetle",
+        "amber_beetle",
+        "fly_agaric",
+        "violet_toadstool",
+        "moss_slime",
+        "sap_slime",
+        "canopy_spider",
+        "birch_spider",
+        "orchard_bat",
+        "dusk_bat",
+        "woodland_rat",
+        "hazel_rat",
+        "ruin_golem",
+        "autumn_ruin_golem",
+        "rootbound_mimic",
+        "blossom_mimic",
+        "grove_watcher",
+        "autumn_watcher"
+      ]
+    },
+    {
+      "set": "props",
+      "names": [
+        "rubble",
+        "pillar",
+        "altar",
+        "door_wood",
+        "woodland_mushroom",
+        "grove_crystal"
+      ]
+    }
+  ],
+  "creatureModels": [
+    {
+      "name": "oak_treant",
+      "model": "creature",
+      "provenance": "authored geometry",
+      "geometry": "biped",
+      "modelOptions": {
+        "archetype": "biped",
+        "canopy": true,
+        "branches": true,
+        "roots": true
+      },
+      "palette": [
+        "#9a5a32",
+        "#3a2a1e",
+        "#6d9444",
+        "#ffd35c",
+        "#25203a",
+        "#a3b955"
+      ]
+    },
+    {
+      "name": "autumn_treant",
+      "model": "creature",
+      "provenance": "palette variant",
+      "geometry": "biped",
+      "variantOf": "oak_treant",
+      "modelOptions": {
+        "archetype": "biped",
+        "canopy": true,
+        "branches": true,
+        "roots": true
+      },
+      "palette": [
+        "#b0806c",
+        "#6b4423",
+        "#c4643e",
+        "#ffd35c",
+        "#25203a",
+        "#e3b341"
+      ]
+    },
+    {
+      "name": "ivy_sentinel",
+      "model": "creature",
+      "provenance": "authored geometry",
+      "geometry": "sentinel",
+      "modelOptions": {
+        "archetype": "sentinel",
+        "moss": true,
+        "roots": true
+      },
+      "palette": [
+        "#a2917f",
+        "#52465a",
+        "#6d9444",
+        "#58d8a8",
+        "#25203a",
+        "#c2b29b"
+      ]
+    },
+    {
+      "name": "flowering_sentinel",
+      "model": "creature",
+      "provenance": "palette variant",
+      "geometry": "sentinel",
+      "variantOf": "ivy_sentinel",
+      "modelOptions": {
+        "archetype": "sentinel",
+        "moss": true,
+        "roots": true
+      },
+      "palette": [
+        "#c2b29b",
+        "#a2917f",
+        "#9a5fae",
+        "#ffd35c",
+        "#25203a",
+        "#f2a7c0"
+      ]
+    },
+    {
+      "name": "grove_stag",
+      "model": "creature",
+      "provenance": "authored geometry",
+      "geometry": "quadruped",
+      "modelOptions": {
+        "archetype": "quadruped",
+        "antlers": true,
+        "bushyTail": true
+      },
+      "palette": [
+        "#9a5a32",
+        "#6b4423",
+        "#a2917f",
+        "#ffd35c",
+        "#25203a",
+        "#c2b29b"
+      ]
+    },
+    {
+      "name": "silver_grove_stag",
+      "model": "creature",
+      "provenance": "palette variant",
+      "geometry": "quadruped",
+      "variantOf": "grove_stag",
+      "modelOptions": {
+        "archetype": "quadruped",
+        "antlers": true,
+        "bushyTail": true
+      },
+      "palette": [
+        "#a7b1c2",
+        "#5f6a7d",
+        "#e6edf5",
+        "#8ef6f0",
+        "#25203a",
+        "#eeeee6"
+      ]
+    },
+    {
+      "name": "stag_beetle",
+      "model": "creature",
+      "provenance": "authored geometry",
+      "geometry": "beetle",
+      "modelOptions": {
+        "archetype": "beetle",
+        "mandibles": true
+      },
+      "palette": [
+        "#41642f",
+        "#25203a",
+        "#6b4423",
+        "#ffd35c",
+        "#15131c",
+        "#a3b955"
+      ]
+    },
+    {
+      "name": "amber_beetle",
+      "model": "creature",
+      "provenance": "palette variant",
+      "geometry": "beetle",
+      "variantOf": "stag_beetle",
+      "modelOptions": {
+        "archetype": "beetle",
+        "mandibles": true
+      },
+      "palette": [
+        "#c4643e",
+        "#6b4423",
+        "#e3b341",
+        "#ffd35c",
+        "#25203a",
+        "#c2b29b"
+      ]
+    },
+    {
+      "name": "fly_agaric",
+      "model": "mushroom",
+      "provenance": "derived dungeon geometry",
+      "geometry": "mushroom",
+      "palette": [
+        "#c8373a",
+        "#c9ab74",
+        "#e6b894",
+        "#eeeee6"
+      ]
+    },
+    {
+      "name": "violet_toadstool",
+      "model": "mushroom",
+      "provenance": "palette variant",
+      "geometry": "mushroom",
+      "variantOf": "fly_agaric",
+      "palette": [
+        "#7a3f8f",
+        "#a2917f",
+        "#c2b29b",
+        "#d29bff"
+      ]
+    },
+    {
+      "name": "moss_slime",
+      "model": "slime",
+      "provenance": "derived dungeon geometry",
+      "geometry": "slime",
+      "palette": [
+        "#41642f",
+        "#6d9444",
+        "#a3b955"
+      ]
+    },
+    {
+      "name": "sap_slime",
+      "model": "slime",
+      "provenance": "palette variant",
+      "geometry": "slime",
+      "variantOf": "moss_slime",
+      "palette": [
+        "#9a5a32",
+        "#e3b341",
+        "#ffd35c"
+      ]
+    },
+    {
+      "name": "canopy_spider",
+      "model": "spider",
+      "provenance": "derived dungeon geometry",
+      "geometry": "spider",
+      "palette": [
+        "#41642f",
+        "#6d9444",
+        "#e3b341",
+        "#ffd35c",
+        "#eeeee6",
+        "#52465a",
+        "#a3b955"
+      ]
+    },
+    {
+      "name": "birch_spider",
+      "model": "spider",
+      "provenance": "palette variant",
+      "geometry": "spider",
+      "variantOf": "canopy_spider",
+      "palette": [
+        "#c2b29b",
+        "#eeeee6",
+        "#9a5a32",
+        "#ffd35c",
+        "#eeeee6",
+        "#a2917f",
+        "#c2b29b"
+      ]
+    },
+    {
+      "name": "orchard_bat",
+      "model": "bat",
+      "provenance": "derived dungeon geometry",
+      "geometry": "bat",
+      "palette": [
+        "#9a5a32",
+        "#6b4423",
+        "#a2917f",
+        "#ffd35c",
+        "#eeeee6"
+      ]
+    },
+    {
+      "name": "dusk_bat",
+      "model": "bat",
+      "provenance": "palette variant",
+      "geometry": "bat",
+      "variantOf": "orchard_bat",
+      "palette": [
+        "#85788a",
+        "#52465a",
+        "#7a3f8f",
+        "#e3b341",
+        "#eeeee6"
+      ]
+    },
+    {
+      "name": "woodland_rat",
+      "model": "rat",
+      "provenance": "derived dungeon geometry",
+      "geometry": "rat",
+      "palette": [
+        "#9a5a32",
+        "#6b4423",
+        "#e6b894",
+        "#25203a",
+        "#c2b29b",
+        "#eeeee6"
+      ]
+    },
+    {
+      "name": "hazel_rat",
+      "model": "rat",
+      "provenance": "palette variant",
+      "geometry": "rat",
+      "variantOf": "woodland_rat",
+      "palette": [
+        "#c2b29b",
+        "#a2917f",
+        "#e6b894",
+        "#25203a",
+        "#eeeee6",
+        "#eeeee6"
+      ]
+    },
+    {
+      "name": "ruin_golem",
+      "model": "golem",
+      "provenance": "derived dungeon geometry",
+      "geometry": "golem",
+      "palette": [
+        "#a2917f",
+        "#c2b29b",
+        "#85788a",
+        "#6d9444",
+        "#a3b955",
+        "#52465a",
+        "#41642f",
+        "#a3b955",
+        "#d2fff5",
+        "#c2b29b",
+        "#58d8a8"
+      ]
+    },
+    {
+      "name": "autumn_ruin_golem",
+      "model": "golem",
+      "provenance": "palette variant",
+      "geometry": "golem",
+      "variantOf": "ruin_golem",
+      "palette": [
+        "#b0806c",
+        "#c2b29b",
+        "#8a6068",
+        "#c4643e",
+        "#e3b341",
+        "#52465a",
+        "#9a5a32",
+        "#ffd35c",
+        "#eeeee6",
+        "#a2917f",
+        "#e3b341"
+      ]
+    },
+    {
+      "name": "rootbound_mimic",
+      "model": "mimic",
+      "provenance": "derived dungeon geometry",
+      "geometry": "mimic",
+      "palette": [
+        "#9a5a32",
+        "#6b4423",
+        "#6d9444",
+        "#41642f",
+        "#e3b341",
+        "#4a0f14",
+        "#c4643e",
+        "#eeeee6",
+        "#ffd35c",
+        "#25203a"
+      ]
+    },
+    {
+      "name": "blossom_mimic",
+      "model": "mimic",
+      "provenance": "palette variant",
+      "geometry": "mimic",
+      "variantOf": "rootbound_mimic",
+      "palette": [
+        "#a2917f",
+        "#52465a",
+        "#9a5fae",
+        "#7a3f8f",
+        "#e3b341",
+        "#4a0f14",
+        "#f2a7c0",
+        "#eeeee6",
+        "#d29bff",
+        "#25203a"
+      ]
+    },
+    {
+      "name": "grove_watcher",
+      "model": "eye",
+      "provenance": "derived dungeon geometry",
+      "geometry": "eye",
+      "palette": [
+        "#c2b29b",
+        "#a2917f",
+        "#6d9444",
+        "#25203a",
+        "#41642f",
+        "#a3b955",
+        "#58d8a8"
+      ]
+    },
+    {
+      "name": "autumn_watcher",
+      "model": "eye",
+      "provenance": "palette variant",
+      "geometry": "eye",
+      "variantOf": "grove_watcher",
+      "palette": [
+        "#c2b29b",
+        "#b0806c",
+        "#e3b341",
+        "#25203a",
+        "#9a5a32",
+        "#c4643e",
+        "#ffd35c"
+      ]
+    }
+  ],
+  "environment": {
+    "tileSize": 32,
+    "artPixelSize": 2,
+    "floorDetail": "forest"
+  }
+}

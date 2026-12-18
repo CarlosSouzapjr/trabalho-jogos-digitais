@@ -2,6 +2,9 @@ extends Node2D
 ## Instruções no mundo: acompanham a sala, não a câmera.
 const PROMPT = preload("res://scripts/input_prompt.gd")
 
+@onready var input_prompts: Node = get_node("/root/InputPrompts")
+@onready var game_settings: Node = get_node("/root/GameSettings")
+
 func _ready() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	modulate = Color(0.85, 0.83, 0.73, 0.8)
@@ -27,8 +30,8 @@ func _ready() -> void:
 			var prompt := PROMPT.new()
 			prompt.action = action
 			row.add_child(prompt)
-	InputPrompts.device_changed.connect(update_icons)
-	GameSettings.settings_changed.connect(update_icons)
+	input_prompts.device_changed.connect(update_icons)
+	game_settings.settings_changed.connect(update_icons)
 	update_icons()
 
 func update_icons() -> void:
@@ -37,7 +40,7 @@ func update_icons() -> void:
 		for prompt in row.get_children():
 			if not prompt is PROMPT:
 				continue
-			var event := InputPrompts.binding(prompt.action)
+			var event: InputEvent = input_prompts.binding(prompt.action)
 			var key := str(prompt.action)
 			if event is InputEventJoypadMotion and event.axis < 4:
 				key = "stick_left" if event.axis < 2 else "stick_right"

@@ -317,6 +317,7 @@ class Suite extends Node2D:
 		for door: StaticBody2D in stage.room_doors[stage.layout.boss]:
 			assert(not (door.get_child(0) as CollisionShape2D).disabled)
 
+		player.global_position = boss_room.to_global(GENERATOR.UNIT / 2.0 + Vector2.DOWN * 176.0)
 		boss.take_damage(1000.0)
 		await get_tree().process_frame
 		await get_tree().physics_frame
@@ -325,9 +326,11 @@ class Suite extends Node2D:
 		assert(stage.room_nodes[stage.layout.boss].has_node("FloorExit"))
 		for door: StaticBody2D in stage.room_doors[stage.layout.boss]:
 			assert((door.get_child(0) as CollisionShape2D).disabled)
-		assert(get_tree().get_nodes_in_group("item_pickups").size() == 2,
+		var pickups := get_tree().get_nodes_in_group("item_pickups")
+		assert(pickups.filter(func(node: Node) -> bool: return node.item.id != &"heal").size() == 2,
 			"A morte real do boss deve liberar a recompensa sem duplicá-la.")
-		assert(stage.floor_number == 1, "A saída não deve avançar o andar sem o jogador tocá-la.")
+		assert(stage.floor_number == 1, "A saída exige interação mesmo com o jogador sobre ela.")
+		assert(not stage.changing_floor, "Matar o boss sobre a escada não deve iniciar a transição.")
 
 		var first_exit: Area2D = stage.floor_exit
 		player.global_position = stage.room_nodes[0].global_position + GENERATOR.UNIT / 2.0
@@ -340,11 +343,16 @@ class Suite extends Node2D:
 		assert(get_tree().get_nodes_in_group("enemies").filter(
 			func(enemy: Node) -> bool: return enemy is Minotaur).is_empty(),
 			"Retornar à sala concluída não deve recriar o boss.")
-		assert(stage.floor_exit == first_exit and get_tree().get_nodes_in_group("item_pickups").size() == 2,
+		assert(stage.floor_exit == first_exit and get_tree().get_nodes_in_group("item_pickups") == pickups,
 			"Revisitar não deve duplicar a saída ou a recompensa.")
 		assert(stage.boss_scene_for_floor(2) == preload("res://scenes/enemies/bosses/lich.tscn"))
+		assert(not stage.try_use_floor_exit(), "Interagir fora da escada não deve avançar o andar.")
 
 		player.global_position = first_exit.global_position
+		for _frame in range(4):
+			await get_tree().physics_frame
+		assert(stage.floor_number == 1 and not stage.changing_floor)
+		assert(stage.try_use_floor_exit())
 		for _frame in range(20):
 			await get_tree().physics_frame
 			if stage.floor_number == 2:
