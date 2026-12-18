@@ -43,6 +43,15 @@ func _physics_process(delta: float) -> void:
 		return
 
 	var movement_velocity := Vector2.ZERO
+	if is_instance_valid(navigation_region):
+		var room_map := navigation_map()
+		if not room_map.is_valid() or NavigationServer2D.map_get_iteration_id(room_map) == 0:
+			move_with_knockback(Vector2.ZERO, delta)
+			return
+		if navigation_agent.get_navigation_map() != room_map:
+			navigation_agent.set_navigation_map(room_map)
+			_navigation_map_synced = true
+			_path_update_timer = 0.0
 	if _navigation_map_synced:
 		_path_update_timer -= delta
 		if _path_update_timer <= 0.0:
@@ -54,7 +63,7 @@ func _physics_process(delta: float) -> void:
 			if not navigation_agent.get_current_navigation_path().is_empty() and navigation_agent.is_target_reachable():
 				var direction := global_position.direction_to(next_path_position)
 				if not direction.is_zero_approx():
-					movement_velocity = direction * speed
+					movement_velocity = navigation.steer(self, direction, speed)
 
 	move_with_knockback(movement_velocity, delta)
 

@@ -16,6 +16,7 @@ func _ready() -> void:
 	global_position = room.global_position
 	for enemy in enemies.get_children():
 		enemy.target = player
+		enemy.navigation_region = $Navigation
 	update_activation()
 
 

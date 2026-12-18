@@ -1,0 +1,87 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/bosses/lich.gd" id="1"]
+
+[sub_resource type="CircleShape2D" id="CircleShape_lich"]
+radius = 28.0
+
+[sub_resource type="CircleShape2D" id="CircleShape_contact"]
+radius = 34.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_health"]
+bg_color = Color(0.63, 0.25, 0.66, 1)
+
+[node name="Lich" type="CharacterBody2D" groups=["enemies"]]
+collision_layer = 2
+collision_mask = 7
+motion_mode = 1
+script = ExtResource("1")
+max_health = 65
+speed = 85.0
+contact_damage = 1
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape_lich")
+
+[node name="ContactSensor" type="Area2D" parent="."]
+collision_layer = 0
+collision_mask = 1
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ContactSensor"]
+shape = SubResource("CircleShape_contact")
+
+[node name="Visual" type="Node2D" parent="."]
+
+[node name="Shadow" type="Polygon2D" parent="Visual"]
+position = Vector2(0, 17)
+polygon = PackedVector2Array(-36, 0, -26, -10, 0, -14, 26, -10, 36, 0, 26, 10, 0, 14, -26, 10)
+color = Color(0.035, 0.02, 0.07, 0.65)
+
+[node name="Body" type="Polygon2D" parent="Visual"]
+polygon = PackedVector2Array(0, -36, 21, -23, 34, 15, 30, 30, 12, 24, 0, 34, -12, 24, -30, 30, -34, 15, -21, -23)
+color = Color(0.28, 0.12, 0.44, 1)
+
+[node name="Mask" type="Polygon2D" parent="Visual"]
+polygon = PackedVector2Array(0, -23, 15, -16, 16, -2, 7, 9, -7, 9, -16, -2, -15, -16)
+color = Color(0.88, 0.85, 0.74, 1)
+
+[node name="Eyes" type="Polygon2D" parent="Visual"]
+polygon = PackedVector2Array(-11, -10, -2, -7, 2, -7, 11, -10, 9, -3, 2, -4, -2, -4, -9, -3)
+color = Color(0.13, 0.06, 0.2, 1)
+
+[node name="Amulet" type="Polygon2D" parent="Visual"]
+polygon = PackedVector2Array(0, 10, 6, 18, 0, 26, -6, 18)
+color = Color(0.38, 0.95, 0.85, 1)
+
+[node name="Conjured" type="Node2D" parent="."]
+top_level = true
+
+[node name="BossHUD" type="CanvasLayer" parent="."]
+layer = 20
+
+[node name="BossName" type="Label" parent="BossHUD"]
+anchors_preset = 10
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -300.0
+offset_top = 18.0
+offset_right = 300.0
+offset_bottom = 44.0
+grow_horizontal = 2
+theme_override_font_sizes/font_size = 22
+text = "LICH"
+horizontal_alignment = 1
+
+[node name="HealthBar" type="ProgressBar" parent="BossHUD"]
+anchors_preset = 10
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -300.0
+offset_top = 48.0
+offset_right = 300.0
+offset_bottom = 68.0
+grow_horizontal = 2
+theme_override_styles/fill = SubResource("StyleBox_health")
+max_value = 65.0
+value = 65.0
+show_percentage = false

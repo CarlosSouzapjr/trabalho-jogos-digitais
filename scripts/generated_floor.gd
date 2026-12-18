@@ -4,6 +4,15 @@ const Generator := preload("res://scripts/floor_generator.gd")
 const Encounters := preload("res://scripts/floor_encounters.gd")
 const NavigationRegion := preload("res://scripts/enemies/enemy_navigation_region.gd")
 const ItemPickup := preload("res://scripts/item_pickup.gd")
+const MINOTAUR_SCENE := preload("res://scenes/enemies/bosses/minotaur.tscn")
+const LICH_SCENE := preload("res://scenes/enemies/bosses/lich.tscn")
+const ELDER_TREANT_SCENE := preload("res://scenes/enemies/bosses/elder_treant.tscn")
+const FINAL_FLOOR := 3
+const BOSS_SCENES: Dictionary = {
+	1: MINOTAUR_SCENE,
+	2: LICH_SCENE,
+	3: ELDER_TREANT_SCENE,
+}
 const REWARD_ITEMS: Array[Resource] = [
 	preload("res://assets/items/spectral.tres"),
 	preload("res://assets/items/charged.tres"),
@@ -38,6 +47,7 @@ var camera_regions: Array[Rect2] = []
 var encounter_spawns: Dictionary
 var room_doors: Array[Array] = []
 var pending_navigation: Dictionary = {}
+var room_navigation: Dictionary[int, EnemyNavigationRegion] = {}
 var active_encounter := -1
 var enemies_remaining := 0
 var encounter_contents: Node2D
@@ -45,6 +55,8 @@ var cleared_rooms: Dictionary = {}
 var door_container: Node2D
 var floor_exit: Area2D
 var boss_defeated := false
+var boss_spawned := false
+var active_boss: Enemy
 var changing_floor := false
 var floor_rng := RandomNumberGenerator.new()
 
@@ -59,6 +71,8 @@ func _ready() -> void:
 func load_floor() -> void:
 	layout = Generator.generate(floor_seed, 32, floor_number)
 	boss_defeated = false
+	boss_spawned = false
+	active_boss = null
 	build_floor()
 	add_reward()
 	player.position = UNIT / 2.0
@@ -67,10 +81,7 @@ func load_floor() -> void:
 	$Instructions/Minimap.update_discovery()
 
 
-func on_boss_defeated(_boss: Enemy) -> void:
-	if boss_defeated:
-		return
-	boss_defeated = true
+func grant_boss_reward() -> void:
 	var reward := ItemPickup.new()
 	reward.item = reward_for_seed(floor_seed ^ 0xB05517)
 	reward.position = UNIT / 2.0 + Vector2.UP * 128.0
@@ -83,7 +94,7 @@ func unlock_floor_exit() -> void:
 		return
 	var exit := Area2D.new()
 	exit.name = "FloorExit"
-	exit.position = UNIT / 2.0
+	exit.position = UNIT / 2.0 + Vector2.DOWN * 176.0
 	exit.collision_layer = 0
 	exit.collision_mask = 1
 	var trigger := CollisionShape2D.new()
@@ -98,7 +109,7 @@ func unlock_floor_exit() -> void:
 	caption.position = Vector2(-110, 33)
 	caption.size.x = 220
 	caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	caption.text = "Próximo andar"
+	caption.text = "Concluir partida" if floor_number == FINAL_FLOOR else "Próximo andar"
 	exit.add_child(caption)
 	exit.body_entered.connect(on_floor_exit_entered)
 	room_nodes[layout.boss].add_child(exit)
@@ -107,6 +118,12 @@ func unlock_floor_exit() -> void:
 
 func on_floor_exit_entered(body: Node2D) -> void:
 	if body != player or changing_floor or active_encounter != -1:
+		return
+	if floor_number == FINAL_FLOOR:
+		var victory_title := "VITÓRIA · TERCEIRO ANDAR CONCLUÍDO"
+		room_nodes[layout.boss].set_meta("title", victory_title)
+		room_label.text = victory_title
+		floor_exit.queue_free()
 		return
 	changing_floor = true
 	advance_floor.call_deferred()
@@ -129,6 +146,7 @@ func advance_floor() -> void:
 	room_doors.clear()
 	cleared_rooms.clear()
 	pending_navigation.clear()
+	room_navigation.clear()
 	floor_number += 1
 	floor_seed = floor_rng.randi()
 	load_floor()
@@ -191,10 +209,10 @@ func build_floor() -> void:
 
 	encounter_spawns = Encounters.generate(layout, floor_seed, open_edges)
 	for id: int in encounter_spawns:
-		for spawn: Dictionary in encounter_spawns[id]:
-			if spawn.kind == Encounters.CHASER:
-				prepare_navigation(id)
-				break
+		if not encounter_spawns[id].is_empty():
+			prepare_navigation(id)
+	if boss_scene_for_floor(floor_number) != null:
+		prepare_navigation(layout.boss)
 
 
 func add_reward() -> void:
@@ -236,6 +254,7 @@ func prepare_navigation(id: int) -> void:
 	room.add_child(bounds)
 	var region := NavigationRegion.new()
 	region.navigation_bounds_path = NodePath("../NavigationBounds")
+	room_navigation[id] = region
 	pending_navigation[id] = true
 	region.navigation_baked.connect(func() -> void: pending_navigation.erase(id), CONNECT_ONE_SHOT)
 	room.add_child(region)
@@ -245,6 +264,9 @@ func try_start_encounter() -> void:
 	var position_in_floor := rooms.to_local(player.global_position)
 	var cell := Vector2i((position_in_floor / UNIT).floor())
 	var id: int = layout.occupied.get(cell, -1)
+	if id == layout.boss:
+		try_start_boss_encounter(id)
+		return
 	if not encounter_spawns.has(id) or cleared_rooms.has(id) or pending_navigation.has(id):
 		return
 	var player_shape: CircleShape2D = player.get_node("CollisionShape2D").shape
@@ -257,32 +279,100 @@ func try_start_encounter() -> void:
 	if spawns.is_empty():
 		clear_room(id)
 		return
-	active_encounter = id
-	enemies_remaining = spawns.size()
-	for door: StaticBody2D in room_doors[id]:
-		set_door_closed(door, true)
-	encounter_contents = Node2D.new()
+	begin_encounter(id)
 	var room := room_nodes[id]
-	room.add_child(encounter_contents)
 	for spawn: Dictionary in spawns:
 		var enemy := Encounters.ENEMIES[spawn.kind].instantiate() as Enemy
 		enemy.position = spawn.position - room.position
 		enemy.set("target", player)
-		enemy.died.connect(on_encounter_enemy_died, CONNECT_ONE_SHOT)
+		enemy.navigation_region = room_navigation.get(id)
 		encounter_contents.add_child(enemy)
 
 
-func on_encounter_enemy_died(_enemy: Enemy) -> void:
+func try_start_boss_encounter(id: int) -> void:
+	if boss_spawned or boss_defeated or cleared_rooms.has(id) or pending_navigation.has(id):
+		return
+
+	var boss_scene := boss_scene_for_floor(floor_number)
+	if boss_scene == null:
+		return
+
+	var player_shape: CircleShape2D = player.get_node("CollisionShape2D").shape
+	for door: StaticBody2D in room_doors[id]:
+		var size: Vector2 = door.get_meta("size")
+		var clearance := Rect2(door.global_position - size / 2.0, size).grow(player_shape.radius + 2.0)
+		if clearance.has_point(player.global_position):
+			return
+
+	boss_spawned = true
+	begin_encounter(id)
+	var boss := boss_scene.instantiate() as Enemy
+	boss.position = boss_spawn_position(id)
+	boss.set("target", player)
+	boss.navigation_region = room_navigation.get(id)
+	if boss is Lich or boss is ElderTreant:
+		var room := room_nodes[id]
+		boss.arena_bounds = Rect2(room.global_position, room.get_meta("size"))
+	active_boss = boss
+	encounter_contents.add_child(boss)
+
+
+func boss_spawn_position(id: int) -> Vector2:
+	var inward_direction := Vector2.ZERO
+	for passage: Dictionary in layout.passages:
+		if passage.b == id:
+			inward_direction = Vector2(passage.direction)
+			break
+		if passage.a == id:
+			inward_direction = -Vector2(passage.direction)
+			break
+	if inward_direction.is_zero_approx():
+		return UNIT / 2.0
+	return UNIT / 2.0 + inward_direction * 160.0
+
+
+func boss_scene_for_floor(number: int) -> PackedScene:
+	return BOSS_SCENES.get(number) as PackedScene
+
+
+func begin_encounter(id: int) -> void:
+	active_encounter = id
+	enemies_remaining = 0
+	for door: StaticBody2D in room_doors[id]:
+		set_door_closed(door, true)
+	encounter_contents = Node2D.new()
+	encounter_contents.child_entered_tree.connect(register_encounter_enemy)
+	room_nodes[id].add_child(encounter_contents)
+
+
+func register_encounter_enemy(node: Node) -> void:
+	if node is Enemy and not node.died.is_connected(on_encounter_enemy_died):
+		enemies_remaining += 1
+		node.died.connect(on_encounter_enemy_died, CONNECT_ONE_SHOT)
+
+
+func on_encounter_enemy_died(enemy: Enemy) -> void:
+	if enemy == active_boss:
+		boss_defeated = true
+		active_boss = null
 	enemies_remaining -= 1
 	if enemies_remaining == 0:
 		finish_encounter.call_deferred()
 
 
 func finish_encounter() -> void:
-	clear_room(active_encounter)
+	if active_encounter == -1 or enemies_remaining != 0:
+		return
+	var id := active_encounter
+	var boss_room: bool = id == layout.boss
+	if boss_room and not boss_defeated:
+		return
+	clear_room(id)
 	encounter_contents.queue_free()
 	encounter_contents = null
 	active_encounter = -1
+	if boss_room:
+		grant_boss_reward()
 
 
 func clear_room(id: int) -> void:

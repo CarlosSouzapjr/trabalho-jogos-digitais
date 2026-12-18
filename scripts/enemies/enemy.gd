@@ -11,6 +11,16 @@ const CONTACT_SCRIPT := preload("res://scripts/enemies/contact_damage.gd")
 @export var knockback_duration: float = 0.2
 @export var knockback_speed: float = 300.0
 
+@export_group("Navegação")
+@export var navigation_region: EnemyNavigationRegion
+@export_range(0.05, 2.0, 0.05) var navigation_repath_interval := 0.3
+@export_range(0.2, 3.0, 0.05) var navigation_stuck_time := 0.65
+@export_range(0.0, 20.0, 0.5) var navigation_clearance_margin := 2.0
+@export_range(0.0, 64.0, 1.0) var navigation_separation := 20.0
+
+@onready var movement_hitbox := get_node_or_null("CollisionShape2D") as CollisionShape2D
+
+var navigation := EnemyRoute.new()
 var current_health: float
 var _knockback_direction: Vector2 = Vector2.ZERO
 var _knockback_elapsed: float = 0.0
@@ -19,6 +29,8 @@ var _knockback_active: bool = false
 
 func _ready() -> void:
 	current_health = max_health
+	if is_instance_valid(navigation_region):
+		navigation_map(is_in_group("flying_enemies"))
 	var sensor := get_node_or_null("ContactSensor") as Area2D
 	if sensor == null:
 		sensor = Area2D.new()
@@ -39,6 +51,22 @@ func _ready() -> void:
 
 func can_deal_contact_damage() -> bool:
 	return not is_queued_for_deletion() and current_health > 0.0
+
+
+func navigation_clearance() -> float:
+	var hitbox := movement_hitbox
+	if hitbox == null or hitbox.shape == null:
+		return navigation_clearance_margin
+	var scale_factor := hitbox.global_scale.abs()
+	if hitbox.shape is CircleShape2D:
+		return (hitbox.shape as CircleShape2D).radius * maxf(scale_factor.x, scale_factor.y) + navigation_clearance_margin
+	return (hitbox.shape.get_rect().size * scale_factor).length() * 0.5 + navigation_clearance_margin
+
+
+func navigation_map(airborne: bool = false) -> RID:
+	if not is_instance_valid(navigation_region):
+		return RID()
+	return navigation_region.map_for(navigation_clearance(), airborne)
 
 
 func take_damage(amount: float) -> void:

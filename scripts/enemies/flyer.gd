@@ -64,12 +64,11 @@ func _physics_process(delta: float) -> void:
 		return
 
 	var distance := global_position.distance_to(target.global_position)
-	var direction := global_position.direction_to(target.global_position)
 	var movement_velocity := Vector2.ZERO
 	var stop_distance := maxf(0.0, stopping_distance)
 	if distance > stop_distance and delta > 0.0:
 		var approach_speed := minf(maxf(0.0, speed), (distance - stop_distance) / delta)
-		movement_velocity = direction * approach_speed
+		movement_velocity = navigation.movement(self, target.global_position, approach_speed, delta, true)
 	move_with_knockback(movement_velocity, delta)
 
 
