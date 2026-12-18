@@ -1,0 +1,8 @@
+config_version=5
+
+[application]
+config/name="trabalho jogos digitais"
+config/features=PackedStringArray("4.8")
+config/icon="res://assets/icon.svg"
+
+
