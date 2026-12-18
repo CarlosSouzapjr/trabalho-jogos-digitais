@@ -7,6 +7,7 @@ extends CharacterBody2D
 @export var damage: float = 1.0
 @export var radius: float = 6.0
 @export var max_distance: float = 240.0
+const SHOT_ART := preload("res://assets/fx/frames/fireball/play_2.png")
 
 var direction: Vector2 = Vector2.DOWN
 var spectral: bool = false
@@ -15,6 +16,7 @@ var distance_traveled: float = 0.0
 
 
 func _ready() -> void:
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	direction = direction.normalized()
 	# Camadas: 1 = paredes/jogador, 2 = alvos, 3 = obstáculos internos.
 	collision_mask = 3 if spectral else 7
@@ -24,7 +26,10 @@ func _ready() -> void:
 
 
 func _draw() -> void:
-	draw_circle(Vector2.ZERO, radius, Color(0.45, 0.85, 1, 0.8) if spectral else Color(1.0, 0.85, 0.25))
+	draw_set_transform(Vector2.ZERO, direction.angle())
+	var size := Vector2.ONE * radius * 4.4
+	var tint := Color(0.56, 1.0, 1.45, 0.8) if spectral else Color.WHITE
+	draw_texture_rect(SHOT_ART, Rect2(-size / 2.0, size), false, tint)
 
 
 func _physics_process(delta: float) -> void:

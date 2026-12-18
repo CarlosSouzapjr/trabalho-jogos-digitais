@@ -1,0 +1,270 @@
+{
+  "image": "atlas.png",
+  "size": [
+    2208,
+    96
+  ],
+  "pivotNote": "each effect has its own pivot: the floor point under its centre, in pixels from the top-left of the frame. Put it on the spot the effect should appear.",
+  "animations": {
+    "treant_roots_burst": {
+      "asset": "treant_roots",
+      "animation": "burst",
+      "w": 96,
+      "h": 96,
+      "frameCount": 8,
+      "loop": false,
+      "frameDurationsMs": [
+        80,
+        70,
+        160,
+        120,
+        120,
+        100,
+        100,
+        120
+      ],
+      "pivot": [
+        48,
+        76
+      ],
+      "rects": [
+        [
+          0,
+          0,
+          96,
+          96
+        ],
+        [
+          96,
+          0,
+          96,
+          96
+        ],
+        [
+          192,
+          0,
+          96,
+          96
+        ],
+        [
+          288,
+          0,
+          96,
+          96
+        ],
+        [
+          384,
+          0,
+          96,
+          96
+        ],
+        [
+          480,
+          0,
+          96,
+          96
+        ],
+        [
+          576,
+          0,
+          96,
+          96
+        ],
+        [
+          672,
+          0,
+          96,
+          96
+        ]
+      ]
+    },
+    "treant_leaves_fall": {
+      "asset": "treant_leaves",
+      "animation": "fall",
+      "w": 56,
+      "h": 56,
+      "frameCount": 6,
+      "loop": false,
+      "frameDurationsMs": [
+        60,
+        80,
+        110,
+        120,
+        130,
+        150
+      ],
+      "pivot": [
+        30,
+        44
+      ],
+      "rects": [
+        [
+          768,
+          0,
+          56,
+          56
+        ],
+        [
+          824,
+          0,
+          56,
+          56
+        ],
+        [
+          880,
+          0,
+          56,
+          56
+        ],
+        [
+          936,
+          0,
+          56,
+          56
+        ],
+        [
+          992,
+          0,
+          56,
+          56
+        ],
+        [
+          1048,
+          0,
+          56,
+          56
+        ]
+      ]
+    },
+    "treant_blighted_roots_burst": {
+      "asset": "treant_blighted_roots",
+      "animation": "burst",
+      "w": 96,
+      "h": 96,
+      "frameCount": 8,
+      "loop": false,
+      "frameDurationsMs": [
+        80,
+        70,
+        160,
+        120,
+        120,
+        100,
+        100,
+        120
+      ],
+      "pivot": [
+        48,
+        76
+      ],
+      "rects": [
+        [
+          1104,
+          0,
+          96,
+          96
+        ],
+        [
+          1200,
+          0,
+          96,
+          96
+        ],
+        [
+          1296,
+          0,
+          96,
+          96
+        ],
+        [
+          1392,
+          0,
+          96,
+          96
+        ],
+        [
+          1488,
+          0,
+          96,
+          96
+        ],
+        [
+          1584,
+          0,
+          96,
+          96
+        ],
+        [
+          1680,
+          0,
+          96,
+          96
+        ],
+        [
+          1776,
+          0,
+          96,
+          96
+        ]
+      ]
+    },
+    "treant_blighted_leaves_fall": {
+      "asset": "treant_blighted_leaves",
+      "animation": "fall",
+      "w": 56,
+      "h": 56,
+      "frameCount": 6,
+      "loop": false,
+      "frameDurationsMs": [
+        60,
+        80,
+        110,
+        120,
+        130,
+        150
+      ],
+      "pivot": [
+        30,
+        44
+      ],
+      "rects": [
+        [
+          1872,
+          0,
+          56,
+          56
+        ],
+        [
+          1928,
+          0,
+          56,
+          56
+        ],
+        [
+          1984,
+          0,
+          56,
+          56
+        ],
+        [
+          2040,
+          0,
+          56,
+          56
+        ],
+        [
+          2096,
+          0,
+          56,
+          56
+        ],
+        [
+          2152,
+          0,
+          56,
+          56
+        ]
+      ]
+    }
+  }
+}

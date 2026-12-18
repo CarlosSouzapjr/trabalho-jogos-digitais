@@ -1,6 +1,8 @@
 extends Enemy
 class_name Minotaur
 
+const Warning := preload("res://scripts/enemies/boss_warning.gd")
+
 enum State {
 	IDLE,
 	CHASE,
@@ -69,11 +71,14 @@ var charge_recoil_normal: Vector2 = Vector2.ZERO
 var double_dash_pending: bool = false
 var charge_elapsed: float = 0.0
 var charge_distance: float = 0.0
+var charge_warning_length: float
 var charge_exception_self_ids: Array[int] = []
 var charge_exception_other_ids: Array[int] = []
 
 
 func _ready() -> void:
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	charge_warning_length = charge_telegraph_length
 	speed = chase_speed
 	super._ready()
 	_update_health_bar()
@@ -209,6 +214,7 @@ func _process_chase(delta: float) -> void:
 
 func _process_cleave_windup(delta: float) -> void:
 	state_elapsed += delta
+	queue_redraw()
 	move_with_knockback(Vector2.ZERO, delta)
 	if state_elapsed >= cleave_windup * _windup_multiplier():
 		cleave_hit_player = false
@@ -227,6 +233,21 @@ func _process_cleave(delta: float) -> void:
 func _process_charge_windup(delta: float) -> void:
 	state_elapsed += delta
 	move_with_knockback(Vector2.ZERO, delta)
+	var body_shape: CollisionShape2D = $CollisionShape2D
+	var query := PhysicsShapeQueryParameters2D.new()
+	query.shape = body_shape.shape
+	query.transform = body_shape.global_transform
+	query.collision_mask = 5 # Paredes e obstáculos, sem bloquear a prévia no jogador.
+	if target is CollisionObject2D:
+		query.exclude = [(target as CollisionObject2D).get_rid()]
+	var max_length := charge_telegraph_length
+	if double_dash_pending:
+		var multiplier := enrage_charge_multiplier if enrage_triggered else 1.0
+		max_length = minf(max_length, double_dash_first_duration * charge_speed * multiplier)
+	query.motion = attack_direction * max_length
+	var clearance := get_world_2d().direct_space_state.cast_motion(query)
+	charge_warning_length = max_length * clearance[0] if not clearance.is_empty() else max_length
+	queue_redraw()
 	var duration := double_dash_windup if current_state == State.DOUBLE_DASH_WINDUP else charge_windup * _windup_multiplier()
 	if state_elapsed >= duration:
 		_begin_charge()
@@ -507,21 +528,13 @@ func _update_visuals() -> void:
 
 func _draw() -> void:
 	if current_state in [State.CLEAVE_WINDUP, State.CLEAVE]:
-		var points := PackedVector2Array([Vector2.ZERO])
-		var half_arc := deg_to_rad(cleave_arc_degrees * 0.5)
-		var center_angle := attack_direction.angle()
-		for step in range(13):
-			var angle := center_angle - half_arc + deg_to_rad(cleave_arc_degrees) * float(step) / 12.0
-			points.append(Vector2.from_angle(angle) * cleave_range)
-		draw_colored_polygon(points, Color(1.0, 0.72, 0.12, 0.3) if current_state == State.CLEAVE_WINDUP else Color(1.0, 0.2, 0.08, 0.38))
+		var windup := current_state == State.CLEAVE_WINDUP
+		var fill := Warning.progress(state_elapsed, cleave_windup * _windup_multiplier()) if windup else 1.0
+		var tint := Color(1.0, 0.74, 0.24, 0.78) if windup else Color(1.0, 0.30, 0.18, 0.88)
+		Warning.cone(self, attack_direction.angle(), deg_to_rad(cleave_arc_degrees * 0.5), cleave_range, fill, tint)
 	elif current_state in [State.CHARGE_WINDUP, State.DOUBLE_DASH_WINDUP]:
-		var end_point := attack_direction * charge_telegraph_length
-		draw_line(Vector2.ZERO, end_point, Color(1.0, 0.7, 0.08, 0.68), 12.0, true)
-		var side := attack_direction.orthogonal() * 18.0
-		draw_colored_polygon(PackedVector2Array([
-			end_point + attack_direction * 24.0,
-			end_point - attack_direction * 12.0 + side,
-			end_point - attack_direction * 12.0 - side,
-		]), Color(1.0, 0.7, 0.08, 0.8))
+		var duration := double_dash_windup if current_state == State.DOUBLE_DASH_WINDUP else charge_windup * _windup_multiplier()
+		Warning.lane(self, Vector2.ZERO, attack_direction.angle(), charge_warning_length, 52.0,
+			Warning.progress(state_elapsed, duration), Color(1.0, 0.72, 0.20, 0.82))
 	elif current_state == State.ENRAGE:
-		draw_arc(Vector2.ZERO, 42.0, 0.0, TAU, 48, Color(1.0, 0.18, 0.02, 0.7), 4.0)
+		Warning.marker(self, Vector2.ZERO, 42.0, 1.0, Color(1.0, 0.24, 0.12, 0.78), Warning.RING)

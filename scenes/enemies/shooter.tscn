@@ -1,5 +1,7 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=5 format=3]
 
+[ext_resource type="Script" path="res://scripts/dungeon_sprite.gd" id="skin_script"]
+[ext_resource type="Resource" path="res://assets/skins/mage.tres" id="skin_art"]
 [ext_resource type="Script" path="res://scripts/enemies/shooter.gd" id="1"]
 
 [sub_resource type="CircleShape2D" id="CircleShape_shooter"]
@@ -13,8 +15,16 @@ script = ExtResource("1")
 speed = 70.0
 
 [node name="Visual" type="Polygon2D" parent="."]
+visible = false
 polygon = PackedVector2Array(16, 0, 14.782, 6.123, 11.314, 11.314, 6.123, 14.782, 0, 16, -6.123, 14.782, -11.314, 11.314, -14.782, 6.123, -16, 0, -14.782, -6.123, -11.314, -11.314, -6.123, -14.782, 0, -16, 6.123, -14.782, 11.314, -11.314, 14.782, -6.123)
 color = Color(1, 0.85, 0.15, 1)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 shape = SubResource("CircleShape_shooter")
+
+[node name="DungeonSprite" type="Sprite2D" parent="."]
+position = Vector2(0, 13)
+scale = Vector2(1.15, 1.15)
+script = ExtResource("skin_script")
+art = ExtResource("skin_art")
+face_player_when_idle = true

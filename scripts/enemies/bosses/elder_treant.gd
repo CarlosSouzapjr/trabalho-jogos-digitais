@@ -1,6 +1,8 @@
 extends Enemy
 class_name ElderTreant
 
+const Warning := preload("res://scripts/enemies/boss_warning.gd")
+
 enum State { MOVE, BRANCH, ROOTS, LEAVES, LEAF_BARRAGE, GENERAL_ERUPTION, IMPACT, PHASE_SHIFT, RECOVERY, DEAD }
 
 const PROJECTILE := preload("res://scenes/enemies/enemy_projectile.tscn")
@@ -76,6 +78,7 @@ var refuge_centers: Array[Vector2] = []
 
 
 func _ready() -> void:
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	super._ready()
 	health_bar.max_value = max_health
 	health_bar.value = current_health
@@ -118,6 +121,8 @@ func _physics_process(delta: float) -> void:
 	for attack in cooldowns:
 		cooldowns[attack] = maxf(0.0, cooldowns[attack] - delta)
 	state_elapsed += delta
+	if state != State.MOVE:
+		queue_redraw()
 
 	if not phase_two and current_health <= max_health * phase_health_fraction and state in [State.MOVE, State.RECOVERY]:
 		phase_two = true
@@ -256,10 +261,7 @@ func _launch_leaf(angle: float) -> void:
 	projectile.room_limit.initialized = true
 	projectile.room_limit.enforced = true
 	projectile.room_limit.regions.append(arena_bounds)
-	var leaf := projectile.get_node("Visual") as Polygon2D
-	leaf.color = LEAF_COLOR
-	leaf.polygon = PackedVector2Array([Vector2(8, 0), Vector2(-1, 4), Vector2(-7, 0), Vector2(-1, -4)])
-	leaf.rotation = angle
+	projectile.shot_style = EnemyProjectile.Art.Style.LEAF
 	leaves.add_child(projectile)
 
 
@@ -460,33 +462,27 @@ func _set_state(next: State) -> void:
 
 
 func _draw() -> void:
-	var display_state := impact_attack if state == State.IMPACT else state
-	var opacity := 0.68 if state == State.IMPACT else 0.36
+	var impact := state == State.IMPACT
+	var display_state := impact_attack if impact else state
+	var opacity := 0.92 if impact else 0.72
 	match display_state:
 		State.BRANCH:
-			var points := PackedVector2Array([Vector2.ZERO])
-			for i in range(13):
-				var angle := aim_direction.angle() + deg_to_rad(branch_arc_degrees) * (float(i) / 12.0 - 0.5)
-				points.append(Vector2.from_angle(angle) * _branch_range())
-			draw_colored_polygon(points, Color(BRANCH_COLOR, opacity))
+			var fill := 1.0 if impact else Warning.progress(state_elapsed, branch_windup)
+			Warning.cone(self, aim_direction.angle(), deg_to_rad(branch_arc_degrees * 0.5), _branch_range(),
+				fill, Color(BRANCH_COLOR, opacity))
 		State.ROOTS:
+			var fill := 1.0 if impact else Warning.progress(state_elapsed, root_windup)
 			for point in root_points:
-				if state == State.IMPACT:
-					draw_circle(to_local(point), root_radius, Color(ROOT_COLOR, opacity))
-				_draw_ring(to_local(point), root_radius, ROOT_COLOR)
+				Warning.marker(self, to_local(point), root_radius, fill, Color(ROOT_COLOR, opacity))
 		State.LEAVES, State.LEAF_BARRAGE:
-			_draw_ring(Vector2.ZERO, 72.0, LEAF_COLOR)
+			var fill := Warning.progress(state_elapsed, leaf_windup) if state == State.LEAVES else 1.0
+			Warning.marker(self, Vector2.ZERO, 72.0, fill, Color(LEAF_COLOR, opacity), Warning.RING)
 		State.GENERAL_ERUPTION:
+			var fill := 1.0 if impact else Warning.progress(state_elapsed, eruption_windup)
 			for tile in danger_tiles:
-				var area := Rect2(to_local(tile.position), tile.size)
-				draw_rect(area, Color(ERUPTION_COLOR, opacity))
-				draw_rect(area.grow(-1.0), Color(ERUPTION_COLOR, 0.72), false, 2.0)
+				Warning.tile(self, Rect2(to_local(tile.position), tile.size), fill, Color(ERUPTION_COLOR, opacity))
 			for center in refuge_centers:
-				_draw_ring(to_local(center), 19.0, Color(0.40, 1.0, 0.69))
+				Warning.marker(self, to_local(center), 19.0, 1.0, Color(0.40, 1.0, 0.69, 0.9), Warning.RING)
 		State.PHASE_SHIFT:
-			_draw_ring(Vector2.ZERO, 92.0, Color(1.0, 0.48, 0.21))
-
-
-func _draw_ring(center: Vector2, radius: float, color: Color) -> void:
-	draw_circle(center, radius, Color(color, 0.22))
-	draw_arc(center, radius, 0.0, TAU, 48, color, 3.0, true)
+			Warning.marker(self, Vector2.ZERO, 92.0, Warning.progress(state_elapsed, phase_shift_duration),
+				Color(1.0, 0.48, 0.21, 0.8), Warning.RING)

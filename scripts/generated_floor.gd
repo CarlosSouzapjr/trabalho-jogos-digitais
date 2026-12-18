@@ -4,6 +4,13 @@ const Generator := preload("res://scripts/floor_generator.gd")
 const Encounters := preload("res://scripts/floor_encounters.gd")
 const NavigationRegion := preload("res://scripts/enemies/enemy_navigation_region.gd")
 const ItemPickup := preload("res://scripts/item_pickup.gd")
+const DUNGEON_TILES := preload("res://assets/environment/environment.tres")
+const StoneWall := preload("res://scripts/dungeon_wall.gd")
+const RUBBLE := preload("res://assets/props/frames/rubble/still_0.png")
+const CRATE := preload("res://assets/props/frames/crate/still_0.png")
+const GATE := preload("res://assets/props/frames/portcullis/raise_0.png")
+const TERRAIN_ATLAS := preload("res://assets/environment/tileset.png")
+const FLOOR_TILE := 64
 const MINOTAUR_SCENE := preload("res://scenes/enemies/bosses/minotaur.tscn")
 const LICH_SCENE := preload("res://scenes/enemies/bosses/lich.tscn")
 const ELDER_TREANT_SCENE := preload("res://scenes/enemies/bosses/elder_treant.tscn")
@@ -102,9 +109,8 @@ func unlock_floor_exit() -> void:
 	circle.radius = 30.0
 	trigger.shape = circle
 	exit.add_child(trigger)
-	add_rectangle(exit, Rect2(-38, -30, 76, 60), Color(0.05, 0.09, 0.12))
-	for i in range(3):
-		add_rectangle(exit, Rect2(-28, -19 + i * 16, 56, 9), Color(0.32, 0.71, 0.66))
+	var stairs := art_region(TERRAIN_ATLAS, Rect2(448, 1248, 32, 32))
+	add_prop(exit, stairs, Vector2(72, 72))
 	var caption := Label.new()
 	caption.position = Vector2(-110, 33)
 	caption.size.x = 220
@@ -180,10 +186,19 @@ func build_floor() -> void:
 		room.set_meta("size", Vector2(bounds.size) * UNIT)
 		room.set_meta("title", TITLES[data.kind])
 		room.set_meta("kind", data.kind)
+		var floor_tiles := TileMapLayer.new()
+		floor_tiles.name = "FloorTiles"
+		floor_tiles.tile_set = DUNGEON_TILES
+		floor_tiles.scale = Vector2.ONE * 2.0
+		floor_tiles.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		floor_tiles.collision_enabled = false
+		floor_tiles.navigation_enabled = false
+		floor_tiles.modulate = floor_tint(data.kind)
+		room.add_child(floor_tiles)
 		var local_cells: Array[Vector2i] = []
 		for cell: Vector2i in data.cells:
 			local_cells.append(cell - bounds.position)
-			build_cell(room, cell, bounds.position, data.kind, open_edges)
+			build_cell(room, floor_tiles, cell, bounds.position, data.kind, open_edges)
 		room.set_meta("map_cells", local_cells)
 		rooms.add_child(room)
 		room_nodes.append(room)
@@ -201,7 +216,13 @@ func build_floor() -> void:
 		var normal := Vector2(passage.direction)
 		var size := normal.abs() * (WALL * 2.0) + normal.orthogonal().abs() * OPENING
 		var center := rooms.to_global(edge * UNIT)
-		var door := add_solid(door_container, Rect2(to_local(center) - size / 2.0, size), Color(0.56, 0.31, 0.22))
+		var door := add_solid(door_container, Rect2(to_local(center) - size / 2.0, size))
+		var panel_art := art_region(GATE, Rect2(16, 0, 32, 64))
+		for side in [-1, 1]:
+			var skin := add_prop(door, panel_art, Vector2(OPENING / 2.0, 48.0))
+			skin.position = normal.orthogonal() * side * OPENING / 4.0
+			if normal.x != 0.0:
+				skin.rotation = PI / 2.0
 		door.set_meta("size", size)
 		set_door_closed(door, passage.b == layout.reward)
 		room_doors[passage.a].append(door)
@@ -387,22 +408,28 @@ func set_door_closed(door: StaticBody2D, closed: bool) -> void:
 	shape.disabled = not closed
 
 
-func build_cell(room: Node2D, cell: Vector2i, origin: Vector2i, kind: String,
+func floor_tint(kind: String) -> Color:
+	match kind:
+		"start": return Color(0.92, 1.0, 0.93)
+		"boss": return Color(1.0, 0.78, 0.76)
+		"reward": return Color(1.0, 0.93, 0.72)
+	return Color(0.91, 0.92, 1.0)
+
+
+func build_cell(room: Node2D, floor_tiles: TileMapLayer, cell: Vector2i, origin: Vector2i, kind: String,
 		open_edges: Dictionary) -> void:
 	var corner := Vector2(cell - origin) * UNIT
-	var floor_color := Color(0.12, 0.15, 0.20)
-	if kind == "start":
-		floor_color = Color(0.12, 0.19, 0.21)
-	elif kind == "boss":
-		floor_color = Color(0.24, 0.13, 0.17)
-	elif kind == "reward":
-		floor_color = Color(0.23, 0.19, 0.10)
-	add_rectangle(room, Rect2(corner, UNIT), floor_color)
-	var grid_color := floor_color.lightened(0.07)
-	for x in range(0, int(UNIT.x), 160):
-		add_rectangle(room, Rect2(corner + Vector2(x, 0), Vector2(2, UNIT.y)), grid_color)
-	for y in range(0, int(UNIT.y), 160):
-		add_rectangle(room, Rect2(corner + Vector2(0, y), Vector2(UNIT.x, 2)), grid_color)
+	var first_tile := Vector2i(corner / FLOOR_TILE)
+	var world_tile := cell * Vector2i(UNIT / FLOOR_TILE)
+	for x in range(int(UNIT.x) / FLOOR_TILE):
+		for y in range(int(UNIT.y) / FLOOR_TILE):
+			var offset := Vector2i(x, y)
+			var coords := world_tile + offset
+			var variant := posmod(coords.x, 4) + 4 * posmod(coords.y, 4)
+			var block := Vector2i((Vector2(coords) / 4.0).floor())
+			var moss := posmod(hash(block) ^ floor_seed, 7) == 0
+			var row := 1 if kind == "start" and moss else 0
+			floor_tiles.set_cell(first_tile + offset, 0, Vector2i(variant, row))
 
 	for direction: Vector2i in Generator.DIRECTIONS:
 		if layout.occupied.get(cell + direction, -1) == layout.occupied[cell]:
@@ -411,7 +438,15 @@ func build_cell(room: Node2D, cell: Vector2i, origin: Vector2i, kind: String,
 		build_wall(room, corner, direction, opening)
 
 	for obstacle: Rect2 in layout.obstacles[cell]:
-		var body := add_solid(room, Rect2(corner + obstacle.position, obstacle.size), Color(0.32, 0.37, 0.44), 4)
+		var body := add_solid(room, Rect2(corner + obstacle.position, obstacle.size), 4)
+		if obstacle.size == Vector2(120, 80):
+			var crate_art := art_region(CRATE, Rect2(16, 22, 32, 42))
+			for side in [-1, 1]:
+				var crate := add_prop(body, crate_art, Vector2(60, 80))
+				crate.position.x = side * 30.0
+		else:
+			var rubble_art := art_region(RUBBLE, Rect2(18, 42, 28, 22))
+			add_prop(body, rubble_art, obstacle.size)
 		body.add_to_group("overflyable_obstacles")
 
 
@@ -424,24 +459,36 @@ func build_wall(room: Node2D, corner: Vector2, direction: Vector2i, opening: boo
 		edge += inward * (UNIT - Vector2.ONE * WALL)
 	var segment := (length - OPENING) / 2.0 if opening else length
 	var dimensions := across * segment + inward * WALL
-	var wall_color := Color(0.29, 0.34, 0.41)
-	add_solid(room, Rect2(edge, dimensions), wall_color)
+	add_stone_wall(room, Rect2(edge, dimensions))
 	if opening:
-		add_solid(room, Rect2(edge + across * (segment + OPENING), dimensions), wall_color)
-		add_rectangle(room, Rect2(edge + across * segment, across * OPENING + inward * WALL),
-			Color(0.21, 0.31, 0.35))
+		add_stone_wall(room, Rect2(edge + across * (segment + OPENING), dimensions))
 
 
-func add_rectangle(parent: Node2D, rect: Rect2, color: Color) -> void:
-	var polygon := Polygon2D.new()
-	polygon.position = rect.position
-	polygon.color = color
-	polygon.polygon = PackedVector2Array([Vector2.ZERO, Vector2(rect.size.x, 0),
-		rect.size, Vector2(0, rect.size.y)])
-	parent.add_child(polygon)
+func add_stone_wall(parent: Node2D, rect: Rect2) -> void:
+	var body := add_solid(parent, rect)
+	var skin := StoneWall.new()
+	skin.dimensions = rect.size
+	body.add_child(skin)
 
 
-func add_solid(parent: Node2D, rect: Rect2, color: Color, layer: int = 1) -> StaticBody2D:
+func add_prop(parent: Node2D, texture: Texture2D, dimensions: Vector2) -> Sprite2D:
+	var sprite := Sprite2D.new()
+	sprite.texture = texture
+	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	sprite.scale = dimensions / texture.get_size()
+	parent.add_child(sprite)
+	return sprite
+
+
+func art_region(texture: Texture2D, region: Rect2) -> AtlasTexture:
+	var atlas := AtlasTexture.new()
+	atlas.atlas = texture
+	atlas.region = region
+	atlas.filter_clip = true
+	return atlas
+
+
+func add_solid(parent: Node2D, rect: Rect2, layer: int = 1) -> StaticBody2D:
 	var body := StaticBody2D.new()
 	body.collision_layer = layer
 	body.position = rect.get_center()
@@ -450,7 +497,6 @@ func add_solid(parent: Node2D, rect: Rect2, color: Color, layer: int = 1) -> Sta
 	var collision := CollisionShape2D.new()
 	collision.shape = shape
 	body.add_child(collision)
-	add_rectangle(body, Rect2(-rect.size / 2.0, rect.size), color)
 	parent.add_child(body)
 	return body
 

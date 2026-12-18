@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ground Read preview</title>
+<link rel="stylesheet" href="preview/preview.css">
+</head>
+<body>
+<header>
+  <h1>Ground Read</h1>
+  <p id="summary"></p>
+</header>
+<main>
+  <section class="panel controls" aria-label="Controls">
+    <h2>Shape</h2>
+    <div id="shapes" class="shape-grid"></div>
+    <div id="direction-block">
+      <h2>Direction</h2>
+      <div id="directions" class="button-row"></div>
+    </div>
+    <h2>Look</h2>
+    <div id="looks" class="button-row"></div>
+    <div id="tint-block">
+      <h2>Tint</h2>
+      <div id="tints" class="button-row"></div>
+    </div>
+    <h2>Floor</h2>
+    <div id="floors" class="button-row"></div>
+    <h2>Ending</h2>
+    <div id="endings" class="button-row"></div>
+    <h2>Speed</h2>
+    <div id="speeds" class="button-row"></div>
+  </section>
+  <section class="panel stage" aria-label="Playback">
+    <div class="views">
+      <figure><canvas id="native" width="128" height="128"></canvas><figcaption>Native size</figcaption></figure>
+      <figure><canvas id="zoom" width="256" height="256"></canvas><figcaption>3x, pivot marked</figcaption></figure>
+    </div>
+    <dl class="readout">
+      <div><dt>Clip</dt><dd id="r-clip"></dd></div>
+      <div><dt>Phase</dt><dd id="r-phase"></dd></div>
+      <div><dt>Frame</dt><dd id="r-frame"></dd></div>
+      <div><dt>Pivot</dt><dd id="r-pivot"></dd></div>
+      <div class="wide"><dt>File</dt><dd id="r-file"></dd></div>
+    </dl>
+    <p class="trigger-line"><span id="trigger-lamp" aria-hidden="true"></span><span id="trigger-text"></span></p>
+    <canvas id="strip" class="strip"></canvas>
+  </section>
+  <section class="panel all" aria-label="All shapes">
+    <h2>All shapes at native size</h2>
+    <canvas id="all"></canvas>
+  </section>
+</main>
+<p id="error" role="alert"></p>
+<script src="preview/data.js"></script>
+<script src="preview/preview.js"></script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+; Impact VFX: Godot 4 import check. Run ./run_demo.sh
+config_version=5
+
+[application]
+config/name="Impact VFX demo"
+run/main_scene="res://main.tscn"
+
+[display]
+window/size/viewport_width=256
+window/size/viewport_height=256
+
+[rendering]
+renderer/rendering_method="gl_compatibility"
+textures/canvas_textures/default_texture_filter=0

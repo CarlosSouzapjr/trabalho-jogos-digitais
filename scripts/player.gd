@@ -128,6 +128,7 @@ func _physics_process(delta: float) -> void:
 
 
 func shoot(damage_multiplier: float = 1.0, size_multiplier: float = 1.0) -> void:
+	$Sprite2D.play_once("cast", facing_direction, shot_interval / attack_speed())
 	var projectile = PROJECTILE_SCENE.instantiate()
 	projectile.direction = facing_direction
 	projectile.damage = attack_damage(damage_multiplier)

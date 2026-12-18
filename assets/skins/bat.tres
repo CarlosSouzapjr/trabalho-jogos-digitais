@@ -1,0 +1,13 @@
+[gd_resource type="Resource" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/dungeon_sprite_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/creatures/atlas_bat.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+atlas = ExtResource("2")
+clips = {
+"side_fly": {"anchors": [Vector2(24, 42), Vector2(24, 42), Vector2(24, 42), Vector2(24, 42), Vector2(24, 42), Vector2(24, 42), Vector2(24, 42), Vector2(24, 42)], "durations": [0.090, 0.090, 0.090, 0.090, 0.090, 0.090, 0.090, 0.090], "loop": true, "rects": [Rect2(0, 0, 48, 48), Rect2(48, 0, 48, 48), Rect2(96, 0, 48, 48), Rect2(144, 0, 48, 48), Rect2(192, 0, 48, 48), Rect2(240, 0, 48, 48), Rect2(288, 0, 48, 48), Rect2(336, 0, 48, 48)]},
+"down_fly": {"anchors": [Vector2(24, 42), Vector2(24, 42), Vector2(24, 42), Vector2(24, 42), Vector2(24, 42), Vector2(24, 42), Vector2(24, 42), Vector2(24, 42)], "durations": [0.090, 0.090, 0.090, 0.090, 0.090, 0.090, 0.090, 0.090], "loop": true, "rects": [Rect2(0, 192, 48, 48), Rect2(48, 192, 48, 48), Rect2(96, 192, 48, 48), Rect2(144, 192, 48, 48), Rect2(192, 192, 48, 48), Rect2(240, 192, 48, 48), Rect2(288, 192, 48, 48), Rect2(336, 192, 48, 48)]},
+"up_fly": {"anchors": [Vector2(24, 42), Vector2(24, 42), Vector2(24, 42), Vector2(24, 42), Vector2(24, 42), Vector2(24, 42), Vector2(24, 42), Vector2(24, 42)], "durations": [0.090, 0.090, 0.090, 0.090, 0.090, 0.090, 0.090, 0.090], "loop": true, "rects": [Rect2(0, 384, 48, 48), Rect2(48, 384, 48, 48), Rect2(96, 384, 48, 48), Rect2(144, 384, 48, 48), Rect2(192, 384, 48, 48), Rect2(240, 384, 48, 48), Rect2(288, 384, 48, 48), Rect2(336, 384, 48, 48)]}
+}

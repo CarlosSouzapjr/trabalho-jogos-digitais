@@ -1,6 +1,8 @@
-[gd_resource type="Resource" load_steps=2 format=3]
+[gd_resource type="Resource" load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://scripts/item_definition.gd" id="1"]
+
+[ext_resource type="Texture2D" path="res://assets/items/sheets/staff_fire_icon.png" id="icon"]
 
 [resource]
 script = ExtResource("1")
@@ -9,3 +11,4 @@ title = "Tiro carregado"
 description = "Segure a mira por 1 s e solte. Carga completa: tamanho 2× e dano 2,5×."
 effect = "charged"
 color = Color(1, 0.65, 0.25, 1)
+icon = ExtResource("icon")

@@ -1,5 +1,7 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=7 format=3]
 
+[ext_resource type="Script" path="res://scripts/dungeon_sprite.gd" id="skin_script"]
+[ext_resource type="Resource" path="res://assets/skins/lich.tres" id="skin_art"]
 [ext_resource type="Script" path="res://scripts/enemies/bosses/lich.gd" id="1"]
 
 [sub_resource type="CircleShape2D" id="CircleShape_lich"]
@@ -38,18 +40,22 @@ polygon = PackedVector2Array(-36, 0, -26, -10, 0, -14, 26, -10, 36, 0, 26, 10, 0
 color = Color(0.035, 0.02, 0.07, 0.65)
 
 [node name="Body" type="Polygon2D" parent="Visual"]
+visible = false
 polygon = PackedVector2Array(0, -36, 21, -23, 34, 15, 30, 30, 12, 24, 0, 34, -12, 24, -30, 30, -34, 15, -21, -23)
 color = Color(0.28, 0.12, 0.44, 1)
 
 [node name="Mask" type="Polygon2D" parent="Visual"]
+visible = false
 polygon = PackedVector2Array(0, -23, 15, -16, 16, -2, 7, 9, -7, 9, -16, -2, -15, -16)
 color = Color(0.88, 0.85, 0.74, 1)
 
 [node name="Eyes" type="Polygon2D" parent="Visual"]
+visible = false
 polygon = PackedVector2Array(-11, -10, -2, -7, 2, -7, 11, -10, 9, -3, 2, -4, -2, -4, -9, -3)
 color = Color(0.13, 0.06, 0.2, 1)
 
 [node name="Amulet" type="Polygon2D" parent="Visual"]
+visible = false
 polygon = PackedVector2Array(0, 10, 6, 18, 0, 26, -6, 18)
 color = Color(0.38, 0.95, 0.85, 1)
 
@@ -85,3 +91,15 @@ theme_override_styles/fill = SubResource("StyleBox_health")
 max_value = 65.0
 value = 65.0
 show_percentage = false
+
+[node name="DungeonSprite" type="Sprite2D" parent="Visual"]
+position = Vector2(0, 23)
+scale = Vector2(1.0, 1.0)
+script = ExtResource("skin_script")
+art = ExtResource("skin_art")
+actor_path = NodePath("../..")
+face_player_when_idle = true
+move_clip = "move"
+state_property = &"state"
+state_clips = {1: "cast", 2: "nova", 3: "nova", 4: "summon", 5: "cast", 8: "enrage", 9: "death"}
+phase_property = &"phase_two"

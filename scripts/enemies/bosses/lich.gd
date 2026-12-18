@@ -1,6 +1,8 @@
 extends Enemy
 class_name Lich
 
+const Warning := preload("res://scripts/enemies/boss_warning.gd")
+
 enum State { MOVE, VOLLEY, NOVA, NOVA_GAP, SUMMON, TELEPORT, HIDDEN, RECOVERY, PHASE_SHIFT, DEAD }
 
 const PROJECTILE := preload("res://scenes/enemies/enemy_projectile.tscn")
@@ -80,6 +82,7 @@ var location_shape := CircleShape2D.new()
 
 
 func _ready() -> void:
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	super._ready()
 	health_bar.max_value = max_health
 	health_bar.value = current_health
@@ -120,6 +123,8 @@ func _physics_process(delta: float) -> void:
 	for action in cooldowns:
 		cooldowns[action] = maxf(0.0, cooldowns[action] - delta)
 	state_elapsed += delta
+	if state != State.MOVE:
+		queue_redraw()
 	if state != State.SUMMON and not summon_positions.is_empty():
 		_summon_enemies()
 		queue_redraw()
@@ -246,12 +251,9 @@ func _launch_projectile(angle: float, projectile_speed: float, projectile_damage
 	projectile.room_limit.initialized = true
 	projectile.room_limit.enforced = true
 	projectile.room_limit.regions.append(arena_bounds)
-	var bolt_visual := projectile.get_node("Visual") as Polygon2D
-	bolt_visual.color = NOVA_COLOR if nova else VOLLEY_COLOR
+	projectile.shot_style = EnemyProjectile.Art.Style.NOVA if nova else EnemyProjectile.Art.Style.ARCANE
 	if nova:
 		projectile.set_collision_mask_value(3, false) # Obstáculos internos usam a camada 3.
-		bolt_visual.polygon = PackedVector2Array([Vector2(7, 0), Vector2(0, 4), Vector2(-7, 0), Vector2(0, -4)])
-		bolt_visual.rotation = angle
 	conjured.add_child(projectile)
 
 
@@ -354,32 +356,30 @@ func _set_state(next: State) -> void:
 
 func _draw() -> void:
 	for point in summon_positions:
-		_draw_marker(to_local(point), SUMMON_RADIUS, SUMMON_COLOR)
+		var fill := Warning.progress(state_elapsed, summon_windup) if state == State.SUMMON else 1.0
+		Warning.marker(self, to_local(point), SUMMON_RADIUS, fill, Color(SUMMON_COLOR, 0.8), Warning.TARGET)
 	match state:
 		State.VOLLEY:
 			var count := phase_volley_count if phase_two else volley_count
+			var fill := Warning.progress(state_elapsed, volley_windup)
 			for i in range(count):
-				_draw_ray(_volley_angle(i, count), 200.0, VOLLEY_COLOR)
+				_draw_ray(_volley_angle(i, count), 200.0, 18.0, fill, VOLLEY_COLOR)
 		State.NOVA, State.NOVA_GAP:
 			var offset := _nova_wave_offset() if state == State.NOVA_GAP else 0.0
+			var fill := Warning.progress(state_elapsed, nova_windup) if state == State.NOVA else 1.0
 			for i in range(nova_count):
-				_draw_ray(aim_angle + offset + TAU * float(i) / nova_count, 90.0, NOVA_COLOR)
-			draw_arc(Vector2.ZERO, 48.0, 0.0, TAU, 40, NOVA_COLOR, 3.0, true)
+				_draw_ray(aim_angle + offset + TAU * float(i) / nova_count, 90.0, 14.0, fill, NOVA_COLOR)
+			Warning.marker(self, Vector2.ZERO, 48.0, fill, Color(NOVA_COLOR, 0.7), Warning.RING)
 		State.TELEPORT, State.HIDDEN:
-			_draw_marker(Vector2.ZERO, 36.0, TELEPORT_COLOR)
+			var fill := Warning.progress(state_elapsed, teleport_windup) if state == State.TELEPORT else 1.0
+			Warning.marker(self, Vector2.ZERO, 36.0, fill, Color(TELEPORT_COLOR, 0.8), Warning.TARGET)
 			if not marked_positions.is_empty():
-				_draw_marker(to_local(marked_positions[0]), TELEPORT_RADIUS, TELEPORT_COLOR)
+				Warning.marker(self, to_local(marked_positions[0]), TELEPORT_RADIUS, fill,
+					Color(TELEPORT_COLOR, 0.8), Warning.TARGET)
 		State.PHASE_SHIFT:
-			_draw_marker(Vector2.ZERO, 64.0, Color(1.0, 0.32, 0.57))
+			Warning.marker(self, Vector2.ZERO, 64.0, Warning.progress(state_elapsed, phase_shift_duration),
+				Color(1.0, 0.32, 0.57, 0.8), Warning.RING)
 
 
-func _draw_ray(angle: float, length: float, color: Color) -> void:
-	var direction := Vector2.from_angle(angle)
-	draw_line(direction * 28.0, direction * length, Color(color, 0.55), 3.0, true)
-	draw_circle(direction * length, 4.0, color)
-
-
-func _draw_marker(point: Vector2, radius: float, color: Color) -> void:
-	draw_circle(point, radius, Color(color, 0.2))
-	draw_arc(point, radius, 0.0, TAU, 40, color, 3.0, true)
-	draw_arc(point, radius * 0.65, 0.0, TAU, 32, Color(color, 0.65), 2.0, true)
+func _draw_ray(angle: float, length: float, width: float, fill: float, color: Color) -> void:
+	Warning.lane(self, Vector2.from_angle(angle) * 28.0, angle, length - 28.0, width, fill, Color(color, 0.82))
