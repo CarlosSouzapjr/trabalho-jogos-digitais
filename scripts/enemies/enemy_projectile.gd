@@ -1,7 +1,7 @@
 extends CharacterBody2D
 class_name EnemyProjectile
 
-const Art := preload("res://scripts/enemies/enemy_shot_art.gd")
+const Art := preload("res://scripts/projectile_art.gd")
 
 @export var speed: float = 250.0
 @export var damage: int = 1
@@ -43,21 +43,10 @@ func _physics_process(delta: float) -> void:
 		var body := collision.get_collider()
 		if body.is_in_group("player") and body.has_method("receive_enemy_hit") and room_limit.contains(body.global_position):
 			body.receive_enemy_hit(damage)
-		show_impact()
+		Art.show_impact(self, shot_style, direction)
 		queue_free()
 	elif room_limit.leaving_room:
 		queue_free()
-
-
-func show_impact() -> void:
-	var container := get_parent()
-	var effect_parent := container.get_parent()
-	if not effect_parent is Node2D:
-		effect_parent = container
-	var impact := Art.create(shot_style, true)
-	impact.position = effect_parent.to_local(global_position) if effect_parent is Node2D else global_position
-	impact.rotation = direction.angle()
-	effect_parent.add_child(impact)
 
 
 func _on_enemy_exiting(enemy: PhysicsBody2D) -> void:

@@ -143,7 +143,7 @@ func on_floor_exit_entered(body: Node2D) -> void:
 func advance_floor() -> void:
 	active_room = null
 	floor_exit = null
-	for group: StringName in [&"projectiles", &"item_pickups"]:
+	for group: StringName in [&"projectiles", &"item_pickups", &"projectile_impacts"]:
 		for node in get_tree().get_nodes_in_group(group):
 			if node.get_parent() == self:
 				remove_child(node)

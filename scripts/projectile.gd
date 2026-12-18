@@ -7,29 +7,28 @@ extends CharacterBody2D
 @export var damage: float = 1.0
 @export var radius: float = 6.0
 @export var max_distance: float = 240.0
-const SHOT_ART := preload("res://assets/fx/frames/fireball/play_2.png")
+const Art := preload("res://scripts/projectile_art.gd")
+const BASE_RADIUS := 6.0
 
 var direction: Vector2 = Vector2.DOWN
 var spectral: bool = false
 var room_limit := preload("res://scripts/projectile_room_limit.gd").new()
 var distance_traveled: float = 0.0
+var shot_style: Art.Style
 
 
 func _ready() -> void:
-	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	direction = direction.normalized()
 	# Camadas: 1 = paredes/jogador, 2 = alvos, 3 = obstáculos internos.
 	collision_mask = 3 if spectral else 7
 	var shape := CircleShape2D.new()
 	shape.radius = radius
 	$CollisionShape2D.shape = shape
-
-
-func _draw() -> void:
-	draw_set_transform(Vector2.ZERO, direction.angle())
-	var size := Vector2.ONE * radius * 4.4
-	var tint := Color(0.56, 1.0, 1.45, 0.8) if spectral else Color.WHITE
-	draw_texture_rect(SHOT_ART, Rect2(-size / 2.0, size), false, tint)
+	shot_style = Art.Style.PLAYER_SPECTRAL if spectral else Art.Style.PLAYER_FIRE
+	var sprite := Art.create(shot_style, false)
+	sprite.rotation = direction.angle()
+	sprite.scale *= radius / BASE_RADIUS
+	add_child(sprite)
 
 
 func _physics_process(delta: float) -> void:
@@ -54,6 +53,7 @@ func _physics_process(delta: float) -> void:
 			target = target.get_parent()
 		if target.has_method("take_damage") and room_limit.contains(target.global_position):
 			target.take_damage(damage)
+		Art.show_impact(self, shot_style, direction, radius / BASE_RADIUS)
 		queue_free()
 	elif room_limit.leaving_room or distance_traveled >= max_distance - 0.001:
 		queue_free()

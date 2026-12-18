@@ -59,6 +59,8 @@ func run_tests() -> void:
 	sprite._process(0.0)
 	assert(sprite.active_clip == "side_idle")
 	shot = get_nodes_in_group("projectiles")[0]
+	var flight := shot.get_child(1) as AnimatedSprite2D
+	assert(flight.animation == &"flight" and flight.sprite_frames.get_frame_count(&"flight") == 4)
 	shot.set_physics_process(false)
 	await physics_frame
 	shot._physics_process(1.0)
@@ -76,6 +78,7 @@ func run_tests() -> void:
 	await physics_frame
 	shot._physics_process(1.0)
 	assert(target.total_damage == 1 and shot.is_queued_for_deletion())
+	assert(not get_nodes_in_group("projectile_impacts").is_empty())
 	await process_frame
 	# Bônus global, permanente e cumulativo, inclusive para o tiro carregado/espectral.
 	for id in ["charged","spectral"]:
