@@ -1,17 +1,18 @@
 extends Control
-## Rasteriza os pisos reais na grade da fase; a descoberta pertence à partida.
+## Cada bloco da grade representa uma sala de tamanho padrão.
 
-const CELL_SIZE := 160.0
-const MAP_AREA := Rect2(10, 27, 196, 133)
+const ROOM_UNIT := Vector2(960, 640)
+const MAP_AREA := Rect2(10, 10, 196, 150)
+const ROOM_OUTLINE := Color(0.07, 0.08, 0.10, 0.95)
+const VISITED_ROOM := Color(0.42, 0.45, 0.49)
 
 var stage: Node2D
-var cells: Dictionary = {}
+var room_tiles: Dictionary = {}
 var discovered: Dictionary = {}
-var solids: Array[Rect2] = []
-var world_bounds: Rect2
-var map_scale: float
+var grid_bounds: Rect2
+var tile_size: float
 var map_origin: Vector2
-var revealed_rooms: Dictionary = {}
+var current_room: Node2D
 var expanded: bool = false
 
 
@@ -22,49 +23,26 @@ func _ready() -> void:
 	update_discovery()
 
 
-func polygon_bounds(polygon: Polygon2D) -> Rect2:
-	var points := polygon.polygon
-	var bounds := Rect2(polygon.to_global(points[0]), Vector2.ZERO)
-	for point in points:
-		bounds = bounds.expand(polygon.to_global(point))
-	return bounds
-
-
 func build_map() -> void:
-	cells.clear()
-	solids.clear()
-	var first := true
-	for room: Node2D in stage.get_node("Rooms").get_children():
-		var floor_polygon: Polygon2D = room.get_node("Floor")
-		var bounds := polygon_bounds(floor_polygon)
-		world_bounds = bounds if first else world_bounds.merge(bounds)
-		first = false
-		var start := Vector2i((bounds.position / CELL_SIZE).floor())
-		var finish := Vector2i((bounds.end / CELL_SIZE).ceil())
-		for x in range(start.x, finish.x):
-			for y in range(start.y, finish.y):
-				var cell := Vector2i(x, y)
-				var center := (Vector2(cell) + Vector2(0.5, 0.5)) * CELL_SIZE
-				if Geometry2D.is_point_in_polygon(floor_polygon.to_local(center), floor_polygon.polygon):
-					cells[cell] = room
-		for child in room.get_children():
-			if child is StaticBody2D and child.has_node("Visual"):
-				solids.append(polygon_bounds(child.get_node("Visual")))
+	var rooms := stage.get_node("Rooms")
+	for room: Node2D in rooms.get_children():
+		var room_size: Vector2 = room.get_meta("size")
+		var tile := Rect2(room.position / ROOM_UNIT, room_size / ROOM_UNIT)
+		grid_bounds = tile if room_tiles.is_empty() else grid_bounds.merge(tile)
+		room_tiles[room] = tile
 	update_map_layout()
 
 
 func _physics_process(_delta: float) -> void:
 	update_discovery()
-	queue_redraw()
 
 
 func update_discovery() -> void:
-	if stage.active_room == null or revealed_rooms.has(stage.active_room):
+	if current_room == stage.active_room:
 		return
-	revealed_rooms[stage.active_room] = true
-	for cell: Vector2i in cells:
-		if cells[cell] == stage.active_room:
-			discovered[cell] = true
+	current_room = stage.active_room
+	if room_tiles.has(current_room):
+		discovered[current_room] = true
 	queue_redraw()
 
 
@@ -91,9 +69,10 @@ func set_expanded(value: bool) -> void:
 
 
 func update_map_layout() -> void:
-	var area := Rect2(Vector2(48, 48), size - Vector2(96, 96)) if expanded else MAP_AREA
-	map_scale = minf(area.size.x / world_bounds.size.x, area.size.y / world_bounds.size.y)
-	map_origin = area.position + (area.size - world_bounds.size * map_scale) / 2.0
+	if grid_bounds.has_area():
+		var area := Rect2(Vector2(48, 48), size - Vector2(96, 96)) if expanded else MAP_AREA
+		tile_size = maxf(0.0, minf(area.size.x / grid_bounds.size.x, area.size.y / grid_bounds.size.y))
+		map_origin = area.get_center() - grid_bounds.size * tile_size / 2.0
 
 
 func _notification(what: int) -> void:
@@ -102,21 +81,41 @@ func _notification(what: int) -> void:
 		queue_redraw()
 
 
-func map_rect(world_rect: Rect2) -> Rect2:
-	return Rect2(map_origin + (world_rect.position - world_bounds.position) * map_scale, world_rect.size * map_scale)
-
-
 func _draw() -> void:
-	draw_rect(Rect2(Vector2.ZERO, size), Color(0.015, 0.02, 0.03, 1.0 if expanded else 0.93))
-	draw_rect(Rect2(Vector2.ZERO, size), Color(0.45, 0.49, 0.55), false, 1.0)
-	draw_string(ThemeDB.fallback_font, Vector2(10, 18), "MAPA — use o comando de mapa para fechar" if expanded else "EXPLORAÇÃO", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(0.8, 0.84, 0.9))
-	for cell: Vector2i in discovered:
-		var tile := Rect2(Vector2(cell) * CELL_SIZE, Vector2.ONE * CELL_SIZE)
-		var color := Color(0.67, 0.72, 0.78) if cells[cell] == stage.active_room else Color(0.32, 0.38, 0.45)
-		draw_rect(map_rect(tile).grow(-0.35), color)
-		for solid in solids:
-			if tile.intersects(solid):
-				draw_rect(map_rect(tile.intersection(solid)), Color(0.14, 0.17, 0.22))
-	var player_position: Vector2 = stage.get_node("Player").global_position
-	var marker := map_origin + (player_position - world_bounds.position) * map_scale
-	draw_circle(marker, 5.0 if expanded else 2.8, Color(1.0, 0.83, 0.2))
+	if expanded:
+		draw_rect(Rect2(Vector2.ZERO, size), Color(0.04, 0.05, 0.07))
+		draw_string(ThemeDB.fallback_font, Vector2(16, 28), "Use o comando de mapa para fechar",
+			HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color.WHITE)
+	else:
+		var panel := Rect2(Vector2.ZERO, size)
+		draw_rect(panel, Color(0.04, 0.05, 0.07, 0.48))
+		draw_rect(panel.grow(-2.0), Color(0.08, 0.09, 0.11, 0.92), false, 4.0)
+	if tile_size <= 0.0:
+		return
+	var inset := minf(tile_size * 0.045, 4.0)
+	for room: Node2D in discovered:
+		var tile: Rect2 = room_tiles[room]
+		var position_on_map := map_origin + (tile.position - grid_bounds.position) * tile_size
+		var rect := Rect2(position_on_map, tile.size * tile_size)
+		var color := Color(0.91, 0.92, 0.93) if room == current_room else VISITED_ROOM
+		draw_rect(rect, ROOM_OUTLINE)
+		draw_rect(rect.grow(-inset), color)
+	for room: Node2D in discovered:
+		draw_passages(room, inset)
+
+
+func draw_passages(room: Node2D, inset: float) -> void:
+	var passages: Dictionary = room.get_meta("map_passages", {})
+	var tile: Rect2 = room_tiles[room]
+	for neighbor_name: String in passages:
+		var neighbor := room.get_parent().get_node_or_null(NodePath(neighbor_name))
+		if not discovered.has(neighbor):
+			continue
+		# A posição da passagem usa as células da grade a partir do canto da sala.
+		var offset: Vector2 = passages[neighbor_name]
+		var center := map_origin + (tile.position + offset - grid_bounds.position) * tile_size
+		var horizontal := is_zero_approx(offset.x) or is_equal_approx(offset.x, tile.size.x)
+		var span := inset * 3.0
+		var width := minf(tile_size * 0.22, 20.0)
+		var dimensions := Vector2(span, width) if horizontal else Vector2(width, span)
+		draw_rect(Rect2(center - dimensions / 2.0, dimensions), VISITED_ROOM)

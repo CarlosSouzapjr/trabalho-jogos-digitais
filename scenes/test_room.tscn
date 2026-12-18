@@ -90,6 +90,11 @@ script = ExtResource("2")
 [node name="Initial" type="Node2D" parent="Rooms" unique_id=751885892]
 metadata/size = Vector2(960, 640)
 metadata/title = "SALA INICIAL"
+metadata/map_passages = {
+"Left": Vector2(0, 0.5),
+"Right": Vector2(1, 0.5),
+"Large": Vector2(0.5, 1)
+}
 
 [node name="Floor" type="Polygon2D" parent="Rooms/Initial" unique_id=1527382840]
 color = Color(0.19, 0.23, 0.28, 1)

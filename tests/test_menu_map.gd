@@ -20,7 +20,7 @@ func tap(index: int) -> void:
 
 func run_tests() -> void:
 	var settings = root.get_node("GameSettings")
-	settings.save_path = "/tmp/menu-map-test-preferences.cfg"
+	settings.save_path = OS.get_temp_dir().path_join("menu-map-test-preferences.cfg")
 	settings.reset_bindings()
 	var stage = load("res://scenes/test_room.tscn").instantiate()
 	root.add_child(stage)
@@ -30,9 +30,13 @@ func run_tests() -> void:
 	await physics_frame
 	await process_frame
 	map.update_discovery()
-	assert(map.discovered.size() == 24, "Sala inicial inteira deve ser revelada")
-	for cell in map.cells:
-		assert(map.discovered.has(cell) == (map.cells[cell].name == "Initial"))
+	var initial: Node2D = stage.get_node("Rooms/Initial")
+	var left: Node2D = stage.get_node("Rooms/Left")
+	assert(map.discovered.size() == 1 and map.discovered.has(initial))
+	assert(map.room_tiles[initial] == Rect2(0, 0, 1, 1))
+	assert(map.room_tiles[left] == Rect2(-2, 0, 2, 1))
+	assert(map.room_tiles[stage.get_node("Rooms/Right")] == Rect2(1, -1, 1, 2))
+	assert(map.room_tiles[stage.get_node("Rooms/Large")] == Rect2(0, 1, 2, 2))
 	# Select alterna mapa, sem pausar e sem impedir o movimento.
 	await tap(JOY_BUTTON_BACK)
 	assert(map.expanded and not paused)
@@ -104,13 +108,13 @@ func run_tests() -> void:
 	player.position = Vector2(-40,320)
 	stage.update_active_room()
 	map.update_discovery()
-	assert(map.discovered.size() == 72)
-	for cell in map.cells:
-		if map.cells[cell].name == "Left": assert(map.discovered.has(cell))
+	assert(map.discovered.size() == 2 and map.discovered.has(left))
+	assert(map.current_room == left)
 	player.position = Vector2(480,320)
 	stage.update_active_room()
 	map.update_discovery()
-	assert(map.discovered.size() == 72)
+	assert(map.discovered.size() == 2 and map.discovered.has(left))
+	assert(map.current_room == initial)
 	assert(settings.bindings.has(&"map"))
 	print("PASS: D-pad, analógico, confirmar/voltar, abas, campos, descoberta por sala, Tab/Select, opacidade e movimento com mapa aberto.")
 	quit()
