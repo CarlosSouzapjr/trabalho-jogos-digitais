@@ -93,6 +93,11 @@ process_physics_priority = 10
 position = Vector2(0, 0)
 metadata/size = Vector2(960, 640)
 metadata/title = "SALA INICIAL"
+metadata/map_passages = {
+"Left": Vector2(0, 0.5),
+"Right": Vector2(1, 0.5),
+"Large": Vector2(0.5, 1)
+}
 
 [node name="Floor" type="Polygon2D" parent="Rooms/Initial"]
 position = Vector2(0, 0)

@@ -6,7 +6,7 @@ func _initialize() -> void:
 
 func run_tests() -> void:
 	var settings = root.get_node("GameSettings")
-	settings.save_path = "/tmp/test-game-preferences.cfg"
+	settings.save_path = OS.get_temp_dir().path_join("test-game-preferences.cfg")
 	settings.reset_bindings()
 	settings.active_cam = true
 	var stage = load("res://scenes/test_room.tscn").instantiate()
@@ -19,10 +19,8 @@ func run_tests() -> void:
 	var map = stage.get_node("Instructions/Minimap")
 	map.set_physics_process(false)
 	map.update_discovery()
-	assert(map.cells.size() == 216)
-	assert(map.discovered.size() > 0 and map.discovered.size() < map.cells.size())
-	for cell in map.discovered:
-		assert(map.cells[cell].name == "Initial")
+	assert(map.room_tiles.size() == 4)
+	assert(map.discovered.size() == 1 and map.discovered.has(stage.get_node("Rooms/Initial")))
 	var initial_discovered: int = map.discovered.size()
 	var shot = load("res://scenes/projectile.tscn").instantiate()
 	shot.position = Vector2(480, 350)
@@ -128,14 +126,14 @@ func run_tests() -> void:
 	stage.update_active_room()
 	map.update_discovery()
 	assert(map.discovered.size() > initial_discovered)
-	var visited_cell := Vector2i(-7, 2)
-	assert(map.discovered.has(visited_cell))
-	for cell in map.discovered:
-		assert(map.cells[cell].name != "Right" and map.cells[cell].name != "Large")
+	var visited_room: Node2D = stage.get_node("Rooms/Left")
+	assert(map.discovered.has(visited_room))
+	for room in map.discovered:
+		assert(room.name != "Right" and room.name != "Large")
 	player.position = Vector2(480, 320)
 	stage.update_active_room()
 	map.update_discovery()
-	assert(map.discovered.has(visited_cell))
+	assert(map.discovered.has(visited_room))
 	settings.reset_bindings()
 	print("PASS: pausa, navegação, remapeamento, conflitos, persistência, áudio, Active Cam e exploração do minimapa.")
 	quit()
